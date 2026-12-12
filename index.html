@@ -132,6 +132,7 @@ tr.click:hover td{background:var(--soft)}
   <button data-nav="vendite">Vendite</button>
   <div class="grp">Animali</div>
   <button data-nav="animali">Schede animali</button>
+  <button data-nav="scadenze">Scadenze</button>
   <div class="grp">Eventi</div>
   <button data-nav="eventi">Eventi standard</button>
   <button data-nav="workday">Workday</button>
@@ -488,11 +489,11 @@ function aggiungiAElenco(lista,label){
 
 /* ====== NAVIGAZIONE ====== */
 let vista='home',param=null,filtro='aperti',cerca='',oDal='',oAl='',oAcq='',oGad='';
-function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}render();window.scrollTo(0,0)}
+function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}render();window.scrollTo(0,0)}
 function render(){
   document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
   document.body.classList.toggle('home',vista==='home');
-  const V={vendite:vVendite,home:vHome,animali:vAnimali,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,impostazioni:vImpostazioni,dati:vDati}[vista];
+  const V={vendite:vVendite,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,impostazioni:vImpostazioni,dati:vDati}[vista];
   document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
   if(vista==='ordine')dopoOrdine();
 }
@@ -545,9 +546,16 @@ function vHome(){
    <button class="porta" data-nav2="ordini"><div class="ico">🛍️</div><b>Gadget solidali</b><span>Ordini, catalogo, inventario</span><br><span class="tag">${aperti} ordin${aperti===1?'e aperto':'i aperti'}</span></button>
    <button class="porta" data-nav2="eventi"><div class="ico">🎪</div><b>Eventi</b><span>Eventi standard e workday</span><br><span class="tag">${(n=>n+' event'+(n===1?'o':'i')+' in programma')(D.eventi.elenco.filter(e=>e.data>=oggi()).length)}</span></button>
   </div>
+  ${avvisiScadenze()}
   ${avvisi()}
   ${boxSalvataggio()}
   <div class="homefoot"><button data-nav2="impostazioni">Elenchi e impostazioni</button></div>`;
+}
+function avvisiScadenze(){
+  const t=oggi(),lim=new Date();lim.setDate(lim.getDate()+14);const l14=lim.toISOString().slice(0,10);
+  const l=scadenze(),pass=l.filter(s=>s.r.prossimo<t).length,pross=l.filter(s=>s.r.prossimo>=t&&s.r.prossimo<=l14).length;
+  if(!pass&&!pross)return'';
+  return `<div class="avvisi"><h3>Scadenze animali</h3>${pass?`<button class="avv urg" data-nav2="scadenze">⚠️ <b>${pass}</b> scadenz${pass===1?'a già passata':'e già passate'} e non ancora registrat${pass===1?'a':'e'}</button>`:''}${pross?`<button class="avv" data-nav2="scadenze">💉 <b>${pross}</b> scadenz${pross===1?'a':'e'} nei prossimi 14 giorni</button>`:''}</div>`;
 }
 function avvisi(){
   const g=G(),O=g.ordini,t=oggi();const n=k=>O.filter(FILTRI[k][1]).length;
@@ -930,7 +938,7 @@ function animaliFiltrati(){let l=[...A().schede];
   if(fCastr)l=l.filter(a=>fCastr==='si'?a.castrato===true:a.castrato!==true);
   if(cercaAn){const q=norm(cercaAn);l=l.filter(a=>norm([a.nome,a.specie,a.razza,a.codice,a.microchip,a.note].join(' ')).includes(q))}
   return l.sort((a,b)=>nomeAnimale(a).localeCompare(nomeAnimale(b)));}
-const LISTE_A={noteCar:['data','testo'],noteSal:['data','testo'],prelievi:['data','prelievo','vet'],vaccini:['data','vaccino','vet'],antiparassitari:['data','prodotto','vet'],terapie:['dal','terapia','al','vet']};
+const LISTE_A={noteCar:['data','testo'],noteSal:['data','testo'],prelievi:['data','prelievo','vet','prossimo','note'],vaccini:['data','vaccino','vet','prossimo','note'],antiparassitari:['data','prodotto','vet','prossimo','note'],terapie:['dal','terapia','al','vet']};
 function schedaVuota(){return{id:uid(),creato:new Date().toISOString(),nome:'',specie:'',sesso:'',razza:'',codice:'',bolo:null,marca:null,microchip:'',arrivo:'',provenienza:'',noteProvenienza:'',morto:false,morte:'',noteMorte:'',etaAnni:'',etaMesi:'',
   foto:[],noteCar:[],noteSal:[],prelievi:[],vaccini:[],antiparassitari:[],terapie:[],castrato:null,castr:{data:'',vet:'',note:''},note:''}}
 function mesiTra(a,b){const x=new Date(a+'T00:00:00'),y=new Date(b+'T00:00:00');let m=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()<x.getDate())m--;return Math.max(0,m)}
@@ -971,8 +979,9 @@ function tabLista(k,tit,col){ // col: [campo, etichetta, tipo]
   const rows=bozzaA[k];
   return `<div class="card"><h3 style="margin-top:0">${tit}</h3>
    ${rows.length?`<table><thead><tr>${col.map(c=>`<th${c[2]==='date'?' style="width:160px"':''}>${c[1]}</th>`).join('')}<th style="width:40px"></th></tr></thead><tbody>
-   ${rows.map((r,i)=>`<tr>${col.map(([f,,t])=>`<td>${t==='area'?`<textarea data-al="${k}:${i}:${f}" style="min-height:40px">${esc(r[f])}</textarea>`:`<input type="${t}" data-al="${k}:${i}:${f}" value="${esc(r[f])}" ${f==='vet'?'list="veterinari"':''}>`}</td>`).join('')}<td style="white-space:nowrap">${k==='vaccini'||k==='antiparassitari'?`<button class="btn sm" data-aspecie="${k}:${i}" title="Aggiungi questa riga a tutti gli animali in vita della stessa specie">a tutti ${esc(bozzaA.specie?'('+bozzaA.specie+')':'')}</button> `:''}<button class="btn sm bad" data-adel="${k}:${i}" title="Togli">✕</button></td></tr>`).join('')}
+   ${rows.map((r,i)=>`<tr>${col.map(([f,,t])=>`<td>${t==='area'?`<textarea data-al="${k}:${i}:${f}" style="min-height:40px">${esc(r[f])}</textarea>`:`<input type="${t}" data-al="${k}:${i}:${f}" value="${esc(r[f])}" ${f==='vet'?'list="veterinari"':''}>`}</td>`).join('')}<td style="white-space:nowrap">${k==='vaccini'||k==='antiparassitari'?`<button class="btn sm" data-aspecie="${k}:${i}" title="Aggiungi questa riga a tutti gli animali in vita della stessa specie">a tutti ${esc(bozzaA.specie?'('+bozzaA.specie+')':'')}</button> `:''}${CAMPO_T[k]?`<button class="btn sm" data-amulti="${k}:${i}" title="Scegli a quali altri animali aggiungere questa riga">ad altri…</button> `:''}<button class="btn sm bad" data-adel="${k}:${i}" title="Togli">✕</button></td></tr>`).join('')}
    </tbody></table>`:'<p class="muted" style="margin:0 0 6px">Nessuna riga.</p>'}
+   ${multi&&multi.k===k?boxMulti():''}
    <button class="btn sm" data-aadd="${k}" style="margin-top:8px">+ Aggiungi riga</button></div>`;
 }
 function vAnimale(){
@@ -1013,9 +1022,9 @@ function vAnimale(){
      <div style="display:flex;justify-content:space-between;align-items:center">${i===0?'<span class="badge b-ok">foto principale</span>':`<button class="btn link" data-fotoprinc="${i}">metti come principale</button>`}<button class="btn sm bad" data-adel="foto:${i}" title="Togli">✕</button></div></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Nessuna foto. La prima foto che aggiungi diventa la foto principale.</p>'}</div>
   ${tabLista('noteCar','Note caratteriali',[['data','Data','date'],['testo','Informazione','area']])}
   ${tabLista('noteSal','Note sulla salute',[['data','Data','date'],['testo','Informazione','area']])}
-  ${tabLista('prelievi','Prelievi',[['data','Data','date'],['prelievo','Prelievo fatto','text'],['vet','Veterinario','text']])}
-  ${tabLista('vaccini','Vaccini',[['data','Data','date'],['vaccino','Vaccino fatto','text'],['vet','Veterinario','text']])}
-  ${tabLista('antiparassitari','Antiparassitari',[['data','Data','date'],['prodotto','Trattamento fatto','text'],['vet','Veterinario','text']])}
+  ${tabLista('prelievi','Prelievi',[['data','Data','date'],['prelievo','Prelievo fatto','text'],['vet','Veterinario','text'],['prossimo','Prossimo previsto','date'],['note','Note','text']])}
+  ${tabLista('vaccini','Vaccini',[['data','Data','date'],['vaccino','Vaccino fatto','text'],['vet','Veterinario','text'],['prossimo','Prossimo previsto','date'],['note','Note','text']])}
+  ${tabLista('antiparassitari','Antiparassitari',[['data','Data','date'],['prodotto','Trattamento fatto','text'],['vet','Veterinario','text'],['prossimo','Prossimo previsto','date'],['note','Note','text']])}
   ${tabLista('terapie','Terapie',[['dal','Terapia dal','date'],['terapia','Terapia fatta','text'],['al','Sino al','date'],['vet','Veterinario','text']])}
   <div class="card"><h3 style="margin-top:0">Castrazione / sterilizzazione</h3>${ayn('castrato',a.castrato)}
    ${a.castrato===true?`<div class="row" style="margin-top:10px"><label>Data<input type="date" data-a="castr.data" value="${esc(a.castr.data)}"></label><label>Veterinario<input type="text" list="veterinari" data-a="castr.vet" value="${esc(a.castr.vet)}"></label></div>
@@ -1058,6 +1067,38 @@ function salvaAnimale(){
 }
 
 
+/* ====== SCADENZE (date previste) ======
+   Per ogni animale in vita e ogni riga con "prossimo previsto". Una scadenza si considera fatta
+   se dopo quella riga ne e' stata registrata un'altra dello stesso tipo. */
+let sTipo='',sSpecie='',sAl='';
+function scadenze(){
+  const out=[];
+  A().schede.filter(a=>!morto(a)).forEach(a=>Object.keys(CAMPO_T).forEach(k=>(a[k]||[]).forEach(r=>{
+    if(!r.prossimo)return;if((a[k]||[]).some(y=>y!==r&&(y.data||'')>(r.data||'')))return;
+    out.push({a,k,r})})));
+  return out.sort((x,y)=>x.r.prossimo.localeCompare(y.r.prossimo)||nomeAnimale(x.a).localeCompare(nomeAnimale(y.a),'it'));
+}
+function scadenzeFiltrate(){return scadenze().filter(s=>(!sTipo||s.k===sTipo)&&(!sSpecie||s.a.specie===sSpecie)&&(!sAl||s.r.prossimo<=sAl))}
+const TIT_T={vaccini:'Vaccino',antiparassitari:'Antiparassitario',prelievi:'Prelievo'};
+function vScadenze(){
+  const l=scadenzeFiltrate(),t=oggi(),scad=l.filter(s=>s.r.prossimo<t),fut=l.filter(s=>s.r.prossimo>=t);
+  const spp=[...new Set(A().schede.map(a=>a.specie).filter(Boolean))].sort();
+  const tab=(rows)=>`<table><thead><tr><th>Data prevista</th><th>Animale</th><th>Specie</th><th>Cosa</th><th>Ultimo fatto</th><th>Veterinario</th><th>Note</th></tr></thead><tbody>${rows.map(s=>`<tr class="click" data-animale="${s.a.id}"><td style="white-space:nowrap"><b>${dataIt(s.r.prossimo)}</b></td><td>${esc(nomeAnimale(s.a))}</td><td>${esc(s.a.specie)}</td><td>${TIT_T[s.k]}: ${esc(s.r[CAMPO_T[s.k]])}</td><td style="white-space:nowrap">${dataIt(s.r.data)}</td><td>${esc(s.r.vet||'')}</td><td>${esc(s.r.note||'')}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="bar"><div><h2>Scadenze</h2><p class="lead" style="margin:0">Vaccini, antiparassitari e prelievi previsti, presi dal campo “Prossimo previsto” delle schede (solo animali in vita).</p></div><button class="btn" data-act="pdf-scadenze">PDF scadenze</button></div>
+  <div class="card" style="padding:10px 12px"><div class="row" style="align-items:flex-end">
+   <label style="flex:1 1 180px">Tipo<select id="sTipo"><option value="">Tutti</option>${Object.keys(TIT_T).map(k=>`<option value="${k}" ${k===sTipo?'selected':''}>${k==='prelievi'?'Prelievi':k==='vaccini'?'Vaccini':'Antiparassitari'}</option>`).join('')}</select></label>
+   <label style="flex:1 1 180px">Specie<select id="sSpecie"><option value="">Tutte</option>${spp.map(s=>`<option ${s===sSpecie?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+   <label style="flex:1 1 160px">Fino al<input type="date" id="sAl" value="${esc(sAl)}"></label></div></div>
+  ${scad.length?`<div class="card"><h3 style="margin-top:0;color:var(--bad)">Già passate e non ancora registrate (${scad.length})</h3>${tab(scad)}</div>`:''}
+  <div class="card"><h3 style="margin-top:0">In programma (${fut.length})</h3>${fut.length?tab(fut):'<p class="muted" style="margin:0">Nessuna data prevista. Per aggiungerne una, compila “Prossimo previsto” nella scheda dell\'animale.</p>'}</div>`;
+}
+function pdfScadenze(){
+  const l=scadenzeFiltrate();if(!l.length){alert('Nessuna scadenza con questi filtri.');return}
+  const f=[sTipo?TIT_T[sTipo]:'',sSpecie,sAl?'fino al '+dataIt(sAl):''].filter(Boolean).join(' · ');
+  stampa('Scadenze '+oggi(),`<h1>Scadenze previste</h1><p class="sub">L'Arca di Natalia${f?' · '+esc(f):''} · ${l.length} scadenz${l.length===1?'a':'e'}</p>
+  <table><thead><tr><th>Data prevista</th><th>Animale</th><th>Specie</th><th>Codice</th><th>Cosa</th><th>Ultimo fatto</th><th>Veterinario</th><th>Note</th></tr></thead><tbody>
+  ${l.map(s=>`<tr><td style="white-space:nowrap">${dataIt(s.r.prossimo)}${s.r.prossimo<oggi()?' ⚠':''}</td><td><b>${esc(nomeAnimale(s.a))}</b></td><td>${esc(s.a.specie)}</td><td>${esc(s.a.codice||'—')}</td><td>${TIT_T[s.k]}: ${esc(s.r[CAMPO_T[s.k]])}</td><td style="white-space:nowrap">${dataIt(s.r.data)}</td><td>${esc(s.r.vet||'')}</td><td>${esc(s.r.note||'')}</td></tr>`).join('')}</tbody></table>`,true);
+}
 function pdfTrattamenti(k){
   const nomeT=k==='vaccini'?'vaccini':'antiparassitari',campo=k==='vaccini'?'vaccino':'prodotto';
   const righe=[];animaliFiltrati().forEach(a=>(a[k]||[]).forEach(r=>{if((!tDal||(r.data||'')>=tDal)&&(!tAl||(r.data||'')<=tAl))righe.push([a,r])}));
@@ -1065,17 +1106,39 @@ function pdfTrattamenti(k){
   righe.sort((x,y)=>(y[1].data||'').localeCompare(x[1].data||'')||nomeAnimale(x[0]).localeCompare(nomeAnimale(y[0])));
   const per=[tDal?'dal '+dataIt(tDal):'',tAl?'al '+dataIt(tAl):''].filter(Boolean).join(' ');
   stampa((k==='vaccini'?'Vaccini ':'Antiparassitari ')+oggi(),`<h1>${k==='vaccini'?'Vaccini fatti':'Antiparassitari fatti'}</h1><p class="sub">L'Arca di Natalia · ${filtroSpecie||'tutte le specie'}${per?' · '+per:''} · ${righe.length} trattament${righe.length===1?'o':'i'}</p>
-  <table><thead><tr><th>Data</th><th>Animale</th><th>Specie</th><th>Codice</th><th>${k==='vaccini'?'Vaccino':'Trattamento'}</th><th>Veterinario</th></tr></thead><tbody>
-  ${righe.map(([a,r])=>`<tr><td style="white-space:nowrap">${dataIt(r.data)}</td><td><b>${esc(nomeAnimale(a))}</b></td><td>${esc(a.specie)}</td><td>${esc(a.codice||'—')}</td><td>${esc(r[campo])}</td><td>${esc(r.vet)}</td></tr>`).join('')}</tbody></table>`);
+  <table><thead><tr><th>Data</th><th>Animale</th><th>Specie</th><th>Codice</th><th>${k==='vaccini'?'Vaccino':'Trattamento'}</th><th>Veterinario</th><th>Prossimo</th><th>Note</th></tr></thead><tbody>
+  ${righe.map(([a,r])=>`<tr><td style="white-space:nowrap">${dataIt(r.data)}</td><td><b>${esc(nomeAnimale(a))}</b></td><td>${esc(a.specie)}</td><td>${esc(a.codice||'—')}</td><td>${esc(r[campo])}</td><td>${esc(r.vet)}</td><td style="white-space:nowrap">${dataIt(r.prossimo)}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table>`);
+}
+const CAMPO_T={vaccini:'vaccino',antiparassitari:'prodotto',prelievi:'prelievo'};
+const NOME_T={vaccini:'il vaccino',antiparassitari:'il trattamento',prelievi:'il prelievo'};
+function copiaRiga(k,r,altri){const campo=CAMPO_T[k];let n=0;
+  altri.forEach(x=>{x[k]=x[k]||[];if(!x[k].some(y=>y.data===r.data&&norm(y[campo])===norm(r[campo]))){x[k].unshift({data:r.data,[campo]:r[campo],vet:r.vet||'',prossimo:r.prossimo||'',note:r.note||''});x[k].sort((p,q)=>(q.data||'').localeCompare(p.data||''));n++}});return n}
+/* "ad altri…": scelta libera degli animali a cui copiare una riga di vaccini, antiparassitari o prelievi */
+let multi=null; // {k,i,ids:Set}
+function boxMulti(){
+  const a=bozzaA,altri=A().schede.filter(x=>x.id!==a.id&&!morto(x)).sort((x,y)=>(x.specie||'').localeCompare(y.specie||'','it')||nomeAnimale(x).localeCompare(nomeAnimale(y),'it'));
+  const spp=[...new Set(altri.map(x=>x.specie||''))];
+  return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--soft)">
+   <b>A quali altri animali aggiungo questa riga?</b> <span class="muted" style="font-size:13px">(solo animali in vita)</span>
+   <div style="margin:6px 0">${spp.map(s=>`<button class="btn sm" data-multisp="${esc(s)}">tutti: ${esc(s||'senza specie')}</button>`).join(' ')} <button class="btn sm" data-act="multi-nessuno">nessuno</button></div>
+   <div style="display:flex;flex-wrap:wrap;gap:2px 18px;max-height:240px;overflow:auto">${altri.map(x=>`<label class="chk" style="display:inline-flex;min-width:190px"><input type="checkbox" data-multi="${x.id}" ${multi.ids.has(x.id)?'checked':''}> ${esc(nomeAnimale(x))} <span class="muted" style="font-size:12px">&nbsp;${esc(x.specie||'')}</span></label>`).join('')}</div>
+   <div style="margin-top:8px"><button class="btn sm pri" data-act="multi-applica">Aggiungi a ${multi.ids.size} animal${multi.ids.size===1?'e':'i'}</button> <button class="btn sm" data-act="multi-annulla">Annulla</button></div></div>`;
+}
+function multiApplica(){
+  const {k,i,ids}=multi,r=bozzaA[k][i],campo=CAMPO_T[k];
+  if(!r.data||!String(r[campo]||'').trim()){alert('Compila almeno la data e '+NOME_T[k]+' prima di applicarlo agli altri.');return}
+  if(!ids.size){alert('Scegli almeno un animale.');return}
+  const n=copiaRiga(k,r,A().schede.filter(x=>ids.has(x.id)));multi=null;
+  salva(`Aggiunto a ${n} scheda${n===1?'':'e'}. Ricordati di salvare anche questa.`);render();
 }
 function applicaASpecie(k,i){
-  const a=bozzaA,r=a[k][i],campo=k==='vaccini'?'vaccino':'prodotto';
+  const a=bozzaA,r=a[k][i],campo=CAMPO_T[k];
   if(!a.specie){alert('Scegli prima la specie di questo animale.');return}
   if(!r.data||!String(r[campo]||'').trim()){alert('Compila almeno la data e '+(k==='vaccini'?'il vaccino':'il trattamento')+' prima di applicarlo agli altri.');return}
   const altri=A().schede.filter(x=>x.id!==a.id&&x.specie===a.specie&&!morto(x));
   if(!altri.length){alert('Non ci sono altri animali in vita della specie '+a.specie+'.');return}
   if(!confirm(`Aggiungere “${r[campo]}” del ${dataIt(r.data)} alle schede di ${altri.length} altr${altri.length===1?'o animale':'i animali'} della specie ${a.specie} (solo quelli in vita)?`))return;
-  let n=0;altri.forEach(x=>{x[k]=x[k]||[];if(!x[k].some(y=>y.data===r.data&&norm(y[campo])===norm(r[campo]))){x[k].unshift({data:r.data,[campo]:r[campo],vet:r.vet||''});x[k].sort((p,q)=>(q.data||'').localeCompare(p.data||''));n++}});
+  const n=copiaRiga(k,r,altri);
   salva(`Aggiunto a ${n} scheda${n===1?'':'e'}. Ricordati di salvare anche questa.`);
 }
 function pdfAnimali(){
@@ -1105,7 +1168,7 @@ function pdfAnimale(){
   const a=bozzaA;const tab=(tit,rows,col)=>rows.filter(r=>col.some(c=>r[c[0]])).length?`<h2>${tit}</h2><table><thead><tr>${col.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.filter(r=>col.some(c=>r[c[0]])).map(r=>`<tr>${col.map(([f,,t])=>`<td>${t==='date'?dataIt(r[f]):esc(r[f]).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
   const fv=(a.foto||[]).filter(f=>FOTO[f.id]);
   let h=`${fv[0]?`<img src="${FOTO[fv[0].id]}" style="float:right;width:200px;max-height:200px;object-fit:cover;border-radius:8px;margin:0 0 10px 14px">`:''}<h1>${esc(nomeAnimale(a))}</h1><p class="sub">L'Arca di Natalia · scheda animale</p><h2>Dati principali</h2>`+kv([['Specie',a.specie],['Sesso',a.sesso],['Razza',a.razza],['Codice identificativo',a.codice],['Bolo',sino(a.bolo)],['Marca auricolare',sino(a.marca)],['Microchip n.',a.microchip],['Giorno di arrivo',dataIt(a.arrivo)],['Provenienza',a.provenienza],['Note sulla provenienza',a.noteProvenienza],['Età all\'arrivo',[a.etaAnni?a.etaAnni+' anni':'',a.etaMesi?a.etaMesi+' mesi':''].filter(Boolean).join(' e ')],[morto(a)?'Età al decesso':'Età attuale',etaAttuale(a)],...(morto(a)?[['Deceduto','Sì'+(a.morte?', il '+dataIt(a.morte):' (data non nota)')],['Note sul decesso',a.noteMorte]]:[]),['Castrazione / sterilizzazione',sino(a.castrato)+(a.castrato?[a.castr.data&&' il '+dataIt(a.castr.data),a.castr.vet&&' · '+a.castr.vet,a.castr.note&&' · '+a.castr.note].filter(Boolean).join(''):'')],['Note',a.note]]);
-  h+=tab('Note caratteriali',a.noteCar,[['data','Data','date'],['testo','Informazione']])+tab('Note sulla salute',a.noteSal,[['data','Data','date'],['testo','Informazione']])+tab('Prelievi',a.prelievi,[['data','Data','date'],['prelievo','Prelievo'],['vet','Veterinario']])+tab('Vaccini',a.vaccini,[['data','Data','date'],['vaccino','Vaccino'],['vet','Veterinario']])+tab('Antiparassitari',a.antiparassitari,[['data','Data','date'],['prodotto','Trattamento'],['vet','Veterinario']])+tab('Terapie',a.terapie,[['dal','Dal','date'],['terapia','Terapia'],['al','Sino al','date'],['vet','Veterinario']]);
+  h+=tab('Note caratteriali',a.noteCar,[['data','Data','date'],['testo','Informazione']])+tab('Note sulla salute',a.noteSal,[['data','Data','date'],['testo','Informazione']])+tab('Prelievi',a.prelievi,[['data','Data','date'],['prelievo','Prelievo'],['vet','Veterinario'],['prossimo','Prossimo','date'],['note','Note']])+tab('Vaccini',a.vaccini,[['data','Data','date'],['vaccino','Vaccino'],['vet','Veterinario'],['prossimo','Prossimo','date'],['note','Note']])+tab('Antiparassitari',a.antiparassitari,[['data','Data','date'],['prodotto','Trattamento'],['vet','Veterinario'],['prossimo','Prossimo','date'],['note','Note']])+tab('Terapie',a.terapie,[['dal','Dal','date'],['terapia','Terapia'],['al','Sino al','date'],['vet','Veterinario']]);
   if(fv.length>1)h+=`<h2>Foto</h2><div>${fv.map(f=>`<div style="display:inline-block;width:31%;margin:0 1% 10px;vertical-align:top;font-size:10px"><img src="${FOTO[f.id]}" style="width:100%;height:150px;object-fit:cover;border-radius:6px">${esc(f.didascalia||'')} ${dataIt(f.data)}</div>`).join('')}</div>`;
   stampa('Scheda '+nomeAnimale(a),h);
 }
@@ -1292,6 +1355,7 @@ function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare
   bozza.righe.forEach(r=>{const c=app.querySelector(`[data-prep="${r.id}"]`);if(c&&c.nextSibling)c.nextSibling.textContent=' '+descRiga(r)});
 }
 app.addEventListener('change',e=>{
+  if(vista==='scadenze'&&['sTipo','sSpecie','sAl'].includes(e.target.id)){({sTipo:v=>sTipo=v,sSpecie:v=>sSpecie=v,sAl:v=>sAl=v})[e.target.id](e.target.value);render();return}
   if(vista==='ordini'&&['oDal','oAl','oAcq','oGad'].includes(e.target.id)){({oDal:v=>oDal=v,oAl:v=>oAl=v,oAcq:v=>oAcq=v,oGad:v=>oGad=v})[e.target.id](e.target.value);render();return}
   const t=e.target;
   if(vista==='evento'&&bozzaE){
@@ -1309,6 +1373,7 @@ app.addEventListener('change',e=>{
   if(t.id==='impFile'&&t.files[0]){importa(t.files[0]);t.value='';return}
   if(t.dataset.prezzodef!==undefined){const g=G();g.prezziTipo=g.prezziTipo||{};if(t.value==='')delete g.prezziTipo[t.dataset.prezzodef];else g.prezziTipo[t.dataset.prezzodef]=num(t.value);salva('Prezzo salvato');return}
   if(t.dataset.prezzo){const x=gadgetById(t.dataset.prezzo);x.prezzo=t.value===''?'':num(t.value);salva('Prezzo salvato');return}
+  if(vista==='animale'&&t.dataset.multi&&multi){t.checked?multi.ids.add(t.dataset.multi):multi.ids.delete(t.dataset.multi);render();return}
   if(vista==='animale'&&t.dataset.gruppo){t.checked?gruppoIds.add(t.dataset.gruppo):gruppoIds.delete(t.dataset.gruppo);dirty=true;render();return}
   if(vista==='animale'&&t.id==='gruppoProv'){gruppoProv=t.checked;return}
   if(t.dataset.attivo){const x=gadgetById(t.dataset.attivo);x.attivo=t.checked;salva();return}
@@ -1343,6 +1408,8 @@ app.addEventListener('click',e=>{
   if(t.dataset.gfotodel){const x=gadgetById(t.dataset.gfotodel);if(confirm('Togliere la foto di '+nomeGadget(x)+'?')){delete x.fotoId;fotoPulisci();salva('Foto tolta');render()}return}
   if(t.dataset.fotoapri){apriFoto(t.dataset.fotoapri);return}
   if(t.dataset.fotoprinc){const i=+t.dataset.fotoprinc;const[f]=bozzaA.foto.splice(i,1);bozzaA.foto.unshift(f);dirty=true;render();return}
+  if(t.dataset.amulti){const[k,i]=t.dataset.amulti.split(':');multi={k,i:+i,ids:new Set()};render();return}
+  if(t.dataset.multisp!==undefined&&multi){A().schede.filter(x=>x.id!==bozzaA.id&&!morto(x)&&(x.specie||'')===t.dataset.multisp).forEach(x=>multi.ids.add(x.id));render();return}
   if(t.dataset.aspecie){const[k,i]=t.dataset.aspecie.split(':');applicaASpecie(k,+i);return}
   if(t.dataset.aadd){const k=t.dataset.aadd;const r={};LISTE_A[k].forEach(f=>r[f]='');if(LISTE_A[k][0]==='data'||k==='terapie')r[LISTE_A[k][0]]=oggi();bozzaA[k].push(r);dirty=true;render();const ins=app.querySelectorAll(`[data-al^="${k}:${bozzaA[k].length-1}:"]`);if(ins[1])ins[1].focus();return}
   if(t.dataset.adel){const[k,i]=t.dataset.adel.split(':');bozzaA[k].splice(+i,1);dirty=true;render();return}
@@ -1368,7 +1435,7 @@ app.addEventListener('click',e=>{
   ({
    'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
    'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
-   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':pdfInventario,
+   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':pdfInventario,
    'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
    'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
    'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
