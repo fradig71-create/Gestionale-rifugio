@@ -487,7 +487,7 @@ function aggiungiAElenco(lista,label){
 }
 
 /* ====== NAVIGAZIONE ====== */
-let vista='home',param=null,filtro='aperti',cerca='';
+let vista='home',param=null,filtro='aperti',cerca='',oDal='',oAl='',oAcq='',oGad='';
 function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}render();window.scrollTo(0,0)}
 function render(){
   document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
@@ -577,9 +577,24 @@ function boxSalvataggio(){
 }
 function vArrivo(tit,txt){return `<h2>${tit}</h2><div class="card empty">${txt}<br>Questa sezione è in preparazione.<br><br><button class="btn" data-nav2="home">Torna alla pagina iniziale</button></div>`}
 /* ====== VISTA ORDINI ====== */
+function rigaDelGadget(r){if(!oGad||!rigaValida(r))return !!oGad?false:true;const x=r.gadgetId&&gadgetById(r.gadgetId);
+  if(oGad.startsWith('G:'))return r.gadgetId===oGad.slice(2);return (x?x.tipo:r.tipo)===oGad.slice(2)}
+function filtriOrdini(){const g=G();
+  const acq=[...g.acquirenti].sort((a,b)=>nomeAcq(a).localeCompare(nomeAcq(b),'it'));
+  const tipi=[...new Set(g.catalogo.map(x=>x.tipo).concat(g.tipi))];
+  return `<div class="row" style="align-items:flex-end;margin-bottom:6px">
+   <label style="flex:1 1 140px">Dal<input type="date" id="oDal" value="${esc(oDal)}"></label>
+   <label style="flex:1 1 140px">Al<input type="date" id="oAl" value="${esc(oAl)}"></label>
+   <label style="flex:2 1 200px">Persona<select id="oAcq"><option value="">Tutte</option>${acq.map(a=>`<option value="${a.id}" ${a.id===oAcq?'selected':''}>${esc(nomeAcq(a))}</option>`).join('')}</select></label>
+   <label style="flex:2 1 220px">Gadget<select id="oGad"><option value="">Tutti</option><optgroup label="Tipo">${tipi.map(t=>`<option value="T:${esc(t)}" ${oGad==='T:'+t?'selected':''}>${esc(t)} (tutti)</option>`).join('')}</optgroup><optgroup label="Articolo">${g.catalogo.map(x=>`<option value="G:${x.id}" ${oGad==='G:'+x.id?'selected':''}>${esc(nomeGadget(x))}</option>`).join('')}</optgroup></select></label>
+   ${oDal||oAl||oAcq||oGad?'<div><button class="btn sm" data-act="o-azzera" style="margin-bottom:10px">Togli filtri</button></div>':''}</div>`}
 function listaFiltrata(){const g=G();
   let lista=g.ordini.filter(FILTRI[filtro][1]);
   if(cerca){const q=norm(cerca);lista=lista.filter(o=>{const a=acqById(o.acqId);return norm(nomeAcq(a)+' '+(a&&a.telefono)+' '+descOrdine(o)+' '+o.note).includes(q)})}
+  if(oDal)lista=lista.filter(o=>(o.data||'')>=oDal);
+  if(oAl)lista=lista.filter(o=>o.data&&o.data<=oAl);
+  if(oAcq)lista=lista.filter(o=>o.acqId===oAcq);
+  if(oGad)lista=lista.filter(o=>o.righe.some(rigaDelGadget));
   return lista.sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||''));}
 function vOrdini(){
   const g=G();const cnt=k=>g.ordini.filter(FILTRI[k][1]).length;
@@ -595,9 +610,10 @@ function vOrdini(){
   <div class="tabs">${Object.entries(FILTRI).map(([k,[t]])=>`<button data-filtro="${k}" class="${k===filtro?'on':''}">${t}<span class="n">${cnt(k)}</span></button>`).join('')}</div>
   <div class="card" style="padding:10px 12px">
    <input type="search" id="cerca" placeholder="Cerca per nome, telefono, gadget, note…" value="${esc(cerca)}" style="margin-bottom:8px">
+   ${filtriOrdini()}
    ${lista.length?`<table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa ha ordinato</th><th style="text-align:right">Totale</th><th>Stato</th></tr></thead><tbody>
    ${lista.map(o=>`<tr class="click" data-open="${o.id}"><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right;white-space:nowrap">${eur(totOrdine(o))}</td><td>${badges(o)}</td></tr>`).join('')}
-   </tbody></table>`:`<div class="empty">${g.ordini.length?'Nessun ordine in questo elenco.':'Non ci sono ancora ordini. Inizia con “+ Nuovo ordine”.'}</div>`}
+   </tbody><tfoot><tr><td colspan="3"><b>Totale ${lista.length} ordin${lista.length===1?'e':'i'}</b>${(()=>{if(!oGad)return'';let p=0,i=0;lista.forEach(o=>o.righe.filter(rigaDelGadget).forEach(r=>{const q=+r.qta||1;p+=q;i+=q*num(r.prezzo)}));return ` <span class="muted">· di cui gadget scelto: ${p} pezz${p===1?'o':'i'}, ${eur(i)}</span>`})()}</td><td style="text-align:right;white-space:nowrap"><b>${eur(lista.reduce((t,o)=>t+totOrdine(o),0))}</b></td><td></td></tr></tfoot></table>`:`<div class="empty">${g.ordini.length?'Nessun ordine in questo elenco.':'Non ci sono ancora ordini. Inizia con “+ Nuovo ordine”.'}</div>`}
   </div>`;
 }
 
@@ -1238,6 +1254,7 @@ function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare
   bozza.righe.forEach(r=>{const c=app.querySelector(`[data-prep="${r.id}"]`);if(c&&c.nextSibling)c.nextSibling.textContent=' '+descRiga(r)});
 }
 app.addEventListener('change',e=>{
+  if(vista==='ordini'&&['oDal','oAl','oAcq','oGad'].includes(e.target.id)){({oDal:v=>oDal=v,oAl:v=>oAl=v,oAcq:v=>oAcq=v,oGad:v=>oGad=v})[e.target.id](e.target.value);render();return}
   const t=e.target;
   if(vista==='evento'&&bozzaE){
     if(t.dataset.e==='tipo'){if(t.value==='__nuovo'){const v=aggiungiAElenco(E().tipi,'Nuovo tipo di evento:');bozzaE.tipo=v||bozzaE.tipo}else bozzaE.tipo=t.value;render();return}
@@ -1328,7 +1345,7 @@ app.addEventListener('click',e=>{
    'salva-acq':()=>{const x=acqById(param);app.querySelectorAll('[data-af]').forEach(i=>x[i.dataset.af]=i.value.trim());salva('Acquirente aggiornato');render()},
    'del-acq':()=>{if(confirm('Eliminare questo acquirente?')){G().acquirenti=G().acquirenti.filter(x=>x.id!==param);salva();go('acquirenti')}},
    'ordine-per-acq':()=>{const x=acqById(param);vista='ordine';param=null;bozza=ordineVuoto();bozza.acqId=x.id;bozza.acq={nome:x.nome,cognome:x.cognome,indirizzo:x.indirizzo,telefono:x.telefono};render()},
-   'file-nuovo':collegaFileNuovo,'file-esistente':collegaFileEsistente,'ricollega':ricollega,'scollega':scollega,'esporta':esporta,
+   'o-azzera':()=>{oDal=oAl=oAcq=oGad='';render()},'file-nuovo':collegaFileNuovo,'file-esistente':collegaFileEsistente,'ricollega':ricollega,'scollega':scollega,'esporta':esporta,
    'dbx-login':dbxLogin,'dbx-scollega':dbxScollega,'dbx-controlla':dbxControlla,'dbx-percorso':dbxCambiaPercorso,'dbx-remoto':dbxUsaRemoto,'dbx-locale':dbxTieniLocale,'dbx-crea':dbxCrea
   }[a]||(()=>{}))();
 });
