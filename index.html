@@ -562,16 +562,22 @@ function vHome(){
    <button class="porta" data-nav2="ordini"><div class="ico">🛍️</div><b>Gadget solidali</b><span>Ordini, catalogo, inventario</span><br><span class="tag">${aperti} ordin${aperti===1?'e aperto':'i aperti'}</span></button>
    <button class="porta" data-nav2="eventi"><div class="ico">🎪</div><b>Eventi</b><span>Eventi standard e workday</span><br><span class="tag">${(n=>n+' event'+(n===1?'o':'i')+' in programma')(D.eventi.elenco.filter(e=>e.data>=oggi()).length)}</span></button>
   </div>
-  ${avvisiScadenze()}
   ${avvisi()}
+  ${avvisiScadenze()}
   ${boxSalvataggio()}
   <div class="homefoot"><button data-nav2="impostazioni">Elenchi e impostazioni</button></div>`;
 }
-function avvisiScadenze(){
-  const t=oggi(),lim=new Date();lim.setDate(lim.getDate()+14);const l14=lim.toISOString().slice(0,10);
-  const l=scadenze(),pass=l.filter(s=>s.r.prossimo<t).length,pross=l.filter(s=>s.r.prossimo>=t&&s.r.prossimo<=l14).length;
-  if(!pass&&!pross)return'';
-  return `<div class="avvisi"><h3>Scadenze animali</h3>${pass?`<button class="avv urg" data-nav2="scadenze">⚠️ <b>${pass}</b> scadenz${pass===1?'a già passata':'e già passate'} e non ancora registrat${pass===1?'a':'e'}</button>`:''}${pross?`<button class="avv" data-nav2="scadenze">💉 <b>${pross}</b> scadenz${pross===1?'a':'e'} nei prossimi 14 giorni</button>`:''}</div>`;
+function avvisiScadenze(){ // pagina iniziale: prossimi eventi e trattamenti programmati
+  const t=oggi(),d30=new Date();d30.setDate(d30.getDate()+30);const l30=d30.toISOString().slice(0,10);
+  const ev=D.eventi.elenco.filter(e=>e.data&&e.data>=t).sort((a,b)=>a.data.localeCompare(b.data)).slice(0,5);
+  const sc=scadenze().filter(s=>s.r.prossimo<=l30);const gr={};
+  sc.forEach(s=>{const k=s.r.prossimo+'|'+s.k+'|'+norm(s.r[CAMPO_T[s.k]]);(gr[k]=gr[k]||{d:s.r.prossimo,k:s.k,cosa:s.r[CAMPO_T[s.k]],a:[]}).a.push(s.a)});
+  const gl=Object.values(gr).sort((a,b)=>a.d.localeCompare(b.d));
+  const ico={vaccini:'💉',antiparassitari:'🛡️',prelievi:'🧪'};
+  const nomi=l=>l.length<=3?l.map(nomeAnimale).join(', '):l.slice(0,2).map(nomeAnimale).join(', ')+' e altri '+(l.length-2);
+  const quando=d=>d===t?'oggi':dataIt(d);
+  return `<div class="avvisi"><h3>Prossimi eventi</h3>${ev.length?ev.map(e=>`<button class="avv" data-evento="${e.id}">${e.kind==='workday'?'🛠️':'🎪'} <b>${quando(e.data)}</b> · ${esc(e.kind==='workday'?'Workday':(e.tipo||'Evento'))}${e.luogo?' · '+esc(e.luogo):''}${e.kind==='workday'?'':` · ${prenotati(e)} prenotat${prenotati(e)===1?'o':'i'}`}</button>`).join(''):'<p class="muted" style="margin:0">Nessun evento in programma.</p>'}</div>
+  <div class="avvisi"><h3>Vaccini e trattamenti in programma</h3>${gl.length?gl.map(g=>`<button class="avv${g.d<t?' urg':''}" data-nav2="scadenze">${g.d<t?'⚠️':ico[g.k]} <b>${quando(g.d)}</b>${g.d<t?' (già passata)':''} · ${TIT_T[g.k]}: ${esc(g.cosa)} · ${esc(nomi(g.a))}</button>`).join(''):'<p class="muted" style="margin:0">Niente in programma nei prossimi 30 giorni.</p>'}<button class="avv" data-nav2="scadenze" style="font-size:13px;opacity:.8">Vedi tutte le scadenze →</button></div>`;
 }
 function avvisi(){
   const g=G(),O=g.ordini,t=oggi();const n=k=>O.filter(FILTRI[k][1]).length;
