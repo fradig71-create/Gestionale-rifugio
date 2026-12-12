@@ -517,7 +517,7 @@ const mixHex=(c,w,k)=>'#'+[1,3,5].map(i=>{const a=parseInt(c.substr(i,2),16),b=p
 /* nome dell'animale in un riquadro colorato, un colore per specie */
 const COL_SPECIE={Capra:'#e8771a',Pecora:'#2b6fb3',Maiale:'#d9487a',Mucca:'#7b5cc4',Oca:'#1f9aa0',Anatra:'#1f9aa0',Gallo:'#c0392b',Gallina:'#c0392b',Coniglio:'#a0662b',Asino:'#6f6a60',Cane:'#2f9a5c',Gatto:'#5b6fd1'};
 function colSpecie(s){if(COL_SPECIE[s])return COL_SPECIE[s];const p=['#e8771a','#2b6fb3','#d9487a','#7b5cc4','#1f9aa0','#2f9a5c','#a0662b','#5b6fd1'];let n=0;for(const ch of String(s||''))n=(n*31+ch.charCodeAt(0))%997;return p[n%p.length]}
-const pillA=a=>{const c=colSpecie(a.specie);return `<span class="pillA" style="background:${mixHex(c,'#ffffff',.18)};color:${mixHex(c,'#000000',.7)};border-color:${mixHex(c,'#ffffff',.45)}">${esc(nomeAnimale(a))}</span>`};
+const pillA=a=>{const c=colSpecie(a.specie);return `<span class="pillA" style="background:${mixHex(c,'#ffffff',.18)};color:${mixHex(c,'#000000',.7)};border-color:${mixHex(c,'#ffffff',.45)}">${esc(nomeAnimale(a))}${a.gruppo?' · '+quanti(a):''}</span>`};
 const COLORI_PAG={animali:['#e8771a','🐾'],animale:['#e8771a','🐾'],scadenze:['#2f9a5c','💉'],ordini:['#e8771a','🛍️'],ordine:['#e8771a','🛍️'],fornitori:['#7b5cc4','📦'],catalogo:['#d9487a','👕'],acquirenti:['#2b6fb3','👤'],acquirente:['#2b6fb3','👤'],inventario:['#1f9aa0','📋'],vendite:['#2f9a5c','💶'],eventi:['#e8771a','🍽️'],evento:['#e8771a','🍽️'],workday:['#a0662b','🛠️'],impostazioni:['#6f6a60','⚙️'],dati:['#5b6fd1','💾']};
 function coloraSezioni(){
   if(vista==='home')return;
@@ -574,7 +574,7 @@ function vHome(){
   const g=G();const aperti=g.ordini.filter(o=>!chiuso(o)).length;
   return `<div class="hero"><h1>L'Arca di Natalia</h1><p>Gestionale del rifugio</p></div>
   <div class="porte">
-   <button class="porta" data-nav2="animali"><div class="ico"><svg width="135" height="52" aria-label="Impronte di animali" viewBox="0 0 156 60" fill="#7a3d12"><g transform="translate(4,8) rotate(-12 24 24)"><ellipse cx="24" cy="34" rx="12" ry="10"/><ellipse cx="9" cy="20" rx="4.5" ry="6"/><ellipse cx="18" cy="11" rx="4.5" ry="6.3"/><ellipse cx="30" cy="11" rx="4.5" ry="6.3"/><ellipse cx="39" cy="20" rx="4.5" ry="6"/></g><g transform="translate(58,4)"><path d="M18 4 C8 6 4 22 6 38 C7 48 12 52 17 50 C20 48 20 40 19 30 C18 20 20 10 18 4Z"/><path d="M24 4 C34 6 38 22 36 38 C35 48 30 52 25 50 C22 48 22 40 23 30 C24 20 22 10 24 4Z"/></g><g transform="translate(104,4) rotate(10 24 26)" stroke="#7a3d12" stroke-width="5" stroke-linecap="round" fill="none"><path d="M24 50 L24 30"/><path d="M24 30 L24 4"/><path d="M24 30 L6 12"/><path d="M24 30 L42 12"/><path d="M24 34 L24 34"/></g></svg></div><b>Animali</b><span>Le schede degli animali del rifugio</span><br><span class="tag">${(n=>n+' animal'+(n===1?'e':'i')+' in vita')(D.animali.schede.filter(a=>!morto(a)).length)}</span></button>
+   <button class="porta" data-nav2="animali"><div class="ico"><svg width="135" height="52" aria-label="Impronte di animali" viewBox="0 0 156 60" fill="#7a3d12"><g transform="translate(4,8) rotate(-12 24 24)"><ellipse cx="24" cy="34" rx="12" ry="10"/><ellipse cx="9" cy="20" rx="4.5" ry="6"/><ellipse cx="18" cy="11" rx="4.5" ry="6.3"/><ellipse cx="30" cy="11" rx="4.5" ry="6.3"/><ellipse cx="39" cy="20" rx="4.5" ry="6"/></g><g transform="translate(58,4)"><path d="M18 4 C8 6 4 22 6 38 C7 48 12 52 17 50 C20 48 20 40 19 30 C18 20 20 10 18 4Z"/><path d="M24 4 C34 6 38 22 36 38 C35 48 30 52 25 50 C22 48 22 40 23 30 C24 20 22 10 24 4Z"/></g><g transform="translate(104,4) rotate(10 24 26)" stroke="#7a3d12" stroke-width="5" stroke-linecap="round" fill="none"><path d="M24 50 L24 30"/><path d="M24 30 L24 4"/><path d="M24 30 L6 12"/><path d="M24 30 L42 12"/><path d="M24 34 L24 34"/></g></svg></div><b>Animali</b><span>Le schede degli animali del rifugio</span><br><span class="tag">${(n=>n+' animal'+(n===1?'e':'i')+' in vita')(contaAnimali(D.animali.schede.filter(a=>!morto(a))))}</span></button>
    <button class="porta" data-nav2="ordini"><div class="ico">🛍️</div><b>Gadget solidali</b><span>Ordini, catalogo, inventario</span><br><span class="tag">${aperti} ordin${aperti===1?'e aperto':'i aperti'}</span></button>
    <button class="porta" data-nav2="eventi"><div class="ico">🍽️</div><b>Eventi</b><span>Eventi standard e workday</span><br><span class="tag">${(n=>n+' event'+(n===1?'o':'i')+' in programma')(D.eventi.elenco.filter(e=>e.data>=oggi()).length)}</span></button>
   </div>
@@ -991,6 +991,8 @@ function etaAttuale(a){
 }
 const morto=a=>!!(a.morto||a.morte);
 const nomeAnimale=a=>a.nome||a.codice||'(senza nome)';
+const quanti=a=>a.gruppo?Math.max(0,parseInt(a.numero,10)||0):1; // una scheda di gruppo vale "numero" animali
+const contaAnimali=l=>l.reduce((t,a)=>t+quanti(a),0);
 function veterinari(){const v=new Set();A().schede.forEach(a=>{['prelievi','vaccini','antiparassitari','terapie'].forEach(k=>(a[k]||[]).forEach(r=>r.vet&&v.add(r.vet)));a.castr&&a.castr.vet&&v.add(a.castr.vet)});return [...v].sort()}
 function vAnimali(){
   const l=animaliFiltrati();const anni=[...new Set(A().schede.map(a=>(a.arrivo||'').slice(0,4)).filter(Boolean))].sort().reverse();
@@ -998,7 +1000,7 @@ function vAnimali(){
   const specieUsate=[...new Set(A().schede.map(a=>a.specie).filter(Boolean))].sort();
   return `<div class="bar"><div><h2>Animali</h2><p class="lead" style="margin:0">Le schede degli animali del rifugio.</p></div><div><button class="btn" data-act="pdf-animali" title="PDF degli animali mostrati qui sotto">PDF elenco</button> <button class="btn pri" data-act="nuovo-animale">+ Nuovo animale</button></div></div>
   ${boxColonneAn()}
-  ${specieUsate.length?`<div class="tabs"><button data-specie="" class="${!filtroSpecie?'on':''}">Tutti<span class="n">${A().schede.length}</span></button>${specieUsate.map(sp=>`<button data-specie="${esc(sp)}" class="${sp===filtroSpecie?'on':''}">${esc(sp)}<span class="n">${A().schede.filter(a=>a.specie===sp).length}</span></button>`).join('')}</div>`:''}
+  ${specieUsate.length?`<div class="tabs"><button data-specie="" class="${!filtroSpecie?'on':''}">Tutti<span class="n">${contaAnimali(A().schede)}</span></button>${specieUsate.map(sp=>`<button data-specie="${esc(sp)}" class="${sp===filtroSpecie?'on':''}">${esc(sp)}<span class="n">${contaAnimali(A().schede.filter(a=>a.specie===sp))}</span></button>`).join('')}</div>`:''}
   <div class="card" style="padding:10px 12px"><div class="row">
    <label>Stato${sel('fVita',fVita,[['','Tutti'],['vivi','In vita'],['morti','Deceduti']])}</label>
    <label>Provenienza${sel('fProv',fProv,[['','Tutte'],...[...new Set([...A().provenienze,...A().schede.map(a=>a.provenienza).filter(Boolean)])].map(x=>[x,x]),['nd','Non indicata']])}</label>
@@ -1006,7 +1008,7 @@ function vAnimali(){
    <label>Anno di arrivo${sel('fAnno',fAnno,[['','Tutti'],...anni.map(y=>[y,y]),['nd','Senza data']])}</label>
    <label>Codice identificativo${sel('fCodice',fCodice,[['','Tutti'],['si','Presente'],['no','Assente']])}</label>
    <label>Microchip${sel('fChip',fChip,[['','Tutti'],['si','Presente'],['no','Assente']])}</label>
-   <div><p class="muted" style="margin:0 0 12px">${l.length} animal${l.length===1?'e':'i'} mostrat${l.length===1?'o':'i'}</p></div></div>
+   <div><p class="muted" style="margin:0 0 12px">${(n=>n+' animal'+(n===1?'e':'i')+' mostrat'+(n===1?'o':'i'))(contaAnimali(l))}</p></div></div>
    <input type="search" id="cercaAn" placeholder="Cerca per nome, razza, codice, microchip…" value="${esc(cercaAn)}" style="margin-bottom:8px">
   ${l.length?`<table><thead><tr><th style="width:56px"></th><th>Nome</th><th>Specie</th><th>Sesso</th><th>Razza</th><th>Codice</th><th>Arrivato il</th><th>Età</th></tr></thead><tbody>
   ${l.map(a=>`<tr class="click" data-animale="${a.id}"><td>${a.foto&&a.foto[0]&&FOTO[a.foto[0].id]?`<img class="thumb" src="${FOTO[a.foto[0].id]}" alt="">`:'<div class="thumb" style="background:var(--soft)"></div>'}</td><td>${pillA(a)}${morto(a)?` <span class="badge b-mut">✝ ${a.morte?dataIt(a.morte):'deceduto'}</span>`:''}</td><td>${esc(a.specie)}</td><td>${esc(a.sesso)}</td><td>${esc(a.razza)}</td><td>${esc(a.codice)}</td><td>${dataIt(a.arrivo)}</td><td>${esc(etaAttuale(a))}</td></tr>`).join('')}</tbody></table>`
@@ -1034,7 +1036,8 @@ function vAnimale(){
   <datalist id="veterinari">${veterinari().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
   <div class="card"><h3 style="margin-top:0">Dati principali</h3>
    <div class="row">
-    <label>Nome<input type="text" data-a="nome" value="${esc(a.nome)}"><span id="nomeDup" style="display:block;font-size:13px;color:var(--warn);margin-top:3px">${avvisoOmonimi(a)}</span></label>
+    <div style="flex:1 1 100%;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><label class="chk" style="margin:0"><input type="checkbox" id="aGruppo" ${a.gruppo?'checked':''}> <b>Scheda di gruppo</b>&nbsp;<span class="muted">(più animali insieme, per esempio le galline)</span></label>${a.gruppo?`<label style="margin:0;display:flex;align-items:center;gap:6px">Numero di animali<input type="number" min="1" data-a="numero" value="${esc(a.numero||'')}" style="width:100px"></label>`:''}</div>
+    <label>${a.gruppo?'Nome del gruppo':'Nome'}<input type="text" data-a="nome" value="${esc(a.nome)}" ${a.gruppo?'placeholder="Es. Galline del pollaio"':''}><span id="nomeDup" style="display:block;font-size:13px;color:var(--warn);margin-top:3px">${avvisoOmonimi(a)}</span></label>
     <label>Specie<select data-a="specie"><option value="">— scegli —</option>${sp.map(x=>`<option ${x===a.specie?'selected':''}>${esc(x)}</option>`).join('')}${a.specie&&!sp.includes(a.specie)?`<option selected>${esc(a.specie)}</option>`:''}<option value="__nuova">+ Aggiungi un altro animale…</option></select></label>
     <label>Sesso<select data-a="sesso"><option value="">—</option>${['Maschio','Femmina','Non noto'].map(x=>`<option ${x===a.sesso?'selected':''}>${x}</option>`).join('')}</select></label>
     <label>Razza<input type="text" data-a="razza" value="${esc(a.razza)}"></label>
@@ -1105,6 +1108,7 @@ function salvaAnimale(){
   }
   if(!a.nome.trim()&&!a.codice.trim()){alert('Scrivi almeno il nome o il codice identificativo.');return}
   if(!a.specie){alert('Scegli la specie.');return}
+  if(a.gruppo&&!(parseInt(a.numero,10)>0)){alert('Scrivi quanti animali ci sono nel gruppo.');return}
   Object.entries(LISTE_A).forEach(([k,f])=>{a[k]=a[k].filter(r=>f.some(x=>String(r[x]||'').trim())).sort((x,y)=>(y[f[0]]||'').localeCompare(x[f[0]]||''))});
   const l=A().schede,i=l.findIndex(x=>x.id===a.id),rec=JSON.parse(JSON.stringify(a));
   if(i>=0)l[i]=rec;else l.push(rec);
@@ -1192,14 +1196,14 @@ function pdfAnimali(){
   const l=animaliFiltrati();if(!l.length){alert('Nessun animale da stampare con questi filtri.');return}
   const f=[filtroSpecie||'tutte le specie',fVita?(fVita==='vivi'?'in vita':'deceduti'):'',fProv?(fProv==='nd'?'provenienza non indicata':'provenienza: '+fProv):'',fCastr?(fCastr==='si'?'castrati/sterilizzati':'non castrati/sterilizzati'):'',fAnno?(fAnno==='nd'?'senza data di arrivo':'arrivati nel '+fAnno):'',fCodice?(fCodice==='si'?'con codice':'senza codice'):'',fChip?(fChip==='si'?'con microchip':'senza microchip'):'',cercaAn?'ricerca “'+cercaAn+'”':''].filter(Boolean).join(' · ');
   const sc=colonneAnScelte();if(!sc.length){alert('Scegli almeno una colonna.');return}
-  stampa('Elenco animali '+oggi(),`<h1>Elenco animali</h1><p class="sub">L'Arca di Natalia · ${esc(f)} · ${l.length} animal${l.length===1?'e':'i'}</p>
+  stampa('Elenco animali '+oggi(),`<h1>Elenco animali</h1><p class="sub">L'Arca di Natalia · ${esc(f)} · ${(n=>n+' animal'+(n===1?'e':'i'))(contaAnimali(l))}</p>
   <table><thead><tr>${sc.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
   ${l.map(a=>`<tr>${sc.map(c=>`<td${c[3]?' style="white-space:nowrap"':''}>${c[2](a)}</td>`).join('')}</tr>`).join('')}</tbody></table>`,sc.length>5);
   pdfColAperto=false;render();
 }
 /* colonne possibili del PDF elenco animali: [chiave, intestazione, valore (gia' in HTML), non andare a capo] */
 const COL_AN=[
-  ['nome','Nome',a=>'<b>'+esc(nomeAnimale(a))+'</b>'],['specie','Specie',a=>esc(a.specie)],['sesso','Sesso',a=>esc(a.sesso)],['razza','Razza',a=>esc(a.razza)],
+  ['nome','Nome',a=>'<b>'+esc(nomeAnimale(a))+'</b>'+(a.gruppo?' (gruppo di '+quanti(a)+')':'')],['specie','Specie',a=>esc(a.specie)],['sesso','Sesso',a=>esc(a.sesso)],['razza','Razza',a=>esc(a.razza)],
   ['codice','Codice',a=>esc(a.codice||'—')],['microchip','Microchip',a=>esc(a.microchip||'—')],['bolo','Bolo',a=>sino(a.bolo)],['marca','Marca aur.',a=>sino(a.marca)],
   ['arrivo','Arrivo',a=>dataIt(a.arrivo),1],['provenienza','Provenienza',a=>esc(a.provenienza||'—')],['eta','Età',a=>esc(etaAttuale(a))],
   ['morte','Morte',a=>morto(a)?(dataIt(a.morte)||'sì'):'—',1],['castr','Castr./ster.',a=>sino(a.castrato)],['note','Note',a=>esc(a.note||'').replace(/\n/g,'<br>')]];
@@ -1214,7 +1218,7 @@ function boxColonneAn(){if(!pdfColAperto)return'';const s=A().colonnePdf||COL_AN
 function pdfAnimale(){
   const a=bozzaA;const tab=(tit,rows,col)=>rows.filter(r=>col.some(c=>r[c[0]])).length?`<h2>${tit}</h2><table><thead><tr>${col.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.filter(r=>col.some(c=>r[c[0]])).map(r=>`<tr>${col.map(([f,,t])=>`<td>${t==='date'?dataIt(r[f]):esc(r[f]).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
   const fv=(a.foto||[]).filter(f=>FOTO[f.id]);
-  let h=`${fv[0]?`<img src="${FOTO[fv[0].id]}" style="float:right;width:200px;max-height:200px;object-fit:cover;border-radius:8px;margin:0 0 10px 14px">`:''}<h1>${esc(nomeAnimale(a))}</h1><p class="sub">L'Arca di Natalia · scheda animale</p><h2>Dati principali</h2>`+kv([['Specie',a.specie],['Sesso',a.sesso],['Razza',a.razza],['Codice identificativo',a.codice],['Bolo',sino(a.bolo)],['Marca auricolare',sino(a.marca)],['Microchip n.',a.microchip],['Giorno di arrivo',dataIt(a.arrivo)],['Provenienza',a.provenienza],['Note sulla provenienza',a.noteProvenienza],['Età all\'arrivo',[a.etaAnni?a.etaAnni+' anni':'',a.etaMesi?a.etaMesi+' mesi':''].filter(Boolean).join(' e ')],[morto(a)?'Età al decesso':'Età attuale',etaAttuale(a)],...(morto(a)?[['Deceduto','Sì'+(a.morte?', il '+dataIt(a.morte):' (data non nota)')],['Note sul decesso',a.noteMorte]]:[]),['Castrazione / sterilizzazione',sino(a.castrato)+(a.castrato?[a.castr.data&&' il '+dataIt(a.castr.data),a.castr.vet&&' · '+a.castr.vet,a.castr.note&&' · '+a.castr.note].filter(Boolean).join(''):'')],['Note',a.note]]);
+  let h=`${fv[0]?`<img src="${FOTO[fv[0].id]}" style="float:right;width:200px;max-height:200px;object-fit:cover;border-radius:8px;margin:0 0 10px 14px">`:''}<h1>${esc(nomeAnimale(a))}</h1><p class="sub">L'Arca di Natalia · scheda animale</p><h2>Dati principali</h2>`+kv([...(a.gruppo?[['Scheda di gruppo','Sì, '+quanti(a)+' animali']]:[]),['Specie',a.specie],['Sesso',a.sesso],['Razza',a.razza],['Codice identificativo',a.codice],['Bolo',sino(a.bolo)],['Marca auricolare',sino(a.marca)],['Microchip n.',a.microchip],['Giorno di arrivo',dataIt(a.arrivo)],['Provenienza',a.provenienza],['Note sulla provenienza',a.noteProvenienza],['Età all\'arrivo',[a.etaAnni?a.etaAnni+' anni':'',a.etaMesi?a.etaMesi+' mesi':''].filter(Boolean).join(' e ')],[morto(a)?'Età al decesso':'Età attuale',etaAttuale(a)],...(morto(a)?[['Deceduto','Sì'+(a.morte?', il '+dataIt(a.morte):' (data non nota)')],['Note sul decesso',a.noteMorte]]:[]),['Castrazione / sterilizzazione',sino(a.castrato)+(a.castrato?[a.castr.data&&' il '+dataIt(a.castr.data),a.castr.vet&&' · '+a.castr.vet,a.castr.note&&' · '+a.castr.note].filter(Boolean).join(''):'')],['Note',a.note]]);
   h+=tab('Note caratteriali',a.noteCar,[['data','Data','date'],['testo','Informazione']])+tab('Note sulla salute',a.noteSal,[['data','Data','date'],['testo','Informazione']])+tab('Prelievi',a.prelievi,[['data','Data','date'],['prelievo','Prelievo'],['vet','Veterinario'],['prossimo','Prossimo','date'],['note','Note']])+tab('Vaccini',a.vaccini,[['data','Data','date'],['vaccino','Vaccino'],['vet','Veterinario'],['prossimo','Prossimo','date'],['note','Note']])+tab('Antiparassitari',a.antiparassitari,[['data','Data','date'],['prodotto','Trattamento'],['vet','Veterinario'],['prossimo','Prossimo','date'],['note','Note']])+tab('Terapie',a.terapie,[['dal','Dal','date'],['terapia','Terapia'],['al','Sino al','date'],['vet','Veterinario']]);
   if(fv.length>1)h+=`<h2>Foto</h2><div>${fv.map(f=>`<div style="display:inline-block;width:31%;margin:0 1% 10px;vertical-align:top;font-size:10px"><img src="${FOTO[f.id]}" style="width:100%;height:150px;object-fit:cover;border-radius:6px">${esc(f.didascalia||'')} ${dataIt(f.data)}</div>`).join('')}</div>`;
   stampa('Scheda '+nomeAnimale(a),h);
@@ -1421,6 +1425,7 @@ app.addEventListener('change',e=>{
   if(t.dataset.prezzodef!==undefined){const g=G();g.prezziTipo=g.prezziTipo||{};if(t.value==='')delete g.prezziTipo[t.dataset.prezzodef];else g.prezziTipo[t.dataset.prezzodef]=num(t.value);salva('Prezzo salvato');return}
   if(t.dataset.prezzo){const x=gadgetById(t.dataset.prezzo);x.prezzo=t.value===''?'':num(t.value);salva('Prezzo salvato');return}
   if(vista==='animale'&&t.dataset.multi&&multi){t.checked?multi.ids.add(t.dataset.multi):multi.ids.delete(t.dataset.multi);render();return}
+  if(vista==='animale'&&t.id==='aGruppo'&&bozzaA){bozzaA.gruppo=t.checked;dirty=true;render();return}
   if(vista==='animale'&&t.dataset.gruppo){t.checked?gruppoIds.add(t.dataset.gruppo):gruppoIds.delete(t.dataset.gruppo);dirty=true;render();return}
   if(vista==='animale'&&t.id==='gruppoProv'){gruppoProv=t.checked;return}
   if(t.dataset.attivo){const x=gadgetById(t.dataset.attivo);x.attivo=t.checked;salva();return}
