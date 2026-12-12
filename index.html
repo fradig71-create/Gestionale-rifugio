@@ -154,12 +154,21 @@ const FORNITORI_BASE=['Papillon','Tipografia Pappalardo'];
 const FANTASIE_BASE=['Semu i stissi','Willy','Gelsomina scorreggia','Zucchero','Gelsomina abbraccio','Mario'];
 const TAGLIE=['XS','S','M','L','XL','XXL','XXXL','Bambino','Taglia unica'];
 function nuovoDB(){return{versione:1,salvatoIl:null,
-  gadget:{tipi:[...TIPI_BASE],colori:[...COLORI_BASE],fantasie:[...FANTASIE_BASE],corrieri:['Paccofacile','Posta'],speseSpedDefault:10,taglie:[...TAGLIE],inventario:[],fornitori:[...FORNITORI_BASE],catalogo:[],acquirenti:[],ordini:[]},
+  gadget:{prezziTipo:{'T-shirt':22,'Maglietta a manica lunga':25,'Felpa':35,'Grembiule da cucina':15,'Shopper':12},tipi:[...TIPI_BASE],colori:[...COLORI_BASE],fantasie:[...FANTASIE_BASE],corrieri:['Paccofacile','Posta'],speseSpedDefault:10,taglie:[...TAGLIE],inventario:[],fornitori:[...FORNITORI_BASE],catalogo:[],acquirenti:[],ordini:[]},
   animali:{specie:['Maiale','Mucca','Oca','Anatra','Gallo','Gallina','Coniglio','Capra','Pecora','Asino','Cane','Gatto'],provenienze:['Sequestro con maltrattamento','Sequestro','Ritrovamento casuale','Ceduta'],schede:[]},eventi:{tipi:['Visita e pranzo','Visita e cena','Cena e film','Visita'],noteRapide:['Bambini sotto i 5 anni offerta libera'],elenco:[]}}}
 let D;
 try{D=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){D=null}
 if(!D||!D.gadget)D=nuovoDB();else D=migra(D);
 const G=()=>D.gadget;
+const prezzoTipo=t=>{const p=(G().prezziTipo||{})[t];return p===undefined||p===null?'':p};
+const prezzoDi=x=>x&&x.prezzo!==undefined&&x.prezzo!==null&&x.prezzo!==''?x.prezzo:prezzoTipo(x&&x.tipo);
+/* una volta sola: mette il prezzo del tipo ai gadget del catalogo e alle righe degli ordini che non ce l'hanno */
+function sistemaPrezzi(){
+  const g=G();if(g.prezziTipoApplicati)return;let n=0;
+  g.catalogo.forEach(x=>{if((x.prezzo===undefined||x.prezzo===null||x.prezzo==='')&&prezzoTipo(x.tipo)!==''){x.prezzo=prezzoTipo(x.tipo);n++}});
+  g.ordini.forEach(o=>(o.righe||[]).forEach(r=>{if(r.prezzo!==undefined&&r.prezzo!==null&&r.prezzo!=='')return;const x=r.gadgetId&&gadgetById(r.gadgetId);const p=x?prezzoDi(x):prezzoTipo(r.tipo);if(p!==''){r.prezzo=p;n++}}));
+  g.prezziTipoApplicati=true;salva(n?'Prezzi inseriti in automatico':'');render();
+}
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -722,7 +731,7 @@ function salvaOrdine(){
   if(!o.acq.nome.trim()&&!o.acq.cognome.trim()){alert('Scrivi almeno nome o cognome dell\'acquirente.');return}
   const senzaCol=o.righe.find(r=>!r.isAltro&&r.tipo&&!r.colore&&!r.gadgetId);if(senzaCol){alert('Manca il colore per: '+senzaCol.tipo);return}
   o.righe=o.righe.filter(rigaValida);
-  o.righe.forEach(r=>{r.altro=String(r.altro||'').trim();if(!r.isAltro){risolvi(r);if(!r.gadgetId){const x={id:uid(),tipo:r.tipo,colore:r.colore,fantasia:r.fantasia||'',prezzo:r.prezzo!==''&&r.prezzo!=null?num(r.prezzo):'',note:'',attivo:true};g.catalogo.push(x);if(!g.tipi.includes(r.tipo))g.tipi.push(r.tipo);r.gadgetId=x.id}}else{r.gadgetId=''}delete r.isAltro});
+  o.righe.forEach(r=>{r.altro=String(r.altro||'').trim();if(!r.isAltro){risolvi(r);if(!r.gadgetId){const x={id:uid(),tipo:r.tipo,colore:r.colore,fantasia:r.fantasia||'',prezzo:r.prezzo!==''&&r.prezzo!=null?num(r.prezzo):prezzoTipo(r.tipo),note:'',attivo:true};g.catalogo.push(x);if(!g.tipi.includes(r.tipo))g.tipi.push(r.tipo);r.gadgetId=x.id}}else{r.gadgetId=''}delete r.isAltro});
   if(!o.righe.length){alert('Aggiungi almeno un gadget all\'ordine.');o.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render();return}
   if(o.daSpedire==null){alert('Indica se l\'ordine è da spedire (sì / no).');return}
   if(o.presenteInSede==null){alert('Indica se la merce è presente in sede (sì / no).');return}
@@ -1174,6 +1183,8 @@ function vImpostazioni(){
   const elenco=k=>k==='tipiEvento'?E().tipi:k==='noteRapide'?E().noteRapide:k==='specie'||k==='provenienze'?A()[k]:g[k];
   const el=(k,tit,desc)=>`<div class="card"><h3 style="margin-top:0">${tit}</h3><p class="muted" style="margin-top:0">${desc}</p><div class="chips">${elenco(k).map((x,i)=>`<span>${esc(x)}<button data-delvoce="${k}:${i}" title="Togli">✕</button></span>`).join('')}</div><button class="btn sm" data-addvoce="${k}">+ Aggiungi</button></div>`;
   return `<h2>Elenchi e impostazioni</h2><p class="lead">Le voci che compaiono nei menu a tendina. Togliere una voce non cambia gli ordini già salvati.</p>
+  <div class="card"><h3 style="margin-top:0">Prezzi per tipo di gadget</h3><p class="muted" style="margin-top:0">Prezzo proposto per i nuovi gadget del catalogo e negli ordini quando il gadget non ha un prezzo suo. Cambiarlo qui non modifica i gadget e gli ordini che hanno già un prezzo.</p>
+   <div class="row">${g.tipi.map(t=>`<label style="max-width:200px">${esc(t)} €<input type="number" min="0" step="0.01" data-prezzodef="${esc(t)}" value="${esc(prezzoTipo(t))}" placeholder="—"></label>`).join('')}</div></div>
   <div class="card"><h3 style="margin-top:0">Spese di spedizione</h3><p class="muted" style="margin-top:0">Importo proposto in automatico negli ordini da spedire (si può sempre cambiare nel singolo ordine).</p>
    <div class="row"><label style="max-width:200px">Importo €<input type="number" min="0" step="0.01" id="setSped" value="${esc(g.speseSpedDefault??10)}"></label><div><button class="btn pri" data-act="set-sped" style="margin-bottom:10px">Salva</button></div></div></div>
   ${el('specie','Specie animali','Usate nelle schede degli animali.')}${el('tipiEvento','Tipi di evento','Usati negli eventi standard.')}${el('noteRapide','Note rapide degli eventi','Pulsanti per inserire al volo una frase nelle note degli eventi.')}${el('provenienze','Provenienza degli animali','Usate nelle schede degli animali.')}
@@ -1241,6 +1252,7 @@ app.addEventListener('change',e=>{
   if(t.dataset.gfoto&&t.files[0]){const x=gadgetById(t.dataset.gfoto);riduci(t.files[0]).then(async d=>{const id='f'+uid();await fotoMetti(id,d);x.fotoId=id;fotoPulisci();salva('Foto aggiunta');render()},e=>alert('Non riesco a leggere la foto: '+e.message));return}
   if(t.id==='fotoIn'&&t.files.length){aggiungiFoto([...t.files]);t.value='';return}
   if(t.id==='impFile'&&t.files[0]){importa(t.files[0]);t.value='';return}
+  if(t.dataset.prezzodef!==undefined){const g=G();g.prezziTipo=g.prezziTipo||{};if(t.value==='')delete g.prezziTipo[t.dataset.prezzodef];else g.prezziTipo[t.dataset.prezzodef]=num(t.value);salva('Prezzo salvato');return}
   if(t.dataset.prezzo){const x=gadgetById(t.dataset.prezzo);x.prezzo=t.value===''?'':num(t.value);salva('Prezzo salvato');return}
   if(t.dataset.attivo){const x=gadgetById(t.dataset.attivo);x.attivo=t.checked;salva();return}
   if(t.id==='nTipo'&&t.value==='__nuovo'){const v=aggiungiAElenco(G().tipi,'Nome del nuovo tipo di gadget:');render();if(v)document.getElementById('nTipo').value=v;return}
@@ -1254,7 +1266,7 @@ app.addEventListener('change',e=>{
     if(f==='tipo'){if(t.value==='__altro'){r.isAltro=true;r.tipo=''}else{r.isAltro=false;r.altro='';r.tipo=t.value}}
     else if(t.value==='__nuovo'||t.value==='__nuova'){const v=f==='colore'?aggiungiAElenco(G().colori,'Nome del nuovo colore:'):aggiungiAElenco(G().fantasie,'Nome della nuova fantasia:');r[f]=v||r[f]||''}
     else r[f]=t.value;
-    const prima=r.gadgetId;risolvi(r);if(r.gadgetId&&r.gadgetId!==prima){const x=gadgetById(r.gadgetId);if(x&&x.prezzo!==undefined&&x.prezzo!=='')r.prezzo=x.prezzo}dirty=true;render();
+    const prima=r.gadgetId;risolvi(r);if(r.gadgetId&&r.gadgetId!==prima){const x=gadgetById(r.gadgetId);const p=prezzoDi(x);if(p!=='')r.prezzo=p}dirty=true;render();
     if(f==='tipo'&&r.isAltro){const inp=app.querySelector(`[data-riga="${t.dataset.riga}"][data-rf="altro"]`);if(inp)inp.focus()}return}
   if(t.dataset.act==='prep-tutti'){const ids=bozza.righe.filter(rigaValida).map(r=>r.id);bozza.forn.daPreparare=t.checked?ids:[];render();return}
   if(t.dataset.prep){const s=new Set(bozza.forn.daPreparare);t.checked?s.add(t.dataset.prep):s.delete(t.dataset.prep);bozza.forn.daPreparare=[...s];render();return}
@@ -1307,7 +1319,7 @@ app.addEventListener('click',e=>{
    'add-gadget':()=>{const tipo=document.getElementById('nTipo').value;const col=[...document.querySelectorAll('#nColori input:checked')].map(i=>i.value);const note=document.getElementById('nNote').value.trim();
      if(!tipo||tipo==='__nuovo'){alert('Scegli il tipo.');return}if(!col.length){alert('Scegli almeno un colore.');return}
      const tgs=[...document.querySelectorAll('#nTaglie input:checked')].map(i=>i.value);const fan=[...document.querySelectorAll('#nFantasie input:checked')].map(i=>i.value);if(!fan.length)fan.push('');
-     let n=0,gia=[];col.forEach(c=>fan.forEach(f=>{const x0={tipo,colore:c,fantasia:f};if(G().catalogo.some(x=>x.tipo===tipo&&x.colore===c&&(x.fantasia||'')===f&&norm(x.note)===norm(note)))gia.push(nomeGadget(x0));else{G().catalogo.push({id:uid(),tipo,colore:c,fantasia:f,taglie:[...tgs],prezzo:document.getElementById('nPrezzo').value===''?'':num(document.getElementById('nPrezzo').value),note,attivo:true});n++}}));
+     let n=0,gia=[];col.forEach(c=>fan.forEach(f=>{const x0={tipo,colore:c,fantasia:f};if(G().catalogo.some(x=>x.tipo===tipo&&x.colore===c&&(x.fantasia||'')===f&&norm(x.note)===norm(note)))gia.push(nomeGadget(x0));else{G().catalogo.push({id:uid(),tipo,colore:c,fantasia:f,taglie:[...tgs],prezzo:document.getElementById('nPrezzo').value===''?prezzoTipo(tipo):num(document.getElementById('nPrezzo').value),note,attivo:true});n++}}));
      salva(n?`Aggiunt${n===1?'o 1 gadget':'i '+n+' gadget'}`:'');if(gia.length)alert('Erano già in catalogo:\n'+gia.join('\n'));render()},
    'nuova-taglia':()=>{const ck=s=>[...document.querySelectorAll(s+' input:checked')].map(i=>i.value);const sc=ck('#nColori'),sf=ck('#nFantasie'),st=ck('#nTaglie'),tp=document.getElementById('nTipo').value;const v=aggiungiAElenco(G().taglie,'Nuova taglia:');if(v){render();document.getElementById('nTipo').value=tp;document.querySelectorAll('#nColori input').forEach(i=>i.checked=sc.includes(i.value));document.querySelectorAll('#nFantasie input').forEach(i=>i.checked=sf.includes(i.value));document.querySelectorAll('#nTaglie input').forEach(i=>i.checked=st.includes(i.value)||i.value===v)}},
    'tg-salva':()=>{const x=gadgetById(catTg);const t=[...document.querySelectorAll('#eTaglie input:checked')].map(i=>i.value);const tutti=document.getElementById('eTutti').checked;(tutti?G().catalogo.filter(y=>y.tipo===x.tipo):[x]).forEach(y=>y.taglie=[...t]);catTg=null;salva('Taglie salvate');render()},
@@ -1331,8 +1343,9 @@ app.addEventListener('change',e=>{if((vista==='ordine'||vista==='animale'||vista
   statoSalv();render();
   await fotoCarica();render();
   try{if(await dbxRitorno()){statoSalv();render()}}catch(e){alert('Errore nel collegamento a Dropbox: '+e.message)}
-  if(dbxOn()){await dbxControlla();return}
+  if(dbxOn()){await dbxControlla();if(dbxStato==='ok')sistemaPrezzi();return}
   if(fsOK){try{const h=await idbGet();if(h){fileHandle=h;const p=await h.queryPermission({mode:'readwrite'});filePermesso=p==='granted';if(filePermesso)await adottaFile(false);statoSalv();render()}}catch(e){}}
+  sistemaPrezzi();
 })();
 </script>
 </body>
