@@ -1046,7 +1046,7 @@ function boxGruppo(a){
   if(!gruppoAperto)return `<div style="margin:4px 0 6px"><button class="btn sm" data-act="gruppo-apri">Arrivo di gruppo: stessa data ad altri animali${n?' ('+n+' scelt'+(n===1?'o':'i')+')':''}</button></div>`;
   const altri=A().schede.filter(x=>x.id!==a.id).sort((x,y)=>(x.specie||'').localeCompare(y.specie||'','it')||nomeAnimale(x).localeCompare(nomeAnimale(y),'it'));
   return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px;background:var(--soft)">
-   <b>Arrivati insieme a questo animale</b><p class="muted" style="margin:2px 0 8px;font-size:13px">Spunta gli altri animali: quando salvi questa scheda, riceveranno lo stesso giorno di arrivo${a.arrivo?' ('+dataIt(a.arrivo)+')':''}.</p>
+   <b>Arrivati insieme a questo animale</b><p class="muted" style="margin:2px 0 8px;font-size:13px">Spunta gli altri animali: quando salvi questa scheda, riceveranno lo stesso giorno di arrivo${a.arrivo?' ('+dataIt(a.arrivo)+')':'. Se qui non l\'hai scritto, uso quello degli animali scelti'}.</p>
    <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="gruppoProv" ${gruppoProv?'checked':''}> copia anche la provenienza e le note sulla provenienza (se scritte qui)</label>
    <div style="display:flex;flex-wrap:wrap;gap:2px 18px;max-height:260px;overflow:auto">${altri.map(x=>`<label class="chk" style="display:inline-flex;min-width:210px"><input type="checkbox" data-gruppo="${x.id}" ${gruppoIds.has(x.id)?'checked':''}> ${esc(nomeAnimale(x))} <span class="muted" style="font-size:12px">&nbsp;${esc(x.specie||'')}${x.arrivo?' · '+dataIt(x.arrivo):''}</span></label>`).join('')||'<span class="muted">Non ci sono altri animali.</span>'}</div>
    <button class="btn sm" data-act="gruppo-chiudi" style="margin-top:8px">Chiudi elenco</button>${n?` <span class="muted" style="font-size:13px">${n} animal${n===1?'e':'i'} scelt${n===1?'o':'i'}</span>`:''}</div>`;
@@ -1055,7 +1055,13 @@ function salvaAnimale(){
   const a=bozzaA;
   const o=omonimi(a),prima=A().schede.find(x=>x.id===a.id);
   if(o.length&&(!prima||norm(prima.nome)!==norm(a.nome))&&!confirm('C\'è già '+(o.length===1?'un animale':o.length+' animali')+' che si chiama “'+a.nome.trim()+'”.\n\nOK = salva lo stesso\nAnnulla = torno a correggere'))return;
-  if(gruppoIds.size&&!a.arrivo){alert('Hai scelto un arrivo di gruppo: scrivi prima il giorno di arrivo.');return}
+  if(gruppoIds.size&&!a.arrivo){ // data presa dagli animali scelti
+    const dd=[...new Set(A().schede.filter(x=>gruppoIds.has(x.id)&&x.arrivo).map(x=>x.arrivo))].sort();
+    if(!dd.length){alert('Hai scelto un arrivo di gruppo, ma né questa scheda né gli animali scelti hanno il giorno di arrivo. Scrivilo qui.');return}
+    if(dd.length===1)a.arrivo=dd[0];
+    else{const v=prompt('Gli animali scelti hanno giorni di arrivo diversi. Quale uso per tutti?\n\n'+dd.map((d,i)=>(i+1)+' = '+dataIt(d)+' ('+A().schede.filter(x=>gruppoIds.has(x.id)&&x.arrivo===d).map(nomeAnimale).join(', ')+')').join('\n')+'\n\nScrivi il numero:','1');
+      const n=parseInt(v,10);if(!n||n<1||n>dd.length){if(v!==null)alert('Numero non valido: non ho salvato.');return}a.arrivo=dd[n-1]}
+  }
   if(!a.nome.trim()&&!a.codice.trim()){alert('Scrivi almeno il nome o il codice identificativo.');return}
   if(!a.specie){alert('Scegli la specie.');return}
   Object.entries(LISTE_A).forEach(([k,f])=>{a[k]=a[k].filter(r=>f.some(x=>String(r[x]||'').trim())).sort((x,y)=>(y[f[0]]||'').localeCompare(x[f[0]]||''))});
