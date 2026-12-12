@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestionale L'Arca di Natalia</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2a26;--mut:#6f6a60;--line:#e4ddd0;--soft:#f3eee5;--pri:#2f6b4f;--pri2:#24553e;--side:#24402f;--sideink:#e8efe9;--bad:#b3261e;--warn:#9a6200;--ok:#2f6b4f;--info:#2b5d9a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex}
+aside{width:230px;flex:none;background:var(--side);color:var(--sideink);padding:18px 12px;display:flex;flex-direction:column;gap:4px;min-height:100vh;position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+aside button{flex:none}
+aside h1{font-size:17px;margin:0 8px 2px;line-height:1.2}
+aside .sub{font-size:12px;opacity:.7;margin:0 8px 16px}
+aside .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6;margin:12px 8px 3px}
+aside button{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;display:block}
+aside button:hover{background:rgba(255,255,255,.08)}
+aside button.on{background:rgba(255,255,255,.16);font-weight:600}
+aside button.dis{opacity:.45;cursor:default}
+aside .foot{margin-top:auto;font-size:12px;opacity:.8;padding:8px}
+main{flex:1;padding:24px 28px 60px;max-width:1150px}
+h2{margin:0 0 4px;font-size:22px}
+h3{margin:22px 0 8px;font-size:16px}
+.lead{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>label,.row>div{flex:1 1 180px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label>input,label>select,label>textarea{margin-top:3px}
+input[type=text],input[type=tel],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #9cc5b0;border-color:var(--pri)}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:8px}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri2)}
+.btn.bad{color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn.link{border:none;background:none;color:var(--pri);padding:2px 4px;text-decoration:underline}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--soft)}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;margin:0 4px 3px 0;white-space:nowrap;border:1px solid}
+.b-bad{color:var(--bad);border-color:#efc6c2;background:#fdf1f0}
+.b-warn{color:var(--warn);border-color:#ecd7ae;background:#fdf6e8}
+.b-ok{color:var(--ok);border-color:#bfd9cb;background:#eff7f2}
+.b-info{color:var(--info);border-color:#c3d4ea;background:#eef4fb}
+.b-mut{color:var(--mut);border-color:var(--line);background:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:14px}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tabs .n{opacity:.75;margin-left:4px}
+.yn{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:3px}
+.yn button{font:inherit;border:none;background:#fff;padding:6px 16px;cursor:pointer}
+.yn button+button{border-left:1px solid var(--line)}
+.yn button.on{background:var(--pri);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin:6px 0}
+.chk input{width:18px;height:18px}
+.box{border:1px dashed #c9b98f;background:#fffaf0;border-radius:12px;padding:14px 16px;margin:8px 0 14px}
+.box h4{margin:0 0 10px;font-size:15px}
+.hist{background:var(--soft);border-radius:10px;padding:10px 12px;margin:4px 0 14px}
+.hist h4{margin:0 0 6px;font-size:14px}
+.hist table td{border-bottom:1px solid #e9e2d5;padding:5px 6px;font-size:14px}
+.sugg{position:relative}
+.sugg ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.08);max-height:260px;overflow:auto}
+.sugg li{padding:6px 8px;border-radius:6px;cursor:pointer}
+.sugg li:hover{background:var(--soft)}
+.sugg li small{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--mut);font-size:13px}
+.muted{color:var(--mut)}
+.empty{color:var(--mut);padding:18px;text-align:center}
+.bar{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2a26;color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.warnbar{background:#fdf6e8;border:1px solid #ecd7ae;color:#6b4700;border-radius:10px;padding:10px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips span{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:3px 6px 3px 11px;margin:0 6px 6px 0}
+.chips button{border:none;background:none;cursor:pointer;color:var(--mut);font-size:15px}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:800px){body{display:block}aside{position:static;width:auto;height:auto;min-height:0;flex-direction:row;flex-wrap:wrap}aside .grp,aside .sub,aside .foot{display:none}main{padding:16px}}
+.home{background:#ffb26b}
+.home aside{display:none}
+.home main{max-width:none;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px}
+.hero{text-align:center;margin-bottom:36px}
+.hero h1{font-size:40px;margin:0;color:#5a2a05;letter-spacing:.01em}
+.hero p{margin:6px 0 0;color:#6b3510;font-size:17px}
+.porte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;width:100%;max-width:900px}
+.porta{all:unset;box-sizing:border-box;cursor:pointer;background:#fff7ef;border:2px solid #f39a4c;border-radius:20px;padding:30px 24px;text-align:center;box-shadow:0 6px 18px rgba(190,110,40,.12);transition:transform .12s,box-shadow .12s}
+.porta:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(190,110,40,.2);border-color:#f0a66a}
+.porta:focus-visible{outline:3px solid #e8893c;outline-offset:3px}
+.porta .ico{font-size:52px;line-height:1}
+.porta b{display:block;font-size:22px;margin:12px 0 4px;color:#5e2f0c}
+.porta span{color:#8a6040;font-size:14px}
+.porta .tag{display:inline-block;margin-top:10px;font-size:12px;background:#ffd3aa;color:#7a3a0a;border-radius:20px;padding:2px 10px}
+.totali{margin:14px 0 0 auto;max-width:340px;border-top:1px solid var(--line);padding-top:8px}
+.totali>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}
+.totali .tot{font-size:18px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.fotogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.foto{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.foto.princ{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.foto img{width:100%;height:150px;object-fit:cover;border-radius:6px;cursor:zoom-in}
+.foto input{padding:4px 7px;font-size:13px}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;display:block}
+.avvisi{width:100%;max-width:900px;margin-top:26px;background:#fff7ef;border:2px solid #f6c49a;border-radius:20px;padding:18px 22px;border-color:#f39a4c}
+.avvisi h3{margin:0 0 10px;color:#5e2f0c}
+.avv{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:9px 12px;border-radius:10px;color:#4a2a10;margin-bottom:4px}
+.avv:hover{background:#fde3cc}
+.avv.urg{background:#fdecea;color:#8a1f17;border:1px solid #f3c4bf}
+.avv.urg:hover{background:#fbdcd8}
+.home .homefoot{margin-top:34px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.home .homefoot button{all:unset;cursor:pointer;color:#4a2204;text-decoration:underline;font-size:14px}
+@media print{aside,.noprint,.sticky{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>L'Arca di Natalia</h1>
+  <div class="sub">Gestionale del rifugio</div>
+  <button data-nav="home">⌂ Pagina iniziale</button>
+  <div class="grp">Gadget solidali</div>
+  <button data-nav="ordini">Ordini</button>
+  <button data-nav="fornitori">Comunicazioni fornitori</button>
+  <button data-nav="catalogo">Catalogo gadget</button>
+  <button data-nav="acquirenti">Acquirenti</button>
+  <button data-nav="inventario">Inventario</button>
+  <button data-nav="vendite">Vendite</button>
+  <div class="grp">Animali</div>
+  <button data-nav="animali">Schede animali</button>
+  <div class="grp">Eventi</div>
+  <button data-nav="eventi">Eventi standard</button>
+  <button data-nav="workday">Workday</button>
+  <div class="grp">Sistema</div>
+  <button data-nav="impostazioni">Elenchi e impostazioni</button>
+  <button data-nav="dati">Salvataggio e backup</button>
+  <div class="foot" id="savestate"></div>
+</aside>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ====== DATI ======
+   Un unico oggetto D, salvato nel browser (localStorage) e, se collegato, in un file .json nella cartella Dropbox.
+   La struttura e' divisa per sezioni: D.gadget (catalogo, ordini, acquirenti, fornitori) e D.animali (per dopo). */
+const LS='arca-natalia-dati-v1';
+const TIPI_BASE=['T-shirt','Maglietta a manica lunga','Felpa','Grembiule da cucina','Shopper'];
+const COLORI_BASE=['Nero','Verde','Rosso','Beige','Bianco','Borgogna'];
+const FORNITORI_BASE=['Papillon','Tipografia Pappalardo'];
+const FANTASIE_BASE=['Semu i stissi','Willy','Gelsomina scorreggia','Zucchero','Gelsomina abbraccio','Mario'];
+const TAGLIE=['XS','S','M','L','XL','XXL','XXXL','Bambino','Taglia unica'];
+function nuovoDB(){return{versione:1,salvatoIl:null,
+  gadget:{tipi:[...TIPI_BASE],colori:[...COLORI_BASE],fantasie:[...FANTASIE_BASE],corrieri:['Paccofacile','Posta'],speseSpedDefault:10,taglie:[...TAGLIE],inventario:[],fornitori:[...FORNITORI_BASE],catalogo:[],acquirenti:[],ordini:[]},
+  animali:{specie:['Maiale','Mucca','Oca','Anatra','Gallo','Gallina','Coniglio','Capra','Pecora','Asino','Cane','Gatto'],provenienze:['Sequestro con maltrattamento','Sequestro','Ritrovamento casuale','Ceduta'],schede:[]},eventi:{tipi:['Visita e pranzo','Visita e cena','Cena e film','Visita'],noteRapide:['Bambini sotto i 5 anni offerta libera'],elenco:[]}}}
+let D;
+try{D=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){D=null}
+if(!D||!D.gadget)D=nuovoDB();else D=migra(D);
+const G=()=>D.gadget;
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dataIt=s=>s?s.split('-').reverse().join('/'):'';
+const norm=s=>String(s||'').trim().toLowerCase();
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+
+/* ====== FOTO ======
+   Le foto (ridotte e compresse) stanno in un archivio del browser (IndexedDB), non nel localStorage che è piccolo.
+   Vengono incluse nel file dati su Dropbox e nei backup, nella voce "foto". */
+let FOTO={};
+function fdb(){return new Promise((ok,ko)=>{const r=indexedDB.open('arca-natalia-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('foto');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function fotoCarica(){try{const db=await fdb();await new Promise(ok=>{const st=db.transaction('foto').objectStore('foto');const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){FOTO[c.key]=c.value;c.continue()}else ok()};rq.onerror=()=>ok()})}catch(e){}}
+async function fotoMetti(id,dataUrl,daDropbox){FOTO[id]=dataUrl;if(!daDropbox)fotoDaCaricare(id);try{const db=await fdb();await new Promise(ok=>{const t=db.transaction('foto','readwrite');t.objectStore('foto').put(dataUrl,id);t.oncomplete=ok;t.onerror=ok})}catch(e){alert('Non riesco a salvare la foto nel browser.')}}
+async function fotoTogli(id){delete FOTO[id];try{const db=await fdb();db.transaction('foto','readwrite').objectStore('foto').delete(id)}catch(e){}}
+function fotoUsate(){const u=new Set();G().catalogo.forEach(x=>{if(x.fotoId)u.add(x.fotoId)});A().schede.forEach(a=>(a.foto||[]).forEach(f=>u.add(f.id)));if(bozzaA)(bozzaA.foto||[]).forEach(f=>u.add(f.id));return u}
+function fotoPulisci(){const u=fotoUsate();Object.keys(FOTO).forEach(id=>{if(!u.has(id))fotoTogli(id)})}
+function conFoto(){const u=fotoUsate(),f={};u.forEach(id=>{if(FOTO[id])f[id]=FOTO[id]});return Object.assign({},D,{foto:f})}
+async function prendiFoto(x){const f=x&&x.foto;if(x)delete x.foto;if(f&&typeof f==='object'){for(const[id,v] of Object.entries(f))await fotoMetti(id,v);render()}}
+function riduci(file,max=1280,q=0.78){return new Promise((ok,ko)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('formato non leggibile'))};img.src=u})}
+async function aggiungiFoto(files){
+  for(const f of files){try{const d=await riduci(f);const id='f'+uid();await fotoMetti(id,d);bozzaA.foto.push({id,data:oggi(),didascalia:''})}catch(e){alert('Non riesco a leggere '+f.name+': '+e.message+'. Prova con una foto JPG o PNG.')}}
+  dirty=true;render();
+}
+function apriFoto(id){const w=window.open('','_blank');if(w){w.document.write(`<title>Foto</title><body style="margin:0;background:#222;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="${FOTO[id]}" style="max-width:100%;max-height:100vh">`);w.document.close()}}
+/* ====== SALVATAGGIO ====== */
+let fileHandle=null,filePermesso=false,ultimoSalvFile=null,fileModif=null;
+function salva(msg){
+  D.salvatoIl=new Date().toISOString();
+  try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){alert('Attenzione: non riesco a salvare nel browser. Fai subito un backup.')}
+  if(dbxOn())dbxProgramma();else scriviFile();
+  statoSalv();
+  if(msg)toast(msg);
+}
+async function scriviFile(){
+  if(!fileHandle||!filePermesso||dbxOn())return;
+  try{if(fileModif){const f0=await fileHandle.getFile();if(f0.lastModified!==fileModif&&!confirm('Il file dati è stato modificato da un altro dispositivo dopo che l\'hai aperto qui. Se continui lo sovrascrivi con i dati di questa finestra.\n\nOK = sovrascrivi\nAnnulla = non salvare sul file (poi usa Ricollega per caricare la versione nuova)')){filePermesso=false;statoSalv();render();return}}
+    const w=await fileHandle.createWritable();await w.write(JSON.stringify(conFoto()));await w.close();fileModif=(await fileHandle.getFile()).lastModified;ultimoSalvFile=new Date();statoSalv()}
+  catch(e){filePermesso=false;statoSalv();toast('Non riesco a scrivere sul file dati: ricollegalo')}
+}
+function statoSalv(){
+  const el=document.getElementById('savestate');
+  if(dbxOn()){el.innerHTML={sync:'⏳ Salvataggio su Dropbox…',offline:'⚠ Senza connessione:<br>salverò su Dropbox appena torna la rete',conflitto:'⚠ Dropbox: da risolvere',mancante:'⚠ File dati non trovato su Dropbox',login:'⚠ Dropbox da ricollegare'}[dbxStato]||('✓ Salvato su Dropbox'+(dbxUltimo?'<br>alle '+dbxUltimo.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):''));return}
+  if(fileHandle&&filePermesso)el.innerHTML='✓ Salvato anche su file<br>'+esc(fileHandle.name);
+  else if(fileHandle)el.innerHTML='⚠ File dati da ricollegare';
+  else el.innerHTML='Salvato solo nel browser';
+}
+/* handle del file conservato in IndexedDB, cosi' al riavvio basta un clic */
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('arca-natalia-file',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function idbSet(v){const db=await idb();return new Promise(ok=>{const t=db.transaction('h','readwrite');v?t.objectStore('h').put(v,'file'):t.objectStore('h').delete('file');t.oncomplete=ok})}
+async function idbGet(){const db=await idb();return new Promise(ok=>{const r=db.transaction('h').objectStore('h').get('file');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}
+const fsOK='showSaveFilePicker' in window;
+async function leggiDaFile(){
+  const f=await fileHandle.getFile();const t=await f.text();fileModif=f.lastModified;
+  if(!t.trim())return null;
+  const x=JSON.parse(t);return x&&x.gadget?x:null;
+}
+async function adottaFile(chiedi){
+  const x=await leggiDaFile();
+  if(x){
+    const loc=D.salvatoIl||'',fil=x.salvatoIl||'';
+    if(fil>=loc||!haDati()){await prendiFoto(x);D=migra(x);localStorage.setItem(LS,JSON.stringify(D));toast('Dati caricati dal file')}
+    else if(chiedi&&confirm('Nel browser ci sono dati più recenti di quelli nel file. Vuoi tenere quelli del browser e aggiornare il file?\n\nOK = tieni i dati del browser\nAnnulla = carica i dati del file'))scriviFile();
+    else if(chiedi){await prendiFoto(x);D=migra(x);localStorage.setItem(LS,JSON.stringify(D));toast('Dati caricati dal file')}
+    else scriviFile();
+  }else scriviFile();
+}
+function haDati(){const g=G();return g.ordini.length||g.catalogo.length||g.acquirenti.length}
+async function collegaFileNuovo(){
+  try{fileHandle=await showSaveFilePicker({suggestedName:'arca-natalia-dati.json',types:[{description:'Dati gestionale',accept:{'application/json':['.json']}}]});
+    filePermesso=true;await idbSet(fileHandle);await scriviFile();statoSalv();render();toast('File dati creato e collegato')}catch(e){if(e.name!=='AbortError')alert('Errore: '+e.message)}
+}
+async function collegaFileEsistente(){
+  try{[fileHandle]=await showOpenFilePicker({types:[{description:'Dati gestionale',accept:{'application/json':['.json']}}]});
+    const p=await fileHandle.requestPermission({mode:'readwrite'});filePermesso=p==='granted';
+    await idbSet(fileHandle);if(filePermesso)await adottaFile(true);statoSalv();render()}catch(e){if(e.name!=='AbortError')alert('Errore: '+e.message)}
+}
+async function ricollega(){
+  if(!fileHandle)return;
+  try{const p=await fileHandle.requestPermission({mode:'readwrite'});filePermesso=p==='granted';if(filePermesso)await adottaFile(false);statoSalv();render()}catch(e){alert('Errore: '+e.message)}
+}
+async function scollega(){if(!confirm('Scollegare il file? I dati restano nel browser e nel file, ma da ora si salverà solo nel browser.'))return;fileHandle=null;filePermesso=false;await idbSet(null);statoSalv();render()}
+function migra(x){const b=nuovoDB();x.gadget=Object.assign(b.gadget,x.gadget||{});x.animali=Object.assign(b.animali,x.animali||{});x.eventi=Object.assign(b.eventi,x.eventi||{});return x}
+function esporta(){
+  const b=new Blob([JSON.stringify(conFoto())],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='arca-natalia-backup-'+oggi()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function importa(file){
+  const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.gadget)throw new Error('il file non sembra un backup di questo gestionale');
+    if(!confirm('Sostituire TUTTI i dati attuali con quelli del backup?'))return;prendiFoto(x).then(()=>{D=migra(x);salva('Backup ripristinato');go('home')})}catch(e){alert('Non riesco a leggere il backup: '+e.message)}};r.readAsText(file);
+}
+
+/* ====== DROPBOX ======
+   Il file dati sta su Dropbox e il gestionale lo legge e lo scrive con il collegamento ufficiale di Dropbox,
+   cosi' funziona uguale dal PC e dal cellulare. Le foto stanno come file a parte nella sottocartella "foto".
+   Ogni salvataggio dice a Dropbox su quale versione del file si basa: se nel frattempo il file e' stato
+   cambiato da un altro dispositivo, Dropbox rifiuta e il gestionale chiede cosa fare, senza sovrascrivere. */
+const DBX_KEY='l4bm2ii84ljxx4q';
+const DBX_URL='https://fradig71-create.github.io/Gestionale-rifugio/';
+const DBX_LS='arca-natalia-dropbox';
+const DBX_PATH_DEF='/Claude/Gestionale Arca di Natalia/arca-natalia-dati.json';
+let DBX={};try{DBX=JSON.parse(localStorage.getItem(DBX_LS)||'{}')||{}}catch(e){DBX={}}
+if(!DBX.path)DBX.path=DBX_PATH_DEF;if(!Array.isArray(DBX.fotoPend))DBX.fotoPend=[];
+let dbxStato='',dbxUltimo=null,dbxOccupato=false,dbxDiNuovo=false,dbxTimer=null;
+const dbxOn=()=>!!DBX.refresh;
+const suFile=location.protocol==='file:';
+function dbxCfg(){try{localStorage.setItem(DBX_LS,JSON.stringify(DBX))}catch(e){}}
+const dbxDir=()=>DBX.path.replace(/\/[^/]*$/,'');
+const dbxArg=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>'\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4));
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dbxRedirect=()=>location.origin+location.pathname;
+async function dbxLogin(){
+  if(suFile){location.href=DBX_URL;return}
+  const r=new Uint8Array(48);crypto.getRandomValues(r);const v=b64u(r);
+  sessionStorage.setItem('arca-dbx-v',v);
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:DBX_KEY,response_type:'code',code_challenge:ch,code_challenge_method:'S256',redirect_uri:dbxRedirect(),token_access_type:'offline'});
+}
+async function dbxRitorno(){ // al ritorno dalla pagina di Dropbox
+  const q=new URLSearchParams(location.search);
+  if(!q.has('code')&&!q.has('error'))return false;
+  history.replaceState(null,'',location.pathname);
+  if(q.has('error')){toast('Collegamento a Dropbox annullato');return false}
+  const v=sessionStorage.getItem('arca-dbx-v');sessionStorage.removeItem('arca-dbx-v');
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({code:q.get('code'),grant_type:'authorization_code',client_id:DBX_KEY,code_verifier:v||'',redirect_uri:dbxRedirect()})});
+  if(!r.ok){alert('Non riesco a completare il collegamento a Dropbox. Riprova.');return false}
+  const j=await r.json();DBX.giaCollegato=true;DBX.refresh=j.refresh_token;DBX.access=j.access_token;DBX.exp=Date.now()+(j.expires_in||14400)*1000;DBX.rev=null;DBX.pend=false;dbxCfg();
+  return true;
+}
+async function dbxToken(forza){
+  if(!forza&&DBX.access&&DBX.exp>Date.now()+60000)return DBX.access;
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:DBX.refresh,client_id:DBX_KEY})});
+  if(r.status===400||r.status===401){DBX.refresh=null;DBX.access=null;dbxCfg();dbxStato='login';throw new Error('login')}
+  if(!r.ok)throw new Error('rete');
+  const j=await r.json();DBX.access=j.access_token;DBX.exp=Date.now()+(j.expires_in||14400)*1000;dbxCfg();return DBX.access;
+}
+async function dbxCall(url,opt){
+  for(let i=0;i<2;i++){
+    const t=await dbxToken(i>0);
+    const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+t},opt.headers||{})}));
+    if(r.status===401&&i===0)continue;
+    return r;
+  }
+}
+const dbxErr=async r=>{try{return JSON.stringify(await r.json())}catch(e){return ''}};
+async function dbxMeta(path){
+  const r=await dbxCall('https://api.dropboxapi.com/2/files/get_metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path})});
+  if(r.status===409){const e=await dbxErr(r);if(e.includes('not_found'))return null;throw new Error(e)}
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+}
+async function dbxScarica(path){
+  const r=await dbxCall('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{'Dropbox-API-Arg':dbxArg({path})}});
+  if(r.status===409)return null;if(!r.ok)throw new Error('HTTP '+r.status);return r;
+}
+async function dbxCarica(path,body,mode){
+  const r=await dbxCall('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':dbxArg({path,mode,autorename:false,mute:true})},body});
+  if(r.status===409){const e=await dbxErr(r);if(e.includes('conflict'))return{conflitto:true};throw new Error(e)}
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+}
+const datiPerDropbox=()=>{const x=Object.assign({},D);delete x.foto;return JSON.stringify(x)};
+function adotta(x){x=Object.assign({},x);delete x.foto;D=migra(x);try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}}
+/* scrittura: parte poco dopo ogni salvataggio; se manca la rete riprova quando torna */
+function dbxProgramma(){if(!dbxOn())return;DBX.pend=true;dbxCfg();clearTimeout(dbxTimer);dbxTimer=setTimeout(dbxScrivi,700)}
+async function dbxScrivi(){
+  if(!dbxOn()||dbxStato==='conflitto')return;
+  if(dbxOccupato){dbxDiNuovo=true;return}
+  dbxOccupato=true;dbxStato='sync';statoSalv();
+  try{
+    if(DBX.pend){
+      const m=await dbxCarica(DBX.path,datiPerDropbox(),DBX.rev?{'.tag':'update',update:DBX.rev}:{'.tag':'add'});
+      if(m.conflitto){dbxStato='conflitto';statoSalv();render();return}
+      DBX.rev=m.rev;DBX.pend=false;dbxCfg();
+    }
+    await dbxFotoSu();
+    dbxUltimo=new Date();dbxStato='ok';
+  }catch(e){dbxStato=e.message==='login'?'login':'offline'}
+  finally{dbxOccupato=false;statoSalv();if(dbxStato!=='ok')render();if(dbxDiNuovo){dbxDiNuovo=false;dbxScrivi()}}
+}
+/* lettura: all'apertura e ogni volta che si torna sul gestionale, controlla se su Dropbox c'e' una versione nuova */
+async function dbxControlla(){
+  if(!dbxOn()||dbxOccupato)return;
+  try{
+    const m=await dbxMeta(DBX.path);
+    if(!m){dbxStato='mancante';statoSalv();render();return} // il file non c'e': non ne creo uno nuovo senza chiedere
+    if(m.rev===DBX.rev){if(DBX.pend||DBX.fotoPend.length)return dbxScrivi();dbxStato='ok';dbxUltimo=new Date();statoSalv();return dbxFotoGiu()}
+    if(DBX.pend&&DBX.rev){dbxStato='conflitto';statoSalv();render();return}
+    if(!DBX.rev&&haDati()&&(D.salvatoIl||'')>((await dbxLeggi(m)).salvatoIl||'')){ // primo collegamento con dati piu' recenti qui
+      if(confirm('Su questo dispositivo ci sono dati più recenti di quelli su Dropbox.\n\nOK = tieni i dati di questo dispositivo e aggiorna Dropbox\nAnnulla = carica i dati di Dropbox')){DBX.rev=m.rev;DBX.pend=true;dbxCfg();return dbxScrivi()}
+    }
+    const x=await dbxLeggi(m);await prendiFoto(x);adotta(x);DBX.rev=m.rev;DBX.pend=false;dbxCfg();
+    dbxStato='ok';dbxUltimo=new Date();statoSalv();render();
+    if(DBX.fotoPend.length)dbxScrivi();dbxFotoGiu();
+  }catch(e){dbxStato=e.message==='login'?'login':'offline';statoSalv();render()}
+}
+let dbxCache=null;
+async function dbxLeggi(m){
+  if(dbxCache&&dbxCache.rev===m.rev)return JSON.parse(dbxCache.t);
+  const r=await dbxScarica(DBX.path);const t=await r.text();const x=JSON.parse(t);
+  if(!x||!x.gadget)throw new Error('Il file su Dropbox non sembra un file dati del gestionale');
+  dbxCache={rev:m.rev,t};return JSON.parse(t);
+}
+/* conflitto: il file su Dropbox e' cambiato mentre qui c'erano modifiche non ancora salvate */
+async function dbxUsaRemoto(){
+  if(!confirm('Carico i dati di Dropbox. Le modifiche fatte su questo dispositivo e non ancora salvate andranno perse (prima scarico un backup di sicurezza).'))return;
+  esporta();DBX.pend=false;DBX.rev=null;dbxCfg();dbxStato='';const m=await dbxMeta(DBX.path);if(!m)return;
+  const x=await dbxLeggi(m);await prendiFoto(x);adotta(x);DBX.rev=m.rev;dbxCfg();dbxStato='ok';dbxUltimo=new Date();statoSalv();render();toast('Dati caricati da Dropbox');dbxFotoGiu();
+}
+async function dbxTieniLocale(){
+  if(!confirm('Sostituisco i dati su Dropbox con quelli di questo dispositivo. La versione precedente resta nella cronologia versioni di Dropbox.'))return;
+  try{const m=await dbxCarica(DBX.path,datiPerDropbox(),{'.tag':'overwrite'});DBX.rev=m.rev;DBX.pend=false;dbxCfg();dbxStato='ok';dbxUltimo=new Date();statoSalv();render();toast('Dropbox aggiornato');dbxScrivi()}
+  catch(e){alert('Non riesco a scrivere su Dropbox: '+e.message)}
+}
+/* foto come file separati: foto/<id>.jpg nella stessa cartella del file dati */
+const fotoPath=id=>dbxDir()+'/foto/'+id+'.jpg';
+function fotoDaCaricare(id){if(!dbxOn())return;if(!DBX.fotoPend.includes(id))DBX.fotoPend.push(id);dbxCfg()}
+async function dbxFotoSu(){
+  for(const id of [...DBX.fotoPend]){
+    if(FOTO[id]){const b=await (await fetch(FOTO[id])).blob();const m=await dbxCarica(fotoPath(id),b,{'.tag':'overwrite'});if(m.conflitto)throw new Error('foto')}
+    DBX.fotoPend=DBX.fotoPend.filter(x=>x!==id);dbxCfg();
+  }
+}
+let fotoGiuInCorso=false;
+async function dbxFotoGiu(){
+  if(fotoGiuInCorso)return;fotoGiuInCorso=true;let n=0;
+  try{for(const id of fotoUsate()){if(FOTO[id])continue;const r=await dbxScarica(fotoPath(id));if(!r)continue;const b=await r.blob();
+    const d=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)});await fotoMetti(id,d,true);n++}}catch(e){}
+  fotoGiuInCorso=false;if(n)render();
+}
+async function dbxScollega(){
+  if(!confirm('Scollegare Dropbox su questo dispositivo? I dati su Dropbox restano dove sono; qui si salverà solo nel browser.'))return;
+  if(DBX.pend&&!confirm('Ci sono modifiche non ancora arrivate su Dropbox: scollegando restano solo qui. Continuare?'))return;
+  DBX={path:DBX.path,fotoPend:[]};dbxCfg();dbxStato='';statoSalv();render();
+}
+async function dbxCrea(){
+  if(!confirm('Creo il file dati su Dropbox in '+DBX.path+' con i dati di questo dispositivo?'))return;
+  DBX.rev=null;DBX.pend=true;dbxStato='';dbxCfg();await dbxScrivi();
+  if(dbxStato==='ok'){fotoUsate().forEach(fotoDaCaricare);dbxScrivi();toast('File dati creato su Dropbox');render()}
+}
+function dbxCambiaPercorso(){
+  const v=prompt('Percorso del file dati dentro Dropbox (comincia con /):',DBX.path);if(!v)return;
+  const p=v.trim().replace(/\\/g,'/');if(!p.startsWith('/')||!p.toLowerCase().endsWith('.json')){alert('Il percorso deve cominciare con / e finire con .json');return}
+  DBX.path=p;DBX.rev=null;dbxCfg();dbxStato='';render();dbxControlla();
+}
+function dbxAvviso(){
+  if(suFile)return `<div class="warnbar noprint">Questa è la copia del gestionale salvata sul PC. Per avere gli stessi dati anche sul cellulare usa la versione online: <a href="${DBX_URL}" target="_blank"><b>apri il gestionale online</b></a></div>`;
+  if(dbxStato==='conflitto')return `<div class="warnbar noprint" style="background:#fdecea;border-color:#f0b8b3;color:#7a1712"><span><b>Attenzione:</b> il file su Dropbox è stato modificato da un altro dispositivo mentre qui c'erano modifiche non ancora salvate su Dropbox. Non ho sovrascritto niente.</span> <button class="btn sm pri" data-act="dbx-remoto">Usa i dati di Dropbox</button> <button class="btn sm" data-act="dbx-locale">Tieni i dati di questo dispositivo</button></div>`;
+  if(dbxStato==='login'||(!dbxOn()&&DBX.giaCollegato))return `<div class="warnbar noprint">Il collegamento a Dropbox è scaduto. <button class="btn sm pri" data-act="dbx-login">Ricollega Dropbox</button></div>`;
+  if(dbxStato==='mancante')return `<div class="warnbar noprint">Non trovo il file dati su Dropbox (<b>${esc(DBX.path)}</b>). Forse è stato spostato o rinominato. <button class="btn sm" data-act="dbx-percorso">Indica dove si trova</button>${haDati()?' <button class="btn sm" data-act="dbx-crea">Crea il file con i dati di questo dispositivo</button>':''}</div>`;
+  if(dbxOn()&&dbxStato==='offline'&&(DBX.pend||DBX.fotoPend.length))return `<div class="warnbar noprint">Sei senza connessione: le modifiche restano su questo dispositivo e vanno su Dropbox appena torna la rete.</div>`;
+  if(!dbxOn()&&!suFile&&vista!=='dati'&&vista!=='home')return `<div class="warnbar noprint">Dropbox non è collegato: i dati sono salvati solo su questo dispositivo. <button class="btn sm pri" data-act="dbx-login">Collega Dropbox</button></div>`;
+  return '';
+}
+function dbxCard(){
+  if(suFile)return `<div class="card"><h3 style="margin-top:0">Dropbox, dal PC e dal cellulare</h3><p>Per usare gli stessi dati anche dal cellulare apri il gestionale da questo indirizzo, sul PC e sul telefono:</p><p><a href="${DBX_URL}" target="_blank"><b>${DBX_URL}</b></a></p></div>`;
+  const st={ok:'<span class="badge b-ok">✓ Collegato</span>',sync:'<span class="badge b-ok">Salvataggio…</span>',offline:'<span class="badge b-warn">Senza connessione</span>',conflitto:'<span class="badge b-bad">Da risolvere</span>',mancante:'<span class="badge b-bad">File non trovato</span>',login:'<span class="badge b-warn">Da ricollegare</span>'}[dbxStato]||(dbxOn()?'<span class="badge b-ok">Collegato</span>':'<span class="badge b-bad">Non collegato</span>');
+  return `<div class="card"><h3 style="margin-top:0">Dropbox, dal PC e dal cellulare (consigliato)</h3>
+   <p>${st} File dati: <b>${esc(DBX.path)}</b>${dbxUltimo?` <span class="muted">· ultimo controllo ${dbxUltimo.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</span>`:''}</p>
+   ${dbxOn()?`<p class="muted">Ogni modifica va su Dropbox da sola. Se lo stesso file viene cambiato da un altro dispositivo, il gestionale si ferma e ti chiede cosa fare.</p>
+     <button class="btn" data-act="dbx-controlla">Controlla aggiornamenti</button> <button class="btn" data-act="dbx-percorso">Cambia percorso</button> <button class="btn" data-act="dbx-scollega">Scollega Dropbox</button>`:
+    `<p>Collega il tuo account Dropbox: il gestionale userà il file dati qui sopra, lo stesso dal PC e dal cellulare.</p>
+     <button class="btn pri" data-act="dbx-login">Collega Dropbox</button> <button class="btn" data-act="dbx-percorso">Cambia percorso</button>`}</div>`;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dbxControlla()});
+window.addEventListener('online',()=>{if(dbxStato==='offline')dbxControlla()});
+setInterval(()=>{if(dbxOn()&&document.visibilityState==='visible'&&(dbxStato==='offline'||!dbxOccupato))dbxControlla()},60000);
+
+/* ====== FUNZIONI DI SUPPORTO ====== */
+const gadgetById=id=>G().catalogo.find(g=>g.id===id);
+const acqById=id=>G().acquirenti.find(a=>a.id===id);
+const nomeGadget=g=>g?g.tipo+' '+g.colore.toLowerCase()+(g.fantasia?' · '+g.fantasia:''):'(gadget eliminato)';
+function descRiga(r){
+  let s=r.gadgetId?nomeGadget(gadgetById(r.gadgetId)):((r.altro||r.tipo||'(altro)')+(r.colore?' '+r.colore.toLowerCase():'')+(r.fantasia?' · '+r.fantasia:''));
+  if(r.taglia)s+=' tg. '+r.taglia;
+  if((+r.qta||1)>1)s=(+r.qta)+' × '+s;
+  return s;
+}
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const totGadget=o=>o.righe.filter(rigaValida).reduce((t,r)=>t+(+r.qta||1)*num(r.prezzo),0);
+const totSped=o=>o.daSpedire?num(o.speseSped):0;
+const totOrdine=o=>totGadget(o)+totSped(o);
+const rigaValida=r=>!!(r.gadgetId||String(r.altro||'').trim()||(r.tipo&&r.colore));
+const descOrdine=o=>o.righe.length?o.righe.map(descRiga).join(', '):'—';
+const nomeAcq=a=>a?((a.nome||'')+' '+(a.cognome||'')).trim()||'(senza nome)':'(acquirente non trovato)';
+function arrivato(o){return o.presenteInSede||(o.forn&&o.forn.dataArrivo&&o.forn.dataArrivo<=oggi())}
+function chiuso(o){return o.pagato&&(o.daSpedire?!!o.speditoIl:!!o.consegnatoIl)}
+function stati(o){
+  const s=[];
+  if(!o.pagato)s.push(['bad','Da pagare']);
+  if(!o.presenteInSede){
+    if(!o.forn||!o.forn.dataArrivo)s.push(['warn','Attesa fornitore'+(o.forn&&o.forn.fornitore?' · '+o.forn.fornitore:'')]);
+    else if(o.forn.dataArrivo>oggi())s.push(['info','Arrivo previsto '+dataIt(o.forn.dataArrivo)]);
+  }
+  if(o.daSpedire){ if(o.arrivatoDest)s.push(['ok','Arrivato'+(o.arrivatoDestIl?' il '+dataIt(o.arrivatoDestIl):'')]); else if(o.speditoIl)s.push(['info','Spedito il '+dataIt(o.speditoIl)+(o.spedireCon?' · '+o.spedireCon:'')]); else s.push([arrivato(o)?'warn':'mut','Da spedire'+(o.spedProgrammata?' (programmata '+dataIt(o.spedProgrammata)+')':'')]); }
+  else { if(o.consegnatoIl)s.push(['ok','Consegnato il '+dataIt(o.consegnatoIl)]); else s.push([arrivato(o)?'warn':'mut','Da consegnare']); }
+  if(chiuso(o))s.unshift(['ok','Completato']);
+  return s;
+}
+const badges=o=>stati(o).map(([c,t])=>`<span class="badge b-${c}">${esc(t)}</span>`).join('');
+const FILTRI={
+  aperti:['Aperti',o=>!chiuso(o)],
+  dapagare:['Da pagare',o=>!o.pagato],
+  fornitore:['In attesa fornitore',o=>!arrivato(o)],
+  daspedire:['Da spedire',o=>o.daSpedire&&!o.speditoIl],
+  daconsegnare:['Da consegnare a mano',o=>!o.daSpedire&&!o.consegnatoIl],
+  inviaggio:['Spediti, non ancora arrivati',o=>o.daSpedire&&!!o.speditoIl&&!o.arrivatoDest],
+  completati:['Completati',o=>chiuso(o)],
+  tutti:['Tutti',o=>true]
+};
+function aggiungiAElenco(lista,label){
+  const v=(prompt(label)||'').trim();if(!v)return null;
+  const ex=lista.find(x=>norm(x)===norm(v));if(ex)return ex;
+  lista.push(v);salva();return v;
+}
+
+/* ====== NAVIGAZIONE ====== */
+let vista='home',param=null,filtro='aperti',cerca='';
+function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}render();window.scrollTo(0,0)}
+function render(){
+  document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
+  document.body.classList.toggle('home',vista==='home');
+  const V={vendite:vVendite,home:vHome,animali:vAnimali,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,impostazioni:vImpostazioni,dati:vDati}[vista];
+  document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
+  if(vista==='ordine')dopoOrdine();
+}
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b&&esciOrdine())go(b.dataset.nav)});
+
+
+/* ====== PDF (stampa -> "Salva come PDF") ====== */
+const CSSPDF=`body{font:12px/1.45 "Segoe UI",Arial,sans-serif;color:#222;margin:0}h1{font-size:18px;margin:0 0 2px}.sub{color:#666;margin:0 0 14px}
+h2{font-size:13px;margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid #2f6b4f;color:#2f6b4f;text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #ddd;vertical-align:top}th{font-size:10px;color:#555;text-transform:uppercase;background:#f3eee5}
+.kv td:first-child{width:32%;color:#555}.foot{margin-top:24px;color:#888;font-size:10px}@page{margin:14mm}`;
+function stampa(titolo,corpo,orizzontale){
+  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(fr);
+  const d=fr.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>${esc(titolo)}</title><style>${CSSPDF}${orizzontale?'@page{size:A4 landscape}':''}</style></head><body>${corpo}<div class="foot">L'Arca di Natalia · generato il ${new Date().toLocaleString('it-IT')}</div></body></html>`);d.close();
+  setTimeout(()=>{fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),1500)},250);
+}
+const sino=v=>v===true?'Sì':v===false?'No':'—';
+const kv=rows=>`<table class="kv">${rows.filter(r=>r).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v||'—').replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`;
+const tabRighe=(o,pz)=>`<table><thead><tr><th>Gadget</th><th>Taglia</th><th>Quantità</th>${pz?'<th style="text-align:right">Prezzo cad.</th><th style="text-align:right">Importo</th>':''}</tr></thead><tbody>${o.righe.filter(rigaValida).map(r=>{const d=descRiga(Object.assign({},r,{taglia:'',qta:1}));return `<tr><td>${esc(d)}</td><td>${esc(r.taglia||'—')}</td><td>${+r.qta||1}</td>${pz?`<td style="text-align:right">${eur(num(r.prezzo))}</td><td style="text-align:right">${eur((+r.qta||1)*num(r.prezzo))}</td>`:''}</tr>`}).join('')}
+ ${pz?`${o.daSpedire?`<tr><td colspan="4">Spese di spedizione</td><td style="text-align:right">${eur(totSped(o))}</td></tr>`:''}<tr><td colspan="4"><b>Totale</b></td><td style="text-align:right"><b>${eur(totOrdine(o))}</b></td></tr>`:''}</tbody></table>`;
+function pdfOrdine(o,completo){
+  const a=o.acq||acqById(o.acqId)||{};const nome=((a.nome||'')+' '+(a.cognome||'')).trim()||'acquirente';
+  const tit=(completo?'Ordine ':'Acquisti ')+nome+' '+dataIt(o.data).replace(/\//g,'-');
+  let h=`<h1>${completo?'Ordine gadget solidali':'Riepilogo acquisti'}</h1><p class="sub">L'Arca di Natalia · ordine del ${dataIt(o.data)}${completo?'':' · '+esc(nome)}</p>`;
+  if(!completo)return stampa(tit,h+'<h2>Cosa è stato acquistato</h2>'+tabRighe(o));
+  h+='<h2>Acquirente</h2>'+kv([['Nome e cognome',nome],['Indirizzo',a.indirizzo],['Telefono',a.telefono]]);
+  h+='<h2>Cosa ha ordinato</h2>'+tabRighe(o,true);
+  h+='<h2>Dettagli</h2>'+kv([['Data dell\'ordine',dataIt(o.data)],['Da spedire',sino(o.daSpedire)],['Pagamento effettuato',o.pagato?'Sì':'No'],['Note sul pagamento',o.notePagamento],['Presente in sede',sino(o.presenteInSede)],o.presenteInSede===true?['Aggiornamento inventario',o.invManuale?'Manuale':'Automatico']:null]);
+  if(o.presenteInSede===false){const f=o.forn||{};const prep=o.righe.filter(r=>(f.daPreparare||[]).includes(r.id));
+    h+='<h2>Comunicazioni al fornitore</h2>'+kv([['Fornitore',f.fornitore],['Cose da preparare',prep.map(descRiga).join(', ')],['Note per il fornitore',f.note],['Data di arrivo',dataIt(f.dataArrivo)]]);}
+  h+='<h2>Consegna e note</h2>'+kv([...(o.daSpedire===false?[['Consegnato a mano il',dataIt(o.consegnatoIl)]]:[['Spedire con',o.spedireCon],['Spedizione programmata il',dataIt(o.spedProgrammata)],['Spedito il',dataIt(o.speditoIl)],['Spesa effettiva di spedizione',o.spesaEffSped!==''&&o.spesaEffSped!=null?eur(num(o.spesaEffSped)):''],['Arrivato',o.arrivatoDest?'Sì'+(o.arrivatoDestIl?', il '+dataIt(o.arrivatoDestIl):''):'No'],['Note sull\'arrivo',o.noteArrivo]]),['Note',o.note],['Stato',stati(o).map(x=>x[1]).join(' · ')]]);
+  const prec=o.acqId?G().ordini.filter(x=>x.acqId===o.acqId&&x.id!==o.id).sort((x,y)=>(y.data||'').localeCompare(x.data||'')):[];
+  if(prec.length)h+='<h2>Ordini precedenti</h2><table>'+prec.map(p=>`<tr><td style="width:90px">${dataIt(p.data)}</td><td>${esc(descOrdine(p))}</td></tr>`).join('')+'</table>';
+  stampa(tit,h);
+}
+function pdfElenco(lista){
+  if(!lista.length){alert('Non ci sono ordini in questo elenco.');return}
+  const h=`<h1>Elenco ordini gadget solidali</h1><p class="sub">L'Arca di Natalia · ${esc(FILTRI[filtro][0])}${cerca?' · ricerca “'+esc(cerca)+'”':''} · ${lista.length} ordin${lista.length===1?'e':'i'}</p>
+  <table><thead><tr><th>Data</th><th>Acquirente</th><th>Cose acquistate</th><th>Totale</th><th>Pagamento</th><th>Presente in sede</th><th>Fornitore</th><th>Spedizione</th></tr></thead><tbody>
+  ${lista.map(o=>`<tr><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="white-space:nowrap">${eur(totOrdine(o))}</td><td>${o.pagato?'Pagato':'Da pagare'}</td><td>${sino(o.presenteInSede)}</td><td>${o.presenteInSede===false?esc((o.forn&&o.forn.fornitore)||'—'):'—'}</td><td style="white-space:nowrap">${o.daSpedire?(o.speditoIl?'Spedito il '+dataIt(o.speditoIl)+(o.spedireCon?' ('+esc(o.spedireCon)+')':'')+(o.arrivatoDest?'<br>Arrivato'+(o.arrivatoDestIl?' il '+dataIt(o.arrivatoDestIl):''):''):'Da spedire'+(o.spedProgrammata?'<br>programmata '+dataIt(o.spedProgrammata):'')):'Non da spedire'}</td></tr>`).join('')}</tbody></table>`;
+  stampa('Elenco ordini '+oggi(),h+`<p style="text-align:right;margin-top:8px"><b>Totale: ${eur(lista.reduce((t,o)=>t+totOrdine(o),0))}</b></p>`,true);
+}
+
+/* ====== PAGINA INIZIALE ====== */
+function vHome(){
+  const g=G();const aperti=g.ordini.filter(o=>!chiuso(o)).length;
+  return `<div class="hero"><h1>L'Arca di Natalia</h1><p>Gestionale del rifugio</p></div>
+  <div class="porte">
+   <button class="porta" data-nav2="animali"><div class="ico">🐾</div><b>Animali</b><span>Le schede degli animali del rifugio</span><br><span class="tag">${(n=>n+' animal'+(n===1?'e':'i')+' in vita')(D.animali.schede.filter(a=>!morto(a)).length)}</span></button>
+   <button class="porta" data-nav2="ordini"><div class="ico">🛍️</div><b>Gadget solidali</b><span>Ordini, catalogo, inventario</span><br><span class="tag">${aperti} ordin${aperti===1?'e aperto':'i aperti'}</span></button>
+   <button class="porta" data-nav2="eventi"><div class="ico">🎪</div><b>Eventi</b><span>Eventi standard e workday</span><br><span class="tag">${(n=>n+' event'+(n===1?'o':'i')+' in programma')(D.eventi.elenco.filter(e=>e.data>=oggi()).length)}</span></button>
+  </div>
+  ${avvisi()}
+  ${boxSalvataggio()}
+  <div class="homefoot"><button data-nav2="impostazioni">Elenchi e impostazioni</button></div>`;
+}
+function avvisi(){
+  const g=G(),O=g.ordini,t=oggi();const n=k=>O.filter(FILTRI[k][1]).length;
+  const urg=[];
+  O.forEach(o=>{const nm=esc(nomeAcq(acqById(o.acqId)));
+    if(o.daSpedire&&!o.speditoIl&&o.spedProgrammata&&o.spedProgrammata<=t)urg.push([o.spedProgrammata,o.id,`Spedizione programmata ${o.spedProgrammata===t?'per oggi':'il '+dataIt(o.spedProgrammata)+' e non ancora fatta'}: <b>${nm}</b>`]);
+    if(o.presenteInSede===false&&o.forn&&o.forn.dataArrivo&&o.forn.dataArrivo<=t&&!(o.daSpedire?o.speditoIl:o.consegnatoIl))urg.push([o.forn.dataArrivo,o.id,`Merce dal fornitore ${esc(o.forn.fornitore||'')} prevista il ${dataIt(o.forn.dataArrivo)}: controlla e ${o.daSpedire?'spedisci':'consegna'} a <b>${nm}</b>`]);
+  });
+  urg.sort((a,b)=>a[0].localeCompare(b[0]));
+  const voci=[['dapagare','💶','da pagare'],['fornitore','📦','in attesa del fornitore'],['daspedire','🚚','da spedire'],['daconsegnare','🤝','da consegnare a mano'],['inviaggio','✉️','spedit@ e non ancora arrivat@']].map(([k,i,t])=>[k,i,t,n(k)]).filter(v=>v[3]);
+  if(!voci.length&&!urg.length)return `<div class="avvisi"><h3>Ordini in sospeso</h3><p class="muted" style="margin:0">Nessun ordine in sospeso. 🎉</p></div>`;
+  return `<div class="avvisi"><h3>Ordini in sospeso</h3>
+   ${urg.map(u=>`<button class="avv urg" data-open="${u[1]}">⚠️ ${u[2]}</button>`).join('')}
+   ${voci.map(([k,i,t,c])=>`<button class="avv" data-homefiltro="${k}">${i} <b>${c}</b> ordin${c===1?'e':'i'} ${t.replace(/@/g,c===1?'o':'i')}</button>`).join('')}</div>`;
+}
+function boxSalvataggio(){
+  let stato,btn;
+  if(dbxOn()||!suFile){const c={offline:'<span class="badge b-warn">Senza connessione</span> Le modifiche vanno su Dropbox appena torna la rete.',conflitto:'<span class="badge b-bad">Da risolvere</span> Il file su Dropbox è stato cambiato da un altro dispositivo: scegli qui sopra quale versione tenere.',mancante:'<span class="badge b-bad">File non trovato</span> Non trovo il file dati su Dropbox.',login:'<span class="badge b-warn">Da ricollegare</span> Il collegamento a Dropbox è scaduto.'}[dbxStato];
+    if(dbxOn()){stato=c||`<span class="badge b-ok">✓ Dropbox</span> I dati si salvano su Dropbox e li ritrovi uguali dal PC e dal cellulare${dbxUltimo?' (ultimo controllo alle '+dbxUltimo.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')':''}.`;btn=''}
+    else{stato=`<span class="badge b-bad">Non collegato</span> I dati sono salvati solo su questo dispositivo: collega Dropbox per averli uguali dal PC e dal cellulare.`;btn=`<button class="btn pri" data-act="dbx-login">Collega Dropbox</button>`}}
+  else if(!fsOK){stato=`<span class="badge b-warn">Salvato solo nel browser</span> Questo browser non può salvare su file: apri il gestionale con Edge o Chrome.`;btn=''}
+  else if(fileHandle&&filePermesso){stato=`<span class="badge b-ok">✓ Collegato</span> I dati si salvano anche nel file <b>${esc(fileHandle.name)}</b>${ultimoSalvFile?' (ultimo salvataggio alle '+ultimoSalvFile.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')':''}.`;btn=''}
+  else if(fileHandle){stato=`<span class="badge b-warn">Da ricollegare</span> Il file <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox.`;btn=`<button class="btn pri" data-act="ricollega">Ricollega</button>`}
+  else{stato=`<span class="badge b-bad">Non collegato</span> I dati sono salvati solo nel browser: collega un file dati nella cartella Dropbox.`;btn=`<button class="btn pri" data-act="file-nuovo">Crea file dati</button><button class="btn" data-act="file-esistente">Apri file dati</button>`}
+  return `<div class="avvisi"><h3>Salvataggio e backup</h3><p style="margin:0 0 10px">${stato}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${btn}<button class="btn" data-act="esporta">Scarica backup</button><label class="btn" style="display:inline-block;margin:0">Ripristina da backup<input type="file" accept=".json,application/json" id="impFile" hidden></label></div></div>`;
+}
+function vArrivo(tit,txt){return `<h2>${tit}</h2><div class="card empty">${txt}<br>Questa sezione è in preparazione.<br><br><button class="btn" data-nav2="home">Torna alla pagina iniziale</button></div>`}
+/* ====== VISTA ORDINI ====== */
+function listaFiltrata(){const g=G();
+  let lista=g.ordini.filter(FILTRI[filtro][1]);
+  if(cerca){const q=norm(cerca);lista=lista.filter(o=>{const a=acqById(o.acqId);return norm(nomeAcq(a)+' '+(a&&a.telefono)+' '+descOrdine(o)+' '+o.note).includes(q)})}
+  return lista.sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||''));}
+function vOrdini(){
+  const g=G();const cnt=k=>g.ordini.filter(FILTRI[k][1]).length;
+  const lista=listaFiltrata();
+  return `<div class="bar"><div><h2>Ordini gadget</h2><p class="lead" style="margin:0">Tutti gli ordini dei gadget solidali e a che punto sono.</p></div>
+  <div><button class="btn" data-act="pdf-elenco" title="Crea un PDF con gli ordini mostrati qui sotto">PDF elenco ordini</button> <button class="btn pri" data-act="nuovo-ordine">+ Nuovo ordine</button></div></div>
+  <div class="stats">
+    <div class="stat" data-filtro="dapagare"><b>${cnt('dapagare')}</b><span>da pagare</span></div>
+    <div class="stat" data-filtro="fornitore"><b>${cnt('fornitore')}</b><span>in attesa del fornitore</span></div>
+    <div class="stat" data-filtro="daspedire"><b>${cnt('daspedire')}</b><span>da spedire</span></div>
+    <div class="stat" data-filtro="daconsegnare"><b>${cnt('daconsegnare')}</b><span>da consegnare a mano</span></div>
+  </div>
+  <div class="tabs">${Object.entries(FILTRI).map(([k,[t]])=>`<button data-filtro="${k}" class="${k===filtro?'on':''}">${t}<span class="n">${cnt(k)}</span></button>`).join('')}</div>
+  <div class="card" style="padding:10px 12px">
+   <input type="search" id="cerca" placeholder="Cerca per nome, telefono, gadget, note…" value="${esc(cerca)}" style="margin-bottom:8px">
+   ${lista.length?`<table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa ha ordinato</th><th style="text-align:right">Totale</th><th>Stato</th></tr></thead><tbody>
+   ${lista.map(o=>`<tr class="click" data-open="${o.id}"><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right;white-space:nowrap">${eur(totOrdine(o))}</td><td>${badges(o)}</td></tr>`).join('')}
+   </tbody></table>`:`<div class="empty">${g.ordini.length?'Nessun ordine in questo elenco.':'Non ci sono ancora ordini. Inizia con “+ Nuovo ordine”.'}</div>`}
+  </div>`;
+}
+
+/* ====== VISTA SINGOLO ORDINE ====== */
+let dirty=false;let bozza=null; // copia di lavoro dell'ordine aperto
+function ordineVuoto(){return{id:uid(),creato:new Date().toISOString(),acqId:null,acq:{nome:'',cognome:'',indirizzo:'',telefono:''},
+  righe:[{id:uid(),gadgetId:'',altro:'',taglia:'',qta:1}],data:oggi(),daSpedire:null,pagato:false,notePagamento:'',presenteInSede:null,
+  forn:{fornitore:'',daPreparare:[],note:'',dataArrivo:''},speditoIl:'',consegnatoIl:'',note:''}}
+function apriBozza(){
+  if(bozza)return;
+  if(param){const o=G().ordini.find(x=>x.id===param);bozza=JSON.parse(JSON.stringify(o));const a=acqById(o.acqId);bozza.acq=a?{nome:a.nome,cognome:a.cognome,indirizzo:a.indirizzo,telefono:a.telefono}:{nome:'',cognome:'',indirizzo:'',telefono:''};bozza.forn=bozza.forn||ordineVuoto().forn}
+  else bozza=ordineVuoto();
+  bozza.righe.forEach(r=>{const x=r.gadgetId&&gadgetById(r.gadgetId);if(x){r.tipo=x.tipo;r.colore=x.colore;r.fantasia=x.fantasia||''}if(r.altro)r.isAltro=true});
+}
+function tipiDisponibili(){const t=[...G().tipi];G().catalogo.forEach(x=>{if(!t.includes(x.tipo))t.push(x.tipo)});return t}
+function risolvi(r){ // collega la riga all'articolo del catalogo con lo stesso tipo, colore e fantasia
+  if(r.isAltro||!r.tipo||!r.colore){r.gadgetId='';return}
+  const c=G().catalogo.filter(x=>x.tipo===r.tipo&&x.colore===r.colore&&(x.fantasia||'')===(r.fantasia||''));
+  const x=c.find(x=>x.attivo!==false)||c[0];r.gadgetId=x?x.id:'';
+}
+const yn=(campo,val)=>`<div class="yn" data-yn="${campo}"><button type="button" data-v="1" class="${val===true?'on':''}">Sì</button><button type="button" data-v="0" class="${val===false?'on':''}">No</button></div>`;
+function opzGadget(sel){
+  const cat=G().catalogo.filter(g=>g.attivo!==false||g.id===sel);
+  const per={};cat.forEach(g=>(per[g.tipo]=per[g.tipo]||[]).push(g));
+  return `<option value="">— scegli —</option>`+Object.keys(per).sort().map(t=>`<optgroup label="${esc(t)}">${per[t].sort((a,b)=>a.colore.localeCompare(b.colore)||(a.fantasia||'').localeCompare(b.fantasia||'')).map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${esc(nomeGadget(g))}</option>`).join('')}</optgroup>`).join('')+`<option value="__altro" ${sel==='__altro'?'selected':''}>Altro (scrivo io)…</option>`;
+}
+function opzFantasia(sel,vuota){return `<option value="">${vuota}</option>`+G().fantasie.map(f=>`<option ${f===sel?'selected':''}>${esc(f)}</option>`).join('')+`<option value="__nuova">+ Aggiungi un'altra fantasia…</option>`}
+function vOrdine(){
+  apriBozza();const o=bozza,g=G();
+  const precedenti=o.acqId?g.ordini.filter(x=>x.acqId===o.acqId&&x.id!==o.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')):[];
+  const esiste=g.ordini.some(x=>x.id===o.id);
+  return `<div class="bar"><div><button class="btn link" data-nav2="ordini">← Torna agli ordini</button><h2>${esiste?'Ordine del '+dataIt(o.data):'Nuovo ordine'}</h2></div>${esiste?`<div>${badges(o)}</div>`:''}</div>
+
+  <div class="card"><h3 style="margin-top:0">Acquirente</h3>
+   <div class="sugg" style="margin-bottom:10px"><label>Ha già acquistato? Cercalo qui
+    <input type="search" id="cercaAcq" placeholder="Scrivi nome, cognome o telefono…" autocomplete="off"></label><ul id="suggAcq" hidden></ul></div>
+   ${o.acqId?`<p class="muted" style="margin:-4px 0 10px">Acquirente già in archivio. Se correggi i dati qui sotto, si aggiornano anche nella sua scheda. <button class="btn link" data-act="stacca-acq">È un'altra persona</button></p>`:''}
+   <div class="row">
+    <label>Nome<input type="text" data-f="acq.nome" value="${esc(o.acq.nome)}"></label>
+    <label>Cognome<input type="text" data-f="acq.cognome" value="${esc(o.acq.cognome)}"></label>
+    <label>Telefono<input type="tel" data-f="acq.telefono" value="${esc(o.acq.telefono)}"></label>
+   </div>
+   <label>Indirizzo<input type="text" data-f="acq.indirizzo" value="${esc(o.acq.indirizzo)}" placeholder="Via, numero, CAP, città"></label>
+   ${precedenti.length?`<div class="hist"><h4>Ordini precedenti di questa persona (${precedenti.length})</h4><table>${precedenti.map(p=>`<tr><td style="white-space:nowrap;width:1%">${dataIt(p.data)}</td><td>${esc(descOrdine(p))}</td></tr>`).join('')}</table></div>`:''}
+  </div>
+
+  <div class="card"><h3 style="margin-top:0">Cosa ha ordinato</h3>
+   ${g.catalogo.length?'':`<p class="muted">Il catalogo gadget è vuoto: le combinazioni che scegli qui verranno aggiunte al catalogo quando salvi l'ordine.</p>`}
+   <table><thead><tr><th>Gadget</th><th>Colore</th><th>Fantasia</th><th style="width:110px">Taglia</th><th style="width:70px">Quantità</th><th style="width:100px">Prezzo cad. €</th><th style="width:40px"></th></tr></thead><tbody>
+   ${o.righe.map((r,i)=>{const sel=r.isAltro?'__altro':(r.tipo||'');const tp=tipiDisponibili();return `<tr>
+     <td><select data-riga="${i}" data-rf="tipo"><option value="">— scegli —</option>${tp.map(t=>`<option ${t===sel?'selected':''}>${esc(t)}</option>`).join('')}<option value="__altro" ${sel==='__altro'?'selected':''}>Altro (scrivo io)…</option></select>
+      ${sel==='__altro'?`<input type="text" data-riga="${i}" data-rf="altro" value="${esc(r.altro)}" placeholder="Descrivi il gadget (es. tazza, calendario…)" style="margin-top:5px">`:''}
+      ${(()=>{const x=r.gadgetId&&gadgetById(r.gadgetId);return x&&x.fotoId&&FOTO[x.fotoId]?`<img class="thumb" src="${FOTO[x.fotoId]}" data-fotoapri="${x.fotoId}" style="margin-top:5px;cursor:zoom-in" alt="">`:''})()}
+      ${r.gadgetId&&o.presenteInSede!==false?`<div class="muted" style="font-size:12px;margin-top:3px">In magazzino${r.taglia?' (tg. '+esc(r.taglia)+')':''}: <b>${disponibili(r.gadgetId,r.taglia)}</b></div>`:''}
+      ${!r.isAltro&&r.tipo&&r.colore&&!r.gadgetId?`<div class="muted" style="font-size:12px;margin-top:3px">Combinazione nuova: verrà aggiunta al catalogo quando salvi</div>`:''}</td>
+     <td><select data-riga="${i}" data-rf="colore"><option value="">— colore —</option>${G().colori.map(c=>`<option ${c===r.colore?'selected':''}>${esc(c)}</option>`).join('')}${r.colore&&!G().colori.includes(r.colore)?`<option selected>${esc(r.colore)}</option>`:''}<option value="__nuovo">+ Altro colore…</option></select></td>
+     <td><select data-riga="${i}" data-rf="fantasia">${opzFantasia(r.fantasia,'— nessuna —')}${r.fantasia&&!G().fantasie.includes(r.fantasia)?`<option selected>${esc(r.fantasia)}</option>`:''}</select></td>
+     <td>${(()=>{const x=r.gadgetId&&gadgetById(r.gadgetId);const tg=x&&x.taglie&&x.taglie.length?x.taglie:null;
+       return tg?`<select data-riga="${i}" data-rf="taglia"><option value="">—</option>${tg.map(t=>`<option ${t===r.taglia?'selected':''}>${esc(t)}</option>`).join('')}${r.taglia&&!tg.includes(r.taglia)?`<option selected>${esc(r.taglia)}</option>`:''}</select>`
+       :`<input type="text" list="taglie" data-riga="${i}" data-rf="taglia" value="${esc(r.taglia)}" placeholder="—">`})()}</td>
+     <td><input type="number" min="1" data-riga="${i}" data-rf="qta" value="${esc(r.qta||1)}"></td>
+     <td><input type="number" min="0" step="0.01" data-riga="${i}" data-rf="prezzo" value="${esc(r.prezzo??'')}" placeholder="0,00"></td>
+     <td><button class="btn sm bad" data-delriga="${i}" title="Togli">✕</button></td></tr>`}).join('')}
+   </tbody></table>
+   <datalist id="taglie">${G().taglie.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+   <button class="btn sm" data-act="add-riga" style="margin-top:8px">+ Aggiungi gadget</button>
+   <div class="totali">
+    <div><span>Gadget</span><b id="tG">${eur(totGadget(o))}</b></div>
+    ${o.daSpedire===true?`<div><span>Spese di spedizione €</span><input type="number" min="0" step="0.01" data-f="speseSped" value="${esc(o.speseSped??'')}" style="width:110px;text-align:right"></div>`:''}
+    <div class="tot"><span>Totale ordine</span><b id="tT">${eur(totOrdine(o))}</b></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="row">
+    <label>Data dell'ordine<input type="date" data-f="data" value="${esc(o.data)}"></label>
+    <div><label>Da spedire?</label>${yn('daSpedire',o.daSpedire)}</div>
+    <div><label>Presente in sede?</label>${yn('presenteInSede',o.presenteInSede)}</div>
+   </div>
+   ${o.presenteInSede===false?vForn(o):''}
+   <h3>Pagamento</h3>
+   <label class="chk"><input type="checkbox" data-f="pagato" ${o.pagato?'checked':''}> Pagamento effettuato</label>
+   <label>Note sul pagamento<textarea data-f="notePagamento" placeholder="Es. pagato con bonifico, PayPal, contanti all'evento…">${esc(o.notePagamento)}</textarea></label>
+   <h3>Consegna</h3>
+   <div class="row">
+    ${o.daSpedire===true?`<label>Spedire con<select data-f="spedireCon"><option value="">— scegli —</option>${G().corrieri.map(x=>`<option ${x===o.spedireCon?'selected':''}>${esc(x)}</option>`).join('')}${o.spedireCon&&!G().corrieri.includes(o.spedireCon)?`<option selected>${esc(o.spedireCon)}</option>`:''}<option value="__nuovo">+ Aggiungi un altro…</option></select></label>
+    <label>Spedizione programmata il<input type="date" data-f="spedProgrammata" value="${esc(o.spedProgrammata||'')}"></label>
+    <label>Spedito il<input type="date" data-f="speditoIl" value="${esc(o.speditoIl)}"></label>
+    <label>Spesa effettiva di spedizione €<input type="number" min="0" step="0.01" data-f="spesaEffSped" value="${esc(o.spesaEffSped??'')}" placeholder="quanto abbiamo pagato noi"></label>`:''}
+    ${o.daSpedire===false?`<label>Consegnato a mano il<input type="date" data-f="consegnatoIl" value="${esc(o.consegnatoIl)}"></label>`:''}
+    ${o.daSpedire==null?`<p class="muted">Indica sopra se l'ordine è da spedire.</p>`:''}
+   </div>
+   ${o.daSpedire===true?`<div class="row" style="align-items:flex-start">
+    <div style="flex:0 1 150px"><label style="margin-bottom:4px">Arrivato</label><label class="chk"><input type="checkbox" data-f="arrivatoDest" ${o.arrivatoDest?'checked':''}> Sì, è arrivato</label></div>
+    <label>Arrivato il<input type="date" data-f="arrivatoDestIl" value="${esc(o.arrivatoDestIl||'')}"></label>
+    <label style="flex:2 1 300px">Note sull'arrivo<input type="text" data-f="noteArrivo" value="${esc(o.noteArrivo||'')}"></label>
+   </div>`:''}
+   ${o.presenteInSede===true?`<div style="margin-bottom:10px"><label style="margin-bottom:4px">Aggiornamento dell'inventario</label>
+    <div class="yn" data-yn="invManuale"><button type="button" data-v="0" class="${!o.invManuale?'on':''}">Automatico</button><button type="button" data-v="1" class="${o.invManuale?'on':''}">Manuale</button></div>
+    <div class="muted" style="font-size:13px;margin-top:4px">${o.invManuale?'Questo ordine non scarica niente da solo: registra tu lo scarico nella pagina <button class="btn link" data-nav2="inventario">Inventario</button> scegliendo “Scarico”.':'Gli articoli escono dall\'inventario quando metti la data di spedizione o di consegna.'}</div></div>`:''}
+   <label>Note<textarea data-f="note">${esc(o.note)}</textarea></label>
+  </div>
+
+  <div class="sticky">${esiste?`<button class="btn bad" data-act="del-ordine" style="margin-right:auto">Elimina ordine</button>`:''}
+   <button class="btn" data-act="pdf-completo">PDF completo</button><button class="btn" data-act="pdf-acquisti">PDF solo acquisti</button>
+   <button class="btn" data-nav2="ordini">Annulla</button><button class="btn pri" data-act="salva-ordine">Salva ordine</button></div>`;
+}
+function vForn(o){
+  const f=o.forn,righe=o.righe.filter(rigaValida);
+  const tutti=righe.length&&righe.every(r=>f.daPreparare.includes(r.id));
+  return `<div class="box"><h4>Comunicazioni al fornitore</h4>
+   <div class="row"><label>Fornitore<select data-f="forn.fornitore"><option value="">— scegli —</option>${G().fornitori.map(x=>`<option ${x===f.fornitore?'selected':''}>${esc(x)}</option>`).join('')}<option value="__nuovo">+ Aggiungi un altro fornitore…</option></select></label>
+   <label>Data di arrivo<input type="date" data-f="forn.dataArrivo" value="${esc(f.dataArrivo)}"></label></div>
+   <label style="margin-bottom:4px">Cose da preparare</label>
+   ${righe.length?`<label class="chk"><input type="checkbox" data-act="prep-tutti" ${tutti?'checked':''}> <b>Tutti i gadget dell'ordine</b></label>
+   <div style="padding-left:20px">${righe.map(r=>`<label class="chk"><input type="checkbox" data-prep="${r.id}" ${f.daPreparare.includes(r.id)?'checked':''}> ${esc(descRiga(r))}</label>`).join('')}</div>`:`<p class="muted">Aggiungi prima i gadget dell'ordine.</p>`}
+   <label style="margin-top:8px">Note per il fornitore<textarea data-f="forn.note">${esc(f.note)}</textarea></label>
+  </div>`;
+}
+function setF(path,val){const p=path.split('.');let t=bozza;for(let i=0;i<p.length-1;i++)t=t[p[i]];t[p[p.length-1]]=val}
+function dopoOrdine(){
+  const app=document.getElementById('app');
+  const ca=document.getElementById('cercaAcq'),ul=document.getElementById('suggAcq');
+  if(ca){ca.oninput=()=>{const q=norm(ca.value);if(q.length<1){ul.hidden=true;return}
+    const tr=G().acquirenti.filter(a=>norm(a.nome+' '+a.cognome+' '+a.cognome+' '+a.nome+' '+a.telefono).includes(q)).slice(0,12);
+    ul.innerHTML=tr.length?tr.map(a=>{const n=G().ordini.filter(o=>o.acqId===a.id).length;return `<li data-acq="${a.id}"><b>${esc(nomeAcq(a))}</b> <small>${esc(a.telefono||'')} · ${esc(a.indirizzo||'')} · ${n} ordin${n===1?'e':'i'}</small></li>`}).join(''):'<li class="muted" style="cursor:default">Nessuno trovato: compila i campi qui sotto per un nuovo acquirente</li>';ul.hidden=false};
+    ca.onblur=()=>setTimeout(()=>ul.hidden=true,200);}
+}
+function salvaOrdine(){
+  const o=bozza,g=G();
+  if(!o.acq.nome.trim()&&!o.acq.cognome.trim()){alert('Scrivi almeno nome o cognome dell\'acquirente.');return}
+  const senzaCol=o.righe.find(r=>!r.isAltro&&r.tipo&&!r.colore&&!r.gadgetId);if(senzaCol){alert('Manca il colore per: '+senzaCol.tipo);return}
+  o.righe=o.righe.filter(rigaValida);
+  o.righe.forEach(r=>{r.altro=String(r.altro||'').trim();if(!r.isAltro){risolvi(r);if(!r.gadgetId){const x={id:uid(),tipo:r.tipo,colore:r.colore,fantasia:r.fantasia||'',prezzo:r.prezzo!==''&&r.prezzo!=null?num(r.prezzo):'',note:'',attivo:true};g.catalogo.push(x);if(!g.tipi.includes(r.tipo))g.tipi.push(r.tipo);r.gadgetId=x.id}}else{r.gadgetId=''}delete r.isAltro});
+  if(!o.righe.length){alert('Aggiungi almeno un gadget all\'ordine.');o.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render();return}
+  if(o.daSpedire==null){alert('Indica se l\'ordine è da spedire (sì / no).');return}
+  if(o.presenteInSede==null){alert('Indica se la merce è presente in sede (sì / no).');return}
+  // acquirente: aggiorna quello esistente oppure creane uno nuovo
+  let a=o.acqId&&acqById(o.acqId);
+  if(!a){
+    const doppio=g.acquirenti.find(x=>norm(x.nome)===norm(o.acq.nome)&&norm(x.cognome)===norm(o.acq.cognome));
+    if(doppio&&confirm(`In archivio c'è già ${nomeAcq(doppio)} (${doppio.telefono||'senza telefono'}). È la stessa persona?\n\nOK = sì, collega l'ordine a lei/lui\nAnnulla = no, è una persona diversa`))a=doppio;
+    else{a={id:uid()};g.acquirenti.push(a)}
+  }
+  Object.assign(a,{nome:o.acq.nome.trim(),cognome:o.acq.cognome.trim(),indirizzo:o.acq.indirizzo.trim(),telefono:o.acq.telefono.trim()});
+  o.acqId=a.id;
+  o.forn.daPreparare=o.forn.daPreparare.filter(id=>o.righe.some(r=>r.id===id));
+  o.righe.forEach(r=>{r.prezzo=r.prezzo===''||r.prezzo==null?'':num(r.prezzo)});if(o.speseSped!==''&&o.speseSped!=null)o.speseSped=num(o.speseSped);if(o.spesaEffSped!==''&&o.spesaEffSped!=null)o.spesaEffSped=num(o.spesaEffSped);
+  const rec=JSON.parse(JSON.stringify(o));delete rec.acq;
+  const i=g.ordini.findIndex(x=>x.id===o.id);if(i>=0)g.ordini[i]=rec;else g.ordini.push(rec);
+  salva('Ordine salvato');bozza=null;dirty=false;go('ordini');
+}
+
+/* ====== COMUNICAZIONI FORNITORI ====== */
+function vFornitori(){
+  const g=G();const aperti=g.ordini.filter(o=>!o.presenteInSede&&!arrivato(o));
+  const per={};aperti.forEach(o=>{const k=(o.forn&&o.forn.fornitore)||'(fornitore non indicato)';(per[k]=per[k]||[]).push(o)});
+  const arrivi=g.ordini.filter(o=>!o.presenteInSede&&o.forn&&o.forn.dataArrivo&&o.forn.dataArrivo>oggi());
+  return `<h2>Comunicazioni ai fornitori</h2><p class="lead">Gadget non presenti in sede, raggruppati per fornitore. Quando il fornitore conferma, segna la data di arrivo nell'ordine.</p>
+  ${Object.keys(per).length?Object.keys(per).sort().map(k=>{const testo=per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return '- '+(prep.length?prep:o.righe).map(descRiga).join(', ')+(o.forn.note?' (note: '+o.forn.note+')':'')}).join('\n');
+   return `<div class="card"><div class="bar"><h3 style="margin:0">${esc(k)}</h3><button class="btn sm noprint" data-copia="${esc(testo)}">Copia elenco</button></div><table><thead><tr><th>Ordine</th><th>Acquirente</th><th>Da preparare</th><th>Note per il fornitore</th><th>Arrivo</th></tr></thead><tbody>
+   ${per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return `<tr class="click" data-open="${o.id}"><td>${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${prep.length?esc(prep.map(descRiga).join(', ')):'<span class="badge b-warn">nessun gadget selezionato</span>'}</td><td>${esc(o.forn.note)}</td><td>${o.forn.dataArrivo?dataIt(o.forn.dataArrivo):'<span class="muted">da definire</span>'}</td></tr>`}).join('')}</tbody></table></div>`}).join(''):'<div class="card empty">Nessun ordine in attesa dei fornitori.</div>'}
+  `;
+}
+
+/* ====== CATALOGO ====== */
+let catTg=null;
+function vCatalogo(){
+  const g=G();const usi=id=>g.ordini.reduce((n,o)=>n+o.righe.filter(r=>r.gadgetId===id).reduce((m,r)=>m+(+r.qta||1),0),0);
+  const cat=[...g.catalogo].sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.colore.localeCompare(b.colore)||(a.fantasia||'').localeCompare(b.fantasia||''));const giac=id=>g.inventario.filter(v=>v.gadgetId===id).reduce((n,v)=>n+(+v.qta||0),0);
+  return `<h2>Catalogo gadget</h2><p class="lead">I gadget che si possono scegliere negli ordini. Il prezzo viene proposto nell'ordine, dove puoi cambiarlo; cambiarlo qui non modifica gli ordini già fatti. Ogni gadget è un tipo in un colore, con o senza fantasia. Se scegli più colori e più fantasie, vengono create tutte le combinazioni.</p>
+  <div class="card"><h3 style="margin-top:0">Aggiungi gadget</h3>
+   <div class="row">
+    <label>Tipo<select id="nTipo">${g.tipi.map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__nuovo">+ Altro tipo…</option></select></label>
+    <div><label style="margin-bottom:4px">Colori (puoi sceglierne più di uno)</label>
+     <div id="nColori">${g.colori.map(c=>`<label class="chk" style="display:inline-flex;margin-right:14px"><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join('')}
+     <button class="btn sm" data-act="nuovo-colore">+ Altro colore</button></div></div>
+   </div>
+   <div style="margin-bottom:10px"><label style="margin-bottom:4px">Fantasie (facoltative: se non ne scegli nessuna, il gadget è senza fantasia)</label>
+     <div id="nFantasie">${g.fantasie.map(c=>`<label class="chk" style="display:inline-flex;margin-right:14px"><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join('')}
+     <button class="btn sm" data-act="nuova-fantasia">+ Altra fantasia</button></div></div>
+   <div style="margin-bottom:10px"><label style="margin-bottom:4px">Taglie disponibili (lascia vuoto per articoli senza taglia, come shopper e grembiuli)</label>
+     <div id="nTaglie">${g.taglie.map(c=>`<label class="chk" style="display:inline-flex;margin-right:14px"><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join('')}
+     <button class="btn sm" data-act="nuova-taglia">+ Altra taglia</button></div></div>
+   <label style="max-width:200px">Prezzo di vendita €<input type="number" min="0" step="0.01" id="nPrezzo" placeholder="0,00"></label>
+   <label>Note (facoltative)<input type="text" id="nNote" placeholder="Es. stampa con logo nuovo, modello unisex…"></label>
+   <button class="btn pri" data-act="add-gadget">Aggiungi al catalogo</button>
+  </div>
+  <div class="card">${cat.length?`<table><thead><tr><th style="width:70px">Foto</th><th>Tipo</th><th>Colore</th><th>Fantasia</th><th>Taglie</th><th>Prezzo €</th><th>Note</th><th>Caricati</th><th>Ordinati</th><th>Attivo</th><th></th></tr></thead><tbody>
+   ${cat.map(x=>`<tr><td style="white-space:nowrap">${x.fotoId&&FOTO[x.fotoId]?`<img class="thumb" src="${FOTO[x.fotoId]}" data-fotoapri="${x.fotoId}" style="cursor:zoom-in" alt=""><button class="btn link" data-gfotodel="${x.id}" style="font-size:12px">togli</button>`:`<label class="btn sm" style="margin:0">+ foto<input type="file" accept="image/*" data-gfoto="${x.id}" hidden></label>`}</td><td>${esc(x.tipo)}</td><td>${esc(x.colore)}</td><td>${esc(x.fantasia||'—')}</td><td>${esc((x.taglie||[]).join(', ')||'—')} <button class="btn link" data-tgedit="${x.id}">modifica</button></td><td style="white-space:nowrap"><input type="number" min="0" step="0.01" data-prezzo="${x.id}" value="${esc(x.prezzo??'')}" style="width:90px" placeholder="—"> <button class="btn link" data-prezzotipo="${x.id}" title="Usa questo prezzo per tutti gli articoli dello stesso tipo">a tutti</button></td><td>${esc(x.note||'')}</td><td>${giac(x.id)}</td><td>${usi(x.id)}</td><td><input type="checkbox" data-attivo="${x.id}" ${x.attivo!==false?'checked':''} title="Se tolto, non compare più nella scelta degli ordini"></td><td><button class="btn sm bad" data-delgadget="${x.id}">Elimina</button></td></tr>${catTg===x.id?`<tr><td colspan="11" style="background:var(--soft)"><b>Taglie di ${esc(nomeGadget(x))}:</b><div id="eTaglie" style="margin:6px 0">${g.taglie.map(c=>`<label class="chk" style="display:inline-flex;margin-right:14px"><input type="checkbox" value="${esc(c)}" ${(x.taglie||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div><label class="chk"><input type="checkbox" id="eTutti"> applica le stesse taglie a tutti gli articoli “${esc(x.tipo)}”</label><button class="btn sm pri" data-act="tg-salva">Salva taglie</button> <button class="btn sm" data-act="tg-annulla">Annulla</button></td></tr>`:''}`).join('')}
+  </tbody></table>`:'<div class="empty">Catalogo vuoto. Aggiungi qui sopra i gadget che vendete.</div>'}</div>`;
+}
+
+
+/* ====== INVENTARIO ====== */
+/* giacenza = carichi in inventario - articoli usciti con gli ordini (solo ordini con merce presente in sede) */
+const kTg=t=>String(t||'').trim().toUpperCase();
+function uscite(){
+  const g=G(),out=[];
+  g.ordini.forEach(o=>{
+    if(o.presenteInSede!==true||o.invManuale)return;
+    const d=o.daSpedire?o.speditoIl:(g.scaricaConsegnati!==false?o.consegnatoIl:'');
+    if(!d)return;
+    o.righe.forEach(r=>{if(r.gadgetId)out.push({gadgetId:r.gadgetId,taglia:r.taglia||'',qta:+r.qta||1,data:d,ordineId:o.id,acqId:o.acqId,come:o.daSpedire?'Spedito':'Consegnato a mano'})});
+  });
+  return out;
+}
+function giacenze(filtroFn){
+  const m={};const k=(id,tg)=>id+'|'+kTg(tg);
+  G().inventario.filter(v=>!filtroFn||filtroFn(v)).forEach(v=>{const x=m[k(v.gadgetId,v.taglia)]=m[k(v.gadgetId,v.taglia)]||{gadgetId:v.gadgetId,taglia:kTg(v.taglia),car:0,usc:0};if(v.mov==='scarico')x.usc+=+v.qta||0;else x.car+=+v.qta||0});
+  uscite().filter(v=>!filtroFn||filtroFn(v)).forEach(v=>{const x=m[k(v.gadgetId,v.taglia)]=m[k(v.gadgetId,v.taglia)]||{gadgetId:v.gadgetId,taglia:kTg(v.taglia),car:0,usc:0};x.usc+=v.qta});
+  return Object.values(m).map(x=>Object.assign(x,{disp:x.car-x.usc})).sort((a,b)=>nomeGadget(gadgetById(a.gadgetId)).localeCompare(nomeGadget(gadgetById(b.gadgetId)))||a.taglia.localeCompare(b.taglia));
+}
+function disponibili(id,tg){const x=giacenze(v=>v.gadgetId===id&&kTg(v.taglia)===kTg(tg))[0];return x?x.disp:0}
+
+let invEdit=null,cercaI='';
+function opzArticolo(sel){
+  const cat=G().catalogo.filter(g=>g.attivo!==false||g.id===sel);const per={};cat.forEach(g=>(per[g.tipo]=per[g.tipo]||[]).push(g));
+  return `<option value="">— scegli l'articolo —</option>`+Object.keys(per).sort().map(t=>`<optgroup label="${esc(t)}">${per[t].sort((a,b)=>a.colore.localeCompare(b.colore)||(a.fantasia||'').localeCompare(b.fantasia||'')).map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${esc(nomeGadget(g))}</option>`).join('')}</optgroup>`).join('');
+}
+function vInventario(){
+  const g=G();const e=invEdit?g.inventario.find(v=>v.id===invEdit):null;const f=e||{gadgetId:'',taglia:'',qta:'',data:oggi(),note:''};
+  let l=[...g.inventario];
+  if(cercaI){const q=norm(cercaI);l=l.filter(v=>norm(nomeGadget(gadgetById(v.gadgetId))+' '+v.taglia+' '+v.note).includes(q))}
+  l.sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||''));
+  const q=norm(cercaI);const filt=v=>!q||norm(nomeGadget(gadgetById(v.gadgetId))+' '+v.taglia+' '+(v.note||'')+' '+(v.acqId?nomeAcq(acqById(v.acqId)):'')).includes(q);
+  const gia=giacenze(filt);const usc=uscite().filter(filt).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  return `<div class="bar"><div><h2>Inventario</h2><p class="lead" style="margin:0">I gadget in magazzino: carichi, scarichi fatti a mano e uscite automatiche con gli ordini.</p></div><button class="btn" data-act="pdf-inventario">PDF inventario</button></div>
+  <div class="card"><h3 style="margin-top:0">${e?'Modifica movimento':'Nuovo movimento di magazzino'}</h3>
+   <div style="margin-bottom:10px"><label style="margin-bottom:4px">Tipo di movimento</label><div class="yn" id="iMov"><button type="button" data-mov="carico" class="${f.mov!=='scarico'?'on':''}">Carico (entrano)</button><button type="button" data-mov="scarico" class="${f.mov==='scarico'?'on':''}">Scarico (escono)</button></div></div>
+   ${g.catalogo.length?'':`<p class="muted">Prima aggiungi gli articoli nel <button class="btn link" data-nav2="catalogo">catalogo gadget</button>.</p>`}
+   <div class="row">
+    <label style="flex:3 1 280px">Articolo (tipo, colore e fantasia)<select id="iArt">${opzArticolo(f.gadgetId)}</select></label>
+    <label>Taglia<input type="text" list="taglie" id="iTg" value="${esc(f.taglia)}" placeholder="—"></label>
+    <label>Quantità<input type="number" min="1" id="iQta" value="${esc(f.qta)}"></label>
+    <label>Data<input type="date" id="iData" value="${esc(f.data)}"></label>
+   </div>
+   <datalist id="taglie">${G().taglie.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+   <label>Note<input type="text" id="iNote" value="${esc(f.note)}"></label>
+   <button class="btn pri" data-act="inv-salva">${e?'Salva modifica':'Aggiungi'}</button> ${e?'<button class="btn" data-act="inv-annulla">Annulla</button>':''}
+  </div>
+  <div class="card" style="padding:10px 12px"><input type="search" id="cercaI" placeholder="Cerca per articolo, colore, fantasia, taglia, note…" value="${esc(cercaI)}" style="margin-bottom:8px">
+  ${l.length?`<table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Note</th><th></th></tr></thead><tbody>
+   ${l.map(v=>{const x=gadgetById(v.gadgetId);return `<tr><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${v.mov==='scarico'?'<span class="badge b-bad">Scarico</span>':'<span class="badge b-ok">Carico</span>'}</td><td>${esc(x?x.tipo:'(eliminato)')}</td><td>${esc(x?x.colore:'')}</td><td>${esc(x&&x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td><td style="white-space:nowrap"><button class="btn sm" data-invedit="${v.id}">Modifica</button> <button class="btn sm bad" data-invdel="${v.id}">✕</button></td></tr>`}).join('')}
+  </tbody></table>`:`<div class="empty">${g.inventario.length?'Nessun risultato.':'Inventario vuoto.'}</div>`}</div>
+  ${gia.length?`<div class="card"><h3 style="margin-top:0">Giacenza per articolo e taglia${cercaI?' (solo risultati della ricerca)':''}</h3>
+   <p class="muted" style="margin-top:0">Disponibili = carichi meno scarichi fatti a mano e articoli usciti con gli ordini ${G().scaricaConsegnati!==false?'spediti o consegnati a mano':'spediti'} (solo ordini con merce presente in sede e aggiornamento automatico).</p>
+   <table><thead><tr><th>Articolo</th><th>Taglia</th><th>Caricati</th><th>Usciti</th><th>Disponibili</th></tr></thead><tbody>${gia.map(r=>`<tr><td>${esc(nomeGadget(gadgetById(r.gadgetId)))}</td><td>${esc(r.taglia||'—')}</td><td>${r.car}</td><td>${r.usc}</td><td><b style="color:${r.disp<0?'var(--bad)':r.disp===0?'var(--warn)':'inherit'}">${r.disp}</b>${r.disp<0?' <span class="badge b-bad">sotto zero: controlla i carichi</span>':''}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${usc.length?`<div class="card"><h3 style="margin-top:0">Uscite con gli ordini</h3><table><thead><tr><th>Data</th><th>Articolo</th><th>Taglia</th><th>Quantità</th><th>Acquirente</th><th>Come</th></tr></thead><tbody>${usc.map(v=>`<tr class="click" data-open="${v.ordineId}"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${esc(nomeGadget(gadgetById(v.gadgetId)))}</td><td>${esc(v.taglia||'—')}</td><td>${v.qta}</td><td>${esc(nomeAcq(acqById(v.acqId)))}</td><td>${v.come}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+function invSalva(){
+  const v={gadgetId:document.getElementById('iArt').value,taglia:document.getElementById('iTg').value.trim(),qta:parseInt(document.getElementById('iQta').value)||0,data:document.getElementById('iData').value,note:document.getElementById('iNote').value.trim(),mov:(document.querySelector('#iMov .on')||{}).dataset?.mov||'carico'};
+  if(!v.gadgetId){alert('Scegli l\'articolo.');return}if(v.qta<1){alert('Scrivi la quantità.');return}if(!v.data){alert('Scrivi la data.');return}
+  const g=G();if(invEdit){Object.assign(g.inventario.find(x=>x.id===invEdit),v);invEdit=null;salva('Modifica salvata')}else{g.inventario.push(Object.assign({id:uid(),creato:new Date().toISOString()},v));salva(v.mov==='scarico'?'Scarico registrato':'Carico registrato')}
+  render();
+}
+function pdfInventario(){
+  const g=G();if(!g.inventario.length){alert('L\'inventario è vuoto.');return}
+  const l=[...g.inventario].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  const gia=giacenze();
+  stampa('Inventario '+oggi(),`<h1>Inventario gadget solidali</h1><p class="sub">L'Arca di Natalia · al ${dataIt(oggi())}</p>
+  <h2>Giacenza per articolo e taglia</h2><table><thead><tr><th>Articolo</th><th>Taglia</th><th>Caricati</th><th>Usciti</th><th>Disponibili</th></tr></thead><tbody>${gia.map(r=>`<tr><td>${esc(nomeGadget(gadgetById(r.gadgetId)))}</td><td>${esc(r.taglia||'—')}</td><td>${r.car}</td><td>${r.usc}</td><td><b>${r.disp}</b></td></tr>`).join('')}</tbody></table>
+  <h2>Movimenti registrati a mano</h2><table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Note</th></tr></thead><tbody>${l.map(v=>{const x=gadgetById(v.gadgetId)||{};return `<tr><td>${dataIt(v.data)}</td><td>${v.mov==='scarico'?'Scarico':'Carico'}</td><td>${esc(x.tipo||'')}</td><td>${esc(x.colore||'')}</td><td>${esc(x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td></tr>`}).join('')}</tbody></table>`,true);
+}
+
+/* ====== VENDITE ====== */
+let vDal=oggi().slice(0,4)+'-01-01',vAl=oggi(),vPagati=false;
+function calcVendite(){
+  const os=G().ordini.filter(o=>o.data&&o.data>=vDal&&o.data<=vAl&&(!vPagati||o.pagato)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  const per={};let pezzi=0;
+  os.forEach(o=>o.righe.filter(rigaValida).forEach(r=>{const k=descRiga(Object.assign({},r,{taglia:'',qta:1}));const q=+r.qta||1;const x=per[k]=per[k]||{pezzi:0,imp:0};x.pezzi+=q;x.imp+=q*num(r.prezzo);pezzi+=q}));
+  const gad=os.reduce((t,o)=>t+totGadget(o),0),sp=os.reduce((t,o)=>t+totSped(o),0),eff=os.reduce((t,o)=>t+(o.daSpedire?num(o.spesaEffSped):0),0);
+  const pag=os.filter(o=>o.pagato).reduce((t,o)=>t+totOrdine(o),0);
+  return{os,per,pezzi,gad,sp,eff,tot:gad+sp,pag,senzaPrezzo:os.filter(o=>o.righe.some(r=>rigaValida(r)&&(r.prezzo===''||r.prezzo==null))).length};
+}
+function vVendite(){
+  const c=calcVendite();
+  const card=(t,v,sub)=>`<div class="stat" style="cursor:default"><b>${v}</b><span>${t}</span>${sub?`<div class="muted" style="font-size:12px">${sub}</div>`:''}</div>`;
+  return `<div class="bar"><div><h2>Vendite</h2><p class="lead" style="margin:0">Quanto abbiamo venduto in un periodo, in base alla data dell'ordine.</p></div><button class="btn" data-act="pdf-vendite">PDF vendite</button></div>
+  <div class="card"><div class="row">
+   <label>Dal<input type="date" id="vDal" value="${vDal}"></label><label>Al<input type="date" id="vAl" value="${vAl}"></label>
+   <div><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="vPagati" ${vPagati?'checked':''}> Solo ordini pagati</label></div></div></div>
+  ${c.senzaPrezzo?`<div class="warnbar">Attenzione: ${c.senzaPrezzo} ordin${c.senzaPrezzo===1?'e ha':'i hanno'} gadget senza prezzo, quindi il totale è più basso del reale.</div>`:''}
+  <div class="stats">
+   ${card('totale venduto',eur(c.tot),`gadget ${eur(c.gad)} + spedizioni ${eur(c.sp)}`)}
+   ${card('di cui già incassato',eur(c.pag),'ordini con pagamento effettuato')}
+   ${card('ordini · pezzi',c.os.length+' · '+c.pezzi)}
+   ${card('spedizioni: incassate − pagate',eur(c.sp-c.eff),`incassate ${eur(c.sp)}, spesa effettiva ${eur(c.eff)}`)}
+  </div>
+  ${Object.keys(c.per).length?`<div class="card"><h3 style="margin-top:0">Per articolo</h3><table><thead><tr><th>Articolo</th><th>Pezzi</th><th style="text-align:right">Importo</th></tr></thead><tbody>
+   ${Object.entries(c.per).sort((a,b)=>b[1].imp-a[1].imp).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.pezzi}</td><td style="text-align:right">${eur(x.imp)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="card"><h3 style="margin-top:0">Ordini del periodo (${c.os.length})</h3>${c.os.length?`<table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa</th><th style="text-align:right">Gadget</th><th style="text-align:right">Spedizione</th><th style="text-align:right">Totale</th><th>Pagato</th></tr></thead><tbody>
+   ${c.os.map(o=>`<tr class="click" data-open="${o.id}"><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right">${eur(totGadget(o))}</td><td style="text-align:right">${o.daSpedire?eur(totSped(o)):'—'}</td><td style="text-align:right"><b>${eur(totOrdine(o))}</b></td><td>${o.pagato?'Sì':'<span class="badge b-bad">No</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun ordine in questo periodo.</div>'}</div>`;
+}
+function pdfVendite(){
+  const c=calcVendite();
+  stampa('Vendite '+dataIt(vDal).replace(/\//g,'-')+' '+dataIt(vAl).replace(/\//g,'-'),`<h1>Vendite gadget solidali</h1><p class="sub">L'Arca di Natalia · dal ${dataIt(vDal)} al ${dataIt(vAl)}${vPagati?' · solo ordini pagati':''}</p>
+  <h2>Riepilogo</h2>${kv([['Ordini',String(c.os.length)],['Pezzi venduti',String(c.pezzi)],['Gadget',eur(c.gad)],['Spese di spedizione incassate',eur(c.sp)],['Totale venduto',eur(c.tot)],['Di cui già incassato',eur(c.pag)],['Spesa effettiva di spedizione',eur(c.eff)]])}
+  <h2>Per articolo</h2><table><thead><tr><th>Articolo</th><th>Pezzi</th><th style="text-align:right">Importo</th></tr></thead><tbody>${Object.entries(c.per).sort((a,b)=>b[1].imp-a[1].imp).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.pezzi}</td><td style="text-align:right">${eur(x.imp)}</td></tr>`).join('')}</tbody></table>
+  <h2>Ordini</h2><table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa</th><th style="text-align:right">Totale</th><th>Pagato</th></tr></thead><tbody>${c.os.map(o=>`<tr><td>${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right">${eur(totOrdine(o))}</td><td>${o.pagato?'Sì':'No'}</td></tr>`).join('')}</tbody></table>`);
+}
+
+/* ====== ANIMALI ====== */
+const A=()=>D.animali;
+let bozzaA=null,cercaAn='',filtroSpecie='',fAnno='',fCodice='',fChip='',fVita='',fProv='',fCastr='',tDal='',tAl='';
+const haCodice=a=>!!String(a.codice||'').trim(),haChip=a=>!!String(a.microchip||'').trim();
+function animaliFiltrati(){let l=[...A().schede];
+  if(filtroSpecie)l=l.filter(a=>a.specie===filtroSpecie);
+  if(fAnno)l=l.filter(a=>fAnno==='nd'?!a.arrivo:(a.arrivo||'').startsWith(fAnno));
+  if(fCodice)l=l.filter(a=>fCodice==='si'?haCodice(a):!haCodice(a));
+  if(fChip)l=l.filter(a=>fChip==='si'?haChip(a):!haChip(a));
+  if(fVita)l=l.filter(a=>fVita==='vivi'?!morto(a):morto(a));
+  if(fProv)l=l.filter(a=>fProv==='nd'?!a.provenienza:a.provenienza===fProv);
+  if(fCastr)l=l.filter(a=>fCastr==='si'?a.castrato===true:a.castrato!==true);
+  if(cercaAn){const q=norm(cercaAn);l=l.filter(a=>norm([a.nome,a.specie,a.razza,a.codice,a.microchip,a.note].join(' ')).includes(q))}
+  return l.sort((a,b)=>nomeAnimale(a).localeCompare(nomeAnimale(b)));}
+const LISTE_A={noteCar:['data','testo'],noteSal:['data','testo'],prelievi:['data','prelievo','vet'],vaccini:['data','vaccino','vet'],antiparassitari:['data','prodotto','vet'],terapie:['dal','terapia','al','vet']};
+function schedaVuota(){return{id:uid(),creato:new Date().toISOString(),nome:'',specie:'',sesso:'',razza:'',codice:'',bolo:null,marca:null,microchip:'',arrivo:'',provenienza:'',noteProvenienza:'',morto:false,morte:'',noteMorte:'',etaAnni:'',etaMesi:'',
+  foto:[],noteCar:[],noteSal:[],prelievi:[],vaccini:[],antiparassitari:[],terapie:[],castrato:null,castr:{data:'',vet:'',note:''},note:''}}
+function mesiTra(a,b){const x=new Date(a+'T00:00:00'),y=new Date(b+'T00:00:00');let m=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()<x.getDate())m--;return Math.max(0,m)}
+function etaAttuale(a){
+  if(!a.arrivo||(a.etaAnni===''&&a.etaMesi==='')||(a.morto&&!a.morte))return '';
+  const tot=(parseInt(a.etaAnni)||0)*12+(parseInt(a.etaMesi)||0)+mesiTra(a.arrivo,a.morte||oggi());
+  const y=Math.floor(tot/12),m=tot%12;
+  return [y?y+(y===1?' anno':' anni'):'',m?m+(m===1?' mese':' mesi'):''].filter(Boolean).join(' e ')||'meno di un mese';
+}
+const morto=a=>!!(a.morto||a.morte);
+const nomeAnimale=a=>a.nome||a.codice||'(senza nome)';
+function veterinari(){const v=new Set();A().schede.forEach(a=>{['prelievi','vaccini','antiparassitari','terapie'].forEach(k=>(a[k]||[]).forEach(r=>r.vet&&v.add(r.vet)));a.castr&&a.castr.vet&&v.add(a.castr.vet)});return [...v].sort()}
+function vAnimali(){
+  const l=animaliFiltrati();const anni=[...new Set(A().schede.map(a=>(a.arrivo||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const sel=(id,v,opts)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  const specieUsate=[...new Set(A().schede.map(a=>a.specie).filter(Boolean))].sort();
+  return `<div class="bar"><div><h2>Animali</h2><p class="lead" style="margin:0">Le schede degli animali del rifugio.</p></div><div><button class="btn" data-act="pdf-animali" title="PDF degli animali mostrati qui sotto">PDF elenco</button> <button class="btn pri" data-act="nuovo-animale">+ Nuovo animale</button></div></div>
+  ${specieUsate.length?`<div class="tabs"><button data-specie="" class="${!filtroSpecie?'on':''}">Tutti<span class="n">${A().schede.length}</span></button>${specieUsate.map(sp=>`<button data-specie="${esc(sp)}" class="${sp===filtroSpecie?'on':''}">${esc(sp)}<span class="n">${A().schede.filter(a=>a.specie===sp).length}</span></button>`).join('')}</div>`:''}
+  <div class="card" style="padding:10px 12px"><div class="row">
+   <label>Stato${sel('fVita',fVita,[['','Tutti'],['vivi','In vita'],['morti','Deceduti']])}</label>
+   <label>Provenienza${sel('fProv',fProv,[['','Tutte'],...[...new Set([...A().provenienze,...A().schede.map(a=>a.provenienza).filter(Boolean)])].map(x=>[x,x]),['nd','Non indicata']])}</label>
+   <label>Castrazione / steril.${sel('fCastr',fCastr,[['','Tutti'],['si','Sì'],['no','No o non indicato']])}</label>
+   <label>Anno di arrivo${sel('fAnno',fAnno,[['','Tutti'],...anni.map(y=>[y,y]),['nd','Senza data']])}</label>
+   <label>Codice identificativo${sel('fCodice',fCodice,[['','Tutti'],['si','Presente'],['no','Assente']])}</label>
+   <label>Microchip${sel('fChip',fChip,[['','Tutti'],['si','Presente'],['no','Assente']])}</label>
+   <div><p class="muted" style="margin:0 0 12px">${l.length} animal${l.length===1?'e':'i'} mostrat${l.length===1?'o':'i'}</p></div></div>
+   <input type="search" id="cercaAn" placeholder="Cerca per nome, razza, codice, microchip…" value="${esc(cercaAn)}" style="margin-bottom:8px">
+  ${l.length?`<table><thead><tr><th style="width:56px"></th><th>Nome</th><th>Specie</th><th>Sesso</th><th>Razza</th><th>Codice</th><th>Arrivato il</th><th>Età</th></tr></thead><tbody>
+  ${l.map(a=>`<tr class="click" data-animale="${a.id}"><td>${a.foto&&a.foto[0]&&FOTO[a.foto[0].id]?`<img class="thumb" src="${FOTO[a.foto[0].id]}" alt="">`:'<div class="thumb" style="background:var(--soft)"></div>'}</td><td><b>${esc(nomeAnimale(a))}</b>${morto(a)?` <span class="badge b-mut">✝ ${a.morte?dataIt(a.morte):'deceduto'}</span>`:''}</td><td>${esc(a.specie)}</td><td>${esc(a.sesso)}</td><td>${esc(a.razza)}</td><td>${esc(a.codice)}</td><td>${dataIt(a.arrivo)}</td><td>${esc(etaAttuale(a))}</td></tr>`).join('')}</tbody></table>`
+  :`<div class="empty">${A().schede.length?'Nessun animale trovato.':'Nessuna scheda. Inizia con “+ Nuovo animale”.'}</div>`}</div>
+  <div class="card"><h3 style="margin-top:0">Stampa trattamenti fatti</h3><p class="muted" style="margin-top:0">Vale per gli animali mostrati qui sopra (con i filtri che hai scelto). Le date sono facoltative.</p>
+   <div class="row"><label>Dal<input type="date" id="tDal" value="${tDal}"></label><label>Al<input type="date" id="tAl" value="${tAl}"></label>
+   <div style="flex:2 1 300px"><button class="btn" data-act="pdf-vaccini" style="margin-bottom:10px">PDF vaccini fatti</button> <button class="btn" data-act="pdf-antip" style="margin-bottom:10px">PDF antiparassitari fatti</button></div></div></div>`;
+}
+const ayn=(k,v)=>`<div class="yn" data-ayn="${k}"><button type="button" data-v="1" class="${v===true?'on':''}">Sì</button><button type="button" data-v="0" class="${v===false?'on':''}">No</button></div>`;
+function tabLista(k,tit,col){ // col: [campo, etichetta, tipo]
+  const rows=bozzaA[k];
+  return `<div class="card"><h3 style="margin-top:0">${tit}</h3>
+   ${rows.length?`<table><thead><tr>${col.map(c=>`<th${c[2]==='date'?' style="width:160px"':''}>${c[1]}</th>`).join('')}<th style="width:40px"></th></tr></thead><tbody>
+   ${rows.map((r,i)=>`<tr>${col.map(([f,,t])=>`<td>${t==='area'?`<textarea data-al="${k}:${i}:${f}" style="min-height:40px">${esc(r[f])}</textarea>`:`<input type="${t}" data-al="${k}:${i}:${f}" value="${esc(r[f])}" ${f==='vet'?'list="veterinari"':''}>`}</td>`).join('')}<td style="white-space:nowrap">${k==='vaccini'||k==='antiparassitari'?`<button class="btn sm" data-aspecie="${k}:${i}" title="Aggiungi questa riga a tutti gli animali in vita della stessa specie">a tutti ${esc(bozzaA.specie?'('+bozzaA.specie+')':'')}</button> `:''}<button class="btn sm bad" data-adel="${k}:${i}" title="Togli">✕</button></td></tr>`).join('')}
+   </tbody></table>`:'<p class="muted" style="margin:0 0 6px">Nessuna riga.</p>'}
+   <button class="btn sm" data-aadd="${k}" style="margin-top:8px">+ Aggiungi riga</button></div>`;
+}
+function vAnimale(){
+  if(!bozzaA){const x=param&&A().schede.find(a=>a.id===param);bozzaA=x?Object.assign(schedaVuota(),JSON.parse(JSON.stringify(x))):schedaVuota()}
+  const a=bozzaA,esiste=A().schede.some(x=>x.id===a.id),eta=etaAttuale(a);
+  const sp=A().specie;
+  return `<button class="btn link" data-nav2="animali">← Torna agli animali</button>
+  <div class="bar"><h2>${esiste?esc(nomeAnimale(a)):'Nuovo animale'}</h2>${morto(a)?`<span class="badge b-mut" style="font-size:14px">Deceduto${a.morte?' il '+dataIt(a.morte):''}${eta?' · età '+esc(eta):''}</span>`:eta?`<span class="badge b-ok" style="font-size:14px">Età attuale: ${esc(eta)}</span>`:''}</div>
+  <datalist id="veterinari">${veterinari().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
+  <div class="card"><h3 style="margin-top:0">Dati principali</h3>
+   <div class="row">
+    <label>Nome<input type="text" data-a="nome" value="${esc(a.nome)}"></label>
+    <label>Specie<select data-a="specie"><option value="">— scegli —</option>${sp.map(x=>`<option ${x===a.specie?'selected':''}>${esc(x)}</option>`).join('')}${a.specie&&!sp.includes(a.specie)?`<option selected>${esc(a.specie)}</option>`:''}<option value="__nuova">+ Aggiungi un altro animale…</option></select></label>
+    <label>Sesso<select data-a="sesso"><option value="">—</option>${['Maschio','Femmina','Non noto'].map(x=>`<option ${x===a.sesso?'selected':''}>${x}</option>`).join('')}</select></label>
+    <label>Razza<input type="text" data-a="razza" value="${esc(a.razza)}"></label>
+   </div>
+   <div class="row">
+    <label>Codice identificativo<input type="text" data-a="codice" value="${esc(a.codice)}"></label>
+    <div><label>Bolo</label>${ayn('bolo',a.bolo)}</div>
+    <div><label>Marca auricolare</label>${ayn('marca',a.marca)}</div>
+    <label>Microchip n.<input type="text" data-a="microchip" value="${esc(a.microchip)}"></label>
+   </div>
+   <div class="row">
+    <label>Giorno di arrivo<input type="date" data-a="arrivo" value="${esc(a.arrivo)}"></label>
+    <label>Provenienza<select data-a="provenienza"><option value="">— scegli —</option>${A().provenienze.map(x=>`<option ${x===a.provenienza?'selected':''}>${esc(x)}</option>`).join('')}${a.provenienza&&!A().provenienze.includes(a.provenienza)?`<option selected>${esc(a.provenienza)}</option>`:''}<option value="__nuova">+ Aggiungi un'altra voce…</option></select></label>
+   </div>
+   <label>Note sulla provenienza<textarea data-a="noteProvenienza" style="min-height:40px">${esc(a.noteProvenienza||'')}</textarea></label>
+   <div class="row">
+    <div><label style="margin-bottom:3px">Età quando è arrivato</label><div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" data-a="etaAnni" value="${esc(a.etaAnni)}" style="width:80px"> anni <input type="number" min="0" max="11" data-a="etaMesi" value="${esc(a.etaMesi)}" style="width:80px"> mesi</div></div>
+    <div><label style="margin-bottom:3px" id="etaLbl">${morto(a)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}</label><div id="etaCalc" style="padding:8px 0;font-weight:600">${esc(eta)||'<span class="muted" style="font-weight:400">serve il giorno di arrivo e l&#39;età all&#39;arrivo</span>'}</div></div>
+   </div>
+  </div>
+  <div class="card"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">Foto</h3><label class="btn sm pri" style="margin:0;color:#fff">+ Aggiungi foto<input type="file" accept="image/*" multiple id="fotoIn" hidden></label></div>
+   ${a.foto.length?`<div class="fotogrid">${a.foto.map((f,i)=>`<div class="foto${i===0?' princ':''}">${FOTO[f.id]?`<img src="${FOTO[f.id]}" data-fotoapri="${f.id}" alt="">`:'<div class="muted" style="padding:30px 8px;text-align:center">foto non disponibile</div>'}
+     <input type="text" data-al="foto:${i}:didascalia" value="${esc(f.didascalia)}" placeholder="Didascalia">
+     <input type="date" data-al="foto:${i}:data" value="${esc(f.data)}">
+     <div style="display:flex;justify-content:space-between;align-items:center">${i===0?'<span class="badge b-ok">foto principale</span>':`<button class="btn link" data-fotoprinc="${i}">metti come principale</button>`}<button class="btn sm bad" data-adel="foto:${i}" title="Togli">✕</button></div></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Nessuna foto. La prima foto che aggiungi diventa la foto principale.</p>'}</div>
+  ${tabLista('noteCar','Note caratteriali',[['data','Data','date'],['testo','Informazione','area']])}
+  ${tabLista('noteSal','Note sulla salute',[['data','Data','date'],['testo','Informazione','area']])}
+  ${tabLista('prelievi','Prelievi',[['data','Data','date'],['prelievo','Prelievo fatto','text'],['vet','Veterinario','text']])}
+  ${tabLista('vaccini','Vaccini',[['data','Data','date'],['vaccino','Vaccino fatto','text'],['vet','Veterinario','text']])}
+  ${tabLista('antiparassitari','Antiparassitari',[['data','Data','date'],['prodotto','Trattamento fatto','text'],['vet','Veterinario','text']])}
+  ${tabLista('terapie','Terapie',[['dal','Terapia dal','date'],['terapia','Terapia fatta','text'],['al','Sino al','date'],['vet','Veterinario','text']])}
+  <div class="card"><h3 style="margin-top:0">Castrazione / sterilizzazione</h3>${ayn('castrato',a.castrato)}
+   ${a.castrato===true?`<div class="row" style="margin-top:10px"><label>Data<input type="date" data-a="castr.data" value="${esc(a.castr.data)}"></label><label>Veterinario<input type="text" list="veterinari" data-a="castr.vet" value="${esc(a.castr.vet)}"></label></div>
+   <label>Note<textarea data-a="castr.note">${esc(a.castr.note)}</textarea></label>`:''}</div>
+  <div class="card"><h3 style="margin-top:0">Decesso</h3><label class="chk" style="margin:0"><input type="checkbox" data-amorto ${a.morto||a.morte?'checked':''}> Deceduto</label>
+   ${a.morto||a.morte?`<div class="row" style="margin-top:10px"><label style="max-width:220px">Data di morte (se nota)<input type="date" data-a="morte" value="${esc(a.morte)}"></label><label style="flex:3 1 300px">Note<textarea data-a="noteMorte" style="min-height:40px">${esc(a.noteMorte||'')}</textarea></label></div>`:''}</div>
+  <div class="card"><label style="margin:0">Note<textarea data-a="note">${esc(a.note)}</textarea></label></div>
+  <div class="sticky">${esiste?`<button class="btn bad" data-act="del-animale" style="margin-right:auto">Elimina scheda</button>`:''}
+   <button class="btn" data-act="pdf-animale">PDF scheda</button><button class="btn" data-nav2="animali">Annulla</button><button class="btn pri" data-act="salva-animale">Salva scheda</button></div>`;
+}
+function setA(path,val){const p=path.split('.');let t=bozzaA;for(let i=0;i<p.length-1;i++)t=t[p[i]];t[p[p.length-1]]=val}
+function salvaAnimale(){
+  const a=bozzaA;
+  if(!a.nome.trim()&&!a.codice.trim()){alert('Scrivi almeno il nome o il codice identificativo.');return}
+  if(!a.specie){alert('Scegli la specie.');return}
+  Object.entries(LISTE_A).forEach(([k,f])=>{a[k]=a[k].filter(r=>f.some(x=>String(r[x]||'').trim())).sort((x,y)=>(y[f[0]]||'').localeCompare(x[f[0]]||''))});
+  const l=A().schede,i=l.findIndex(x=>x.id===a.id),rec=JSON.parse(JSON.stringify(a));
+  if(i>=0)l[i]=rec;else l.push(rec);
+  bozzaA=null;dirty=false;fotoPulisci();salva('Scheda salvata');go('animali');
+}
+
+
+function pdfTrattamenti(k){
+  const nomeT=k==='vaccini'?'vaccini':'antiparassitari',campo=k==='vaccini'?'vaccino':'prodotto';
+  const righe=[];animaliFiltrati().forEach(a=>(a[k]||[]).forEach(r=>{if((!tDal||(r.data||'')>=tDal)&&(!tAl||(r.data||'')<=tAl))righe.push([a,r])}));
+  if(!righe.length){alert('Nessun '+(k==='vaccini'?'vaccino':'antiparassitario')+' registrato per gli animali e il periodo scelti.');return}
+  righe.sort((x,y)=>(y[1].data||'').localeCompare(x[1].data||'')||nomeAnimale(x[0]).localeCompare(nomeAnimale(y[0])));
+  const per=[tDal?'dal '+dataIt(tDal):'',tAl?'al '+dataIt(tAl):''].filter(Boolean).join(' ');
+  stampa((k==='vaccini'?'Vaccini ':'Antiparassitari ')+oggi(),`<h1>${k==='vaccini'?'Vaccini fatti':'Antiparassitari fatti'}</h1><p class="sub">L'Arca di Natalia · ${filtroSpecie||'tutte le specie'}${per?' · '+per:''} · ${righe.length} trattament${righe.length===1?'o':'i'}</p>
+  <table><thead><tr><th>Data</th><th>Animale</th><th>Specie</th><th>Codice</th><th>${k==='vaccini'?'Vaccino':'Trattamento'}</th><th>Veterinario</th></tr></thead><tbody>
+  ${righe.map(([a,r])=>`<tr><td style="white-space:nowrap">${dataIt(r.data)}</td><td><b>${esc(nomeAnimale(a))}</b></td><td>${esc(a.specie)}</td><td>${esc(a.codice||'—')}</td><td>${esc(r[campo])}</td><td>${esc(r.vet)}</td></tr>`).join('')}</tbody></table>`);
+}
+function applicaASpecie(k,i){
+  const a=bozzaA,r=a[k][i],campo=k==='vaccini'?'vaccino':'prodotto';
+  if(!a.specie){alert('Scegli prima la specie di questo animale.');return}
+  if(!r.data||!String(r[campo]||'').trim()){alert('Compila almeno la data e '+(k==='vaccini'?'il vaccino':'il trattamento')+' prima di applicarlo agli altri.');return}
+  const altri=A().schede.filter(x=>x.id!==a.id&&x.specie===a.specie&&!morto(x));
+  if(!altri.length){alert('Non ci sono altri animali in vita della specie '+a.specie+'.');return}
+  if(!confirm(`Aggiungere “${r[campo]}” del ${dataIt(r.data)} alle schede di ${altri.length} altr${altri.length===1?'o animale':'i animali'} della specie ${a.specie} (solo quelli in vita)?`))return;
+  let n=0;altri.forEach(x=>{x[k]=x[k]||[];if(!x[k].some(y=>y.data===r.data&&norm(y[campo])===norm(r[campo]))){x[k].unshift({data:r.data,[campo]:r[campo],vet:r.vet||''});x[k].sort((p,q)=>(q.data||'').localeCompare(p.data||''));n++}});
+  salva(`Aggiunto a ${n} scheda${n===1?'':'e'}. Ricordati di salvare anche questa.`);
+}
+function pdfAnimali(){
+  const l=animaliFiltrati();if(!l.length){alert('Nessun animale da stampare con questi filtri.');return}
+  const f=[filtroSpecie||'tutte le specie',fVita?(fVita==='vivi'?'in vita':'deceduti'):'',fProv?(fProv==='nd'?'provenienza non indicata':'provenienza: '+fProv):'',fCastr?(fCastr==='si'?'castrati/sterilizzati':'non castrati/sterilizzati'):'',fAnno?(fAnno==='nd'?'senza data di arrivo':'arrivati nel '+fAnno):'',fCodice?(fCodice==='si'?'con codice':'senza codice'):'',fChip?(fChip==='si'?'con microchip':'senza microchip'):'',cercaAn?'ricerca “'+cercaAn+'”':''].filter(Boolean).join(' · ');
+  stampa('Elenco animali '+oggi(),`<h1>Elenco animali</h1><p class="sub">L'Arca di Natalia · ${esc(f)} · ${l.length} animal${l.length===1?'e':'i'}</p>
+  <table><thead><tr><th>Nome</th><th>Specie</th><th>Sesso</th><th>Razza</th><th>Codice</th><th>Microchip</th><th>Bolo</th><th>Marca aur.</th><th>Arrivo</th><th>Età</th><th>Morte</th><th>Castr./ster.</th></tr></thead><tbody>
+  ${l.map(a=>`<tr><td><b>${esc(nomeAnimale(a))}</b></td><td>${esc(a.specie)}</td><td>${esc(a.sesso)}</td><td>${esc(a.razza)}</td><td>${esc(a.codice||'—')}</td><td>${esc(a.microchip||'—')}</td><td>${sino(a.bolo)}</td><td>${sino(a.marca)}</td><td style="white-space:nowrap">${dataIt(a.arrivo)}</td><td>${esc(etaAttuale(a))}</td><td style="white-space:nowrap">${morto(a)?(dataIt(a.morte)||'sì'):'—'}</td><td>${sino(a.castrato)}</td></tr>`).join('')}</tbody></table>`,true);
+}
+function pdfAnimale(){
+  const a=bozzaA;const tab=(tit,rows,col)=>rows.filter(r=>col.some(c=>r[c[0]])).length?`<h2>${tit}</h2><table><thead><tr>${col.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.filter(r=>col.some(c=>r[c[0]])).map(r=>`<tr>${col.map(([f,,t])=>`<td>${t==='date'?dataIt(r[f]):esc(r[f]).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
+  const fv=(a.foto||[]).filter(f=>FOTO[f.id]);
+  let h=`${fv[0]?`<img src="${FOTO[fv[0].id]}" style="float:right;width:200px;max-height:200px;object-fit:cover;border-radius:8px;margin:0 0 10px 14px">`:''}<h1>${esc(nomeAnimale(a))}</h1><p class="sub">L'Arca di Natalia · scheda animale</p><h2>Dati principali</h2>`+kv([['Specie',a.specie],['Sesso',a.sesso],['Razza',a.razza],['Codice identificativo',a.codice],['Bolo',sino(a.bolo)],['Marca auricolare',sino(a.marca)],['Microchip n.',a.microchip],['Giorno di arrivo',dataIt(a.arrivo)],['Provenienza',a.provenienza],['Note sulla provenienza',a.noteProvenienza],['Età all\'arrivo',[a.etaAnni?a.etaAnni+' anni':'',a.etaMesi?a.etaMesi+' mesi':''].filter(Boolean).join(' e ')],[morto(a)?'Età al decesso':'Età attuale',etaAttuale(a)],...(morto(a)?[['Deceduto','Sì'+(a.morte?', il '+dataIt(a.morte):' (data non nota)')],['Note sul decesso',a.noteMorte]]:[]),['Castrazione / sterilizzazione',sino(a.castrato)+(a.castrato?[a.castr.data&&' il '+dataIt(a.castr.data),a.castr.vet&&' · '+a.castr.vet,a.castr.note&&' · '+a.castr.note].filter(Boolean).join(''):'')],['Note',a.note]]);
+  h+=tab('Note caratteriali',a.noteCar,[['data','Data','date'],['testo','Informazione']])+tab('Note sulla salute',a.noteSal,[['data','Data','date'],['testo','Informazione']])+tab('Prelievi',a.prelievi,[['data','Data','date'],['prelievo','Prelievo'],['vet','Veterinario']])+tab('Vaccini',a.vaccini,[['data','Data','date'],['vaccino','Vaccino'],['vet','Veterinario']])+tab('Antiparassitari',a.antiparassitari,[['data','Data','date'],['prodotto','Trattamento'],['vet','Veterinario']])+tab('Terapie',a.terapie,[['dal','Dal','date'],['terapia','Terapia'],['al','Sino al','date'],['vet','Veterinario']]);
+  if(fv.length>1)h+=`<h2>Foto</h2><div>${fv.map(f=>`<div style="display:inline-block;width:31%;margin:0 1% 10px;vertical-align:top;font-size:10px"><img src="${FOTO[f.id]}" style="width:100%;height:150px;object-fit:cover;border-radius:6px">${esc(f.didascalia||'')} ${dataIt(f.data)}</div>`).join('')}</div>`;
+  stampa('Scheda '+nomeAnimale(a),h);
+}
+
+/* ====== EVENTI ====== */
+const E=()=>D.eventi;
+let bozzaE=null,evPassati=false;
+function eventoVuoto(kind){return{id:uid(),creato:new Date().toISOString(),kind,data:'',luogo:'',tipo:'',donazione:'',oraInizio:'',oraFine:'',note:'',cucina:kind==='standard'?true:null,menu:'',cuochi:[],partecipanti:[]}}
+const prenotati=e=>(e.partecipanti||[]).filter(p=>String(p.nome||'').trim()&&!p.disdetta).length;
+const disdetti=e=>(e.partecipanti||[]).filter(p=>String(p.nome||'').trim()&&p.disdetta).length;
+const titoloEvento=e=>(e.kind==='workday'?'Workday':(e.tipo||'Evento'))+(e.data?' del '+dataIt(e.data):'')+(e.luogo?' · '+e.luogo:'');
+function vEventi(kind){
+  const tutti=E().elenco.filter(e=>e.kind===kind),t=oggi();
+  const futuri=tutti.filter(e=>!e.data||e.data>=t).sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
+  const passati=tutti.filter(e=>e.data&&e.data<t).sort((a,b)=>b.data.localeCompare(a.data));
+  const std=kind==='standard';
+  const tab=l=>l.length?`<table><thead><tr><th>Data</th>${std?'<th>Tipo</th>':'<th>Orario</th>'}<th>Luogo</th><th>Prenotati</th><th>Disdette</th>${std?'<th style="text-align:right">Donazioni previste</th><th style="text-align:right">Raccolto</th>':''}</tr></thead><tbody>
+   ${l.map(e=>`<tr class="click" data-evento="${e.id}"><td style="white-space:nowrap"><b>${dataIt(e.data)||'—'}</b></td>${std?`<td>${esc(e.tipo)}</td>`:`<td>${esc([e.oraInizio,e.oraFine].filter(Boolean).join(' – '))}</td>`}<td>${esc(e.luogo)}</td><td><b>${prenotati(e)}</b></td><td>${disdetti(e)||'—'}</td>${std?`<td style="text-align:right">${eur(prenotati(e)*num(e.donazione))}</td><td style="text-align:right">${e.raccolto===''||e.raccolto==null?'—':'<b>'+eur(num(e.raccolto))+'</b>'}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun evento.</div>';
+  return `<div class="bar"><div><h2>${std?'Eventi standard':'Workday'}</h2><p class="lead" style="margin:0">${std?'Visite, pranzi, cene e serate al rifugio.':'Le giornate di lavoro con i volontari.'}</p></div><button class="btn pri" data-act="nuovo-evento" data-kind="${kind}">+ Nuov${std?'o evento':'a workday'}</button></div>
+  <div class="tabs"><button data-nav2="eventi" class="${std?'on':''}">Eventi standard</button><button data-nav2="workday" class="${!std?'on':''}">Workday</button></div>
+  <div class="card"><h3 style="margin-top:0">In programma</h3>${tab(futuri)}</div>
+  ${passati.length?`<div class="card"><div class="bar" style="margin:0"><h3 style="margin:0">Passati (${passati.length})</h3><button class="btn sm" data-act="ev-passati">${evPassati?'Nascondi':'Mostra'}</button></div>${evPassati?'<div style="margin-top:10px">'+tab(passati)+'</div>':''}</div>`:''}`;
+}
+function vEvento(){
+  if(!bozzaE){const x=param&&E().elenco.find(e=>e.id===param);bozzaE=x?Object.assign(eventoVuoto(x.kind),JSON.parse(JSON.stringify(x))):eventoVuoto(evNuovoKind)}
+  const e=bozzaE,std=e.kind==='standard',esiste=E().elenco.some(x=>x.id===e.id);
+  const pr=prenotati(e),dis=disdetti(e);
+  const tipi=E().tipi;
+  const cucinaAperta=std||e.cucina===true;
+  return `<button class="btn link" data-nav2="${std?'eventi':'workday'}">← Torna ${std?'agli eventi':'ai workday'}</button>
+  <div class="bar"><h2>${esiste?esc(titoloEvento(e)):(std?'Nuovo evento':'Nuova workday')}</h2></div>
+  <div class="stats">
+   <div class="stat" style="cursor:default"><b id="cPren">${pr}</b><span>prenotati</span></div>
+   <div class="stat" style="cursor:default"><b id="cDis">${dis}</b><span>disdette</span></div>
+   ${std?`<div class="stat" style="cursor:default"><b id="cTot">${eur(pr*num(e.donazione))}</b><span>donazioni previste (${pr} × ${eur(num(e.donazione))})</span></div>`:''}
+  </div>
+  <div class="card"><h3 style="margin-top:0">Dati ${std?'dell\'evento':'della workday'}</h3>
+   <div class="row">
+    <label>Data<input type="date" data-e="data" value="${esc(e.data)}"></label>
+    <label style="flex:2 1 260px">Luogo<input type="text" data-e="luogo" value="${esc(e.luogo)}"></label>
+    ${std?`<label>Tipo di evento<select data-e="tipo"><option value="">— scegli —</option>${tipi.map(x=>`<option ${x===e.tipo?'selected':''}>${esc(x)}</option>`).join('')}${e.tipo&&!tipi.includes(e.tipo)?`<option selected>${esc(e.tipo)}</option>`:''}<option value="__nuovo">+ Altro…</option></select></label>
+    <label>Donazione minima €<input type="number" min="0" step="0.5" data-e="donazione" value="${esc(e.donazione)}"></label>`
+    :`<label>Ora inizio<input type="time" data-e="oraInizio" value="${esc(e.oraInizio)}"></label><label>Ora fine<input type="time" data-e="oraFine" value="${esc(e.oraFine)}"></label>`}
+   </div>
+   ${std?`<label style="margin-bottom:4px">Note</label><textarea data-e="note" id="eNote">${esc(e.note)}</textarea>
+   <div style="margin:6px 0 4px">${E().noteRapide.map((x,i)=>`<button class="btn sm" data-notarapida="${i}">+ ${esc(x)}</button> `).join('')}</div>`:''}
+  </div>
+  <div class="card"><h3 style="margin-top:0">Cucina</h3>
+   ${std?'':`<div style="margin-bottom:10px">${`<div class="yn" data-eyn="cucina"><button type="button" data-v="1" class="${e.cucina===true?'on':''}">Sì</button><button type="button" data-v="0" class="${e.cucina===false?'on':''}">No</button></div>`}</div>`}
+   ${cucinaAperta?`<label>Menù<textarea data-e="menu">${esc(e.menu)}</textarea></label>
+   <label style="margin-bottom:4px">Chi cucina</label>
+   ${e.cuochi.length?`<table><thead><tr><th>Piatto</th><th>Chi lo cucina</th><th style="width:40px"></th></tr></thead><tbody>${e.cuochi.map((c,i)=>`<tr><td><input type="text" data-el="cuochi:${i}:piatto" value="${esc(c.piatto)}"></td><td><input type="text" data-el="cuochi:${i}:nome" value="${esc(c.nome)}"></td><td><button class="btn sm bad" data-edel="cuochi:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:''}
+   <button class="btn sm" data-act="add-cuoco" style="margin-top:6px">+ Aggiungi piatto</button>`:''}
+  </div>
+  <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Partecipanti</h3><span class="muted">${pr} prenotat${pr===1?'o':'i'}${dis?' · '+dis+' disdett'+(dis===1?'a':'e'):''}</span></div>
+   ${e.partecipanti.length?`<table><thead><tr><th style="width:40px">#</th><th>Nome e cognome</th><th>Note</th><th style="width:110px">Disdetta</th><th style="width:40px"></th></tr></thead><tbody>
+   ${(()=>{let n=0;return e.partecipanti.map((p,i)=>`<tr style="${p.disdetta?'opacity:.55':''}"><td class="muted">${p.disdetta?'—':++n}</td><td><input type="text" data-el="partecipanti:${i}:nome" value="${esc(p.nome)}" ${p.disdetta?'style="text-decoration:line-through"':''}></td><td><input type="text" data-el="partecipanti:${i}:note" value="${esc(p.note)}"></td><td><label class="chk" style="margin:0"><input type="checkbox" data-eldis="${i}" ${p.disdetta?'checked':''}> disdetta</label></td><td><button class="btn sm bad" data-edel="partecipanti:${i}" title="Togli">✕</button></td></tr>`).join('')})()}
+   </tbody></table>`:'<p class="muted" style="margin:0 0 8px">Nessun partecipante.</p>'}
+   <div class="row" style="margin-top:10px;align-items:flex-end"><label style="flex:2 1 240px">Nome e cognome<input type="text" id="pNome" placeholder="Scrivi e premi Invio"></label><label style="flex:2 1 240px">Note<input type="text" id="pNote"></label><div style="flex:0 0 auto"><button class="btn pri" data-act="add-partecipante" style="margin-bottom:10px">+ Aggiungi</button></div></div>
+  </div>
+  ${std?`<div class="card"><h3 style="margin-top:0">Incasso effettivo</h3>
+   <div class="row">
+    <label>Cifra raccolta in totale €<input type="number" min="0" step="0.01" data-e="raccolto" value="${esc(e.raccolto??'')}"></label>
+    ${[['pos','POS'],['paypal','PayPal'],['bonifico','Bonifico'],['contanti','Contanti']].map(([k,t])=>`<label>${t} €<input type="number" min="0" step="0.01" data-e="${k}" value="${esc(e[k]??'')}"></label>`).join('')}
+   </div><div id="incassoChk">${incassoChk(e)}</div></div>`:''}
+  <div class="sticky">${esiste?`<button class="btn bad" data-act="del-evento" style="margin-right:auto">Elimina</button>`:''}
+   <button class="btn" data-act="pdf-evento">PDF partecipanti</button><button class="btn" data-nav2="${std?'eventi':'workday'}">Annulla</button><button class="btn pri" data-act="salva-evento">Salva</button></div>`;
+}
+let evNuovoKind='standard';
+const METODI=['pos','paypal','bonifico','contanti'];
+const sommaMetodi=e=>METODI.reduce((t,k)=>t+num(e[k]),0);
+function incassoChk(e){
+  const tot=e.raccolto===''||e.raccolto==null?null:num(e.raccolto),sm=sommaMetodi(e),usati=METODI.some(k=>e[k]!==''&&e[k]!=null);
+  if(tot==null&&!usati)return '<p class="muted" style="margin:0">Compila dopo l\'evento.</p>';
+  let h=`<p style="margin:0">Somma dei metodi di pagamento: <b>${eur(sm)}</b>`;
+  if(tot!=null&&usati){const d=Math.round((tot-sm)*100)/100;h+=d===0?' <span class="badge b-ok">✓ torna con il totale</span>':` <span class="badge b-bad">non torna: ${d>0?'mancano':'ci sono in più'} ${eur(Math.abs(d))}</span>`}
+  if(tot!=null){const prev=prenotati(e)*num(e.donazione);h+=` · previsto ${eur(prev)}, raccolto ${eur(tot)} (${tot-prev>=0?'+':'−'}${eur(Math.abs(tot-prev))})`}
+  return h+'</p>';
+}
+function aggiornaContatori(){const e=bozzaE,pr=prenotati(e);const a=document.getElementById('cPren'),b=document.getElementById('cTot');if(a)a.textContent=pr;if(b){b.textContent=eur(pr*num(e.donazione));b.nextElementSibling.textContent='donazioni previste ('+pr+' × '+eur(num(e.donazione))+')'}}
+function addPartecipante(){const n=document.getElementById('pNome'),no=document.getElementById('pNote');const v=n.value.trim();if(!v){n.focus();return}
+  if(bozzaE.partecipanti.some(p=>norm(p.nome)===norm(v))&&!confirm(v+' è già nell\'elenco. Aggiungerlo di nuovo?'))return;
+  bozzaE.partecipanti.push({nome:v,note:no.value.trim(),disdetta:false});dirty=true;render();const m=document.getElementById('pNome');if(m){m.focus();m.scrollIntoView({block:'center'})}}
+function salvaEvento(){
+  const e=bozzaE;if(!e.data){alert('Scrivi la data.');return}
+  e.cuochi=e.cuochi.filter(c=>String(c.piatto||'').trim()||String(c.nome||'').trim());
+  e.partecipanti=e.partecipanti.filter(p=>String(p.nome||'').trim());
+  if(e.donazione!=='')e.donazione=num(e.donazione);['raccolto',...METODI].forEach(k=>{if(e[k]!==''&&e[k]!=null)e[k]=num(e[k])});
+  const l=E().elenco,i=l.findIndex(x=>x.id===e.id),rec=JSON.parse(JSON.stringify(e));if(i>=0)l[i]=rec;else l.push(rec);
+  const k=e.kind;bozzaE=null;dirty=false;salva('Salvato');go(k==='workday'?'workday':'eventi');
+}
+function pdfEvento(){
+  const e=bozzaE,std=e.kind==='standard',pr=prenotati(e);
+  const att=e.partecipanti.filter(p=>String(p.nome||'').trim()&&!p.disdetta),dis=e.partecipanti.filter(p=>String(p.nome||'').trim()&&p.disdetta);
+  let h=`<h1>${esc(std?(e.tipo||'Evento'):'Workday')}</h1><p class="sub">L'Arca di Natalia · ${dataIt(e.data)}${e.luogo?' · '+esc(e.luogo):''}${!std&&(e.oraInizio||e.oraFine)?' · '+esc([e.oraInizio,e.oraFine].filter(Boolean).join(' – ')):''}</p>`;
+  h+=kv([std?['Donazione minima',e.donazione!==''?eur(num(e.donazione)):'']:null,std?['Note',e.note]:null,['Prenotati',String(pr)],std?['Donazioni previste',eur(pr*num(e.donazione))]:null,std&&e.raccolto!==''&&e.raccolto!=null?['Raccolto',eur(num(e.raccolto))+' (POS '+eur(num(e.pos))+', PayPal '+eur(num(e.paypal))+', bonifico '+eur(num(e.bonifico))+', contanti '+eur(num(e.contanti))+')']:null]);
+  if(std||e.cucina===true){if(e.menu||e.cuochi.length)h+='<h2>Cucina</h2>'+kv([['Menù',e.menu]])+(e.cuochi.length?`<table><thead><tr><th>Piatto</th><th>Chi cucina</th></tr></thead><tbody>${e.cuochi.map(c=>`<tr><td>${esc(c.piatto)}</td><td>${esc(c.nome)}</td></tr>`).join('')}</tbody></table>`:'')}
+  h+=`<h2>Partecipanti (${att.length})</h2>`+(att.length?`<table><thead><tr><th style="width:44px">Presente</th><th style="width:30px">#</th><th>Nome e cognome</th><th>Note</th></tr></thead><tbody>${att.map((p,i)=>`<tr><td style="text-align:center"><span style="display:inline-block;width:16px;height:16px;border:1.5px solid #333;border-radius:3px;vertical-align:middle"></span></td><td>${i+1}</td><td>${esc(p.nome)}</td><td>${esc(p.note)}</td></tr>`).join('')}</tbody></table>`:'<p>Nessun partecipante.</p>');
+  if(dis.length)h+=`<h2>Disdette (${dis.length})</h2><table><tbody>${dis.map(p=>`<tr><td>${esc(p.nome)}</td><td>${esc(p.note)}</td></tr>`).join('')}</tbody></table>`;
+  stampa((std?(e.tipo||'Evento'):'Workday')+' '+dataIt(e.data).replace(/\//g,'-'),h);
+}
+/* ====== ACQUIRENTI ====== */
+let cercaA='';
+function vAcquirenti(){
+  const g=G();let l=[...g.acquirenti];
+  if(cercaA){const q=norm(cercaA);l=l.filter(a=>norm(a.nome+' '+a.cognome+' '+a.telefono+' '+a.indirizzo).includes(q))}
+  l.sort((a,b)=>(a.cognome||'').localeCompare(b.cognome||'')||(a.nome||'').localeCompare(b.nome||''));
+  return `<h2>Acquirenti</h2><p class="lead">Chi ha acquistato gadget. Gli acquirenti si creano da soli quando salvi un ordine.</p>
+  <div class="card"><input type="search" id="cercaA" placeholder="Cerca…" value="${esc(cercaA)}" style="margin-bottom:8px">
+  ${l.length?`<table><thead><tr><th>Nome</th><th>Telefono</th><th>Indirizzo</th><th>Ordini</th><th>Ultimo ordine</th></tr></thead><tbody>
+  ${l.map(a=>{const os=g.ordini.filter(o=>o.acqId===a.id).sort((x,y)=>(y.data||'').localeCompare(x.data||''));return `<tr class="click" data-acqopen="${a.id}"><td>${esc(nomeAcq(a))}</td><td>${esc(a.telefono)}</td><td>${esc(a.indirizzo)}</td><td>${os.length}</td><td>${os[0]?dataIt(os[0].data):''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Nessun acquirente.</div>'}</div>`;
+}
+function vAcquirente(){
+  const a=acqById(param);if(!a){return '<p>Acquirente non trovato.</p>'}
+  const os=G().ordini.filter(o=>o.acqId===a.id).sort((x,y)=>(y.data||'').localeCompare(x.data||''));
+  return `<button class="btn link" data-nav2="acquirenti">← Torna agli acquirenti</button><h2>${esc(nomeAcq(a))}</h2>
+  <div class="card"><div class="row">
+   <label>Nome<input type="text" data-af="nome" value="${esc(a.nome)}"></label><label>Cognome<input type="text" data-af="cognome" value="${esc(a.cognome)}"></label><label>Telefono<input type="tel" data-af="telefono" value="${esc(a.telefono)}"></label></div>
+   <label>Indirizzo<input type="text" data-af="indirizzo" value="${esc(a.indirizzo)}"></label>
+   <button class="btn pri" data-act="salva-acq">Salva modifiche</button> <button class="btn" data-act="ordine-per-acq">+ Nuovo ordine per questa persona</button>
+   ${os.length?'':' <button class="btn bad" data-act="del-acq">Elimina acquirente</button>'}
+  </div>
+  <div class="card"><h3 style="margin-top:0">Ordini (${os.length})</h3>${os.length?`<table><tbody>${os.map(o=>`<tr class="click" data-open="${o.id}"><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(descOrdine(o))}</td><td>${badges(o)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Nessun ordine.</p>'}</div>`;
+}
+
+/* ====== IMPOSTAZIONI ====== */
+function vImpostazioni(){
+  const g=G();
+  const elenco=k=>k==='tipiEvento'?E().tipi:k==='noteRapide'?E().noteRapide:k==='specie'||k==='provenienze'?A()[k]:g[k];
+  const el=(k,tit,desc)=>`<div class="card"><h3 style="margin-top:0">${tit}</h3><p class="muted" style="margin-top:0">${desc}</p><div class="chips">${elenco(k).map((x,i)=>`<span>${esc(x)}<button data-delvoce="${k}:${i}" title="Togli">✕</button></span>`).join('')}</div><button class="btn sm" data-addvoce="${k}">+ Aggiungi</button></div>`;
+  return `<h2>Elenchi e impostazioni</h2><p class="lead">Le voci che compaiono nei menu a tendina. Togliere una voce non cambia gli ordini già salvati.</p>
+  <div class="card"><h3 style="margin-top:0">Spese di spedizione</h3><p class="muted" style="margin-top:0">Importo proposto in automatico negli ordini da spedire (si può sempre cambiare nel singolo ordine).</p>
+   <div class="row"><label style="max-width:200px">Importo €<input type="number" min="0" step="0.01" id="setSped" value="${esc(g.speseSpedDefault??10)}"></label><div><button class="btn pri" data-act="set-sped" style="margin-bottom:10px">Salva</button></div></div></div>
+  ${el('specie','Specie animali','Usate nelle schede degli animali.')}${el('tipiEvento','Tipi di evento','Usati negli eventi standard.')}${el('noteRapide','Note rapide degli eventi','Pulsanti per inserire al volo una frase nelle note degli eventi.')}${el('provenienze','Provenienza degli animali','Usate nelle schede degli animali.')}
+  ${el('tipi','Tipi di gadget','Usati nel catalogo.')}${el('colori','Colori','Usati nel catalogo.')}${el('fantasie','Fantasie','Usate nel catalogo e negli ordini.')}${el('taglie','Taglie','Usate nel catalogo, negli ordini e nell\'inventario.')}${el('corrieri','Spedire con','Usati nella sezione Consegna degli ordini.')}${el('fornitori','Fornitori','Usati nelle comunicazioni al fornitore.')}`;
+}
+
+/* ====== DATI ====== */
+function vDati(){
+  return `<h2>Salvataggio e backup</h2><p class="lead">Ogni modifica si salva da sola. Qui scegli <i>dove</i>.</p>
+  ${dbxCard()}
+  ${dbxOn()||!fsOK?'':`<div class="card"><h3 style="margin-top:0">File dati sul PC (vecchio metodo, solo Edge e Chrome sul computer)</h3>
+   ${!fsOK?`<p>Questo browser non permette di salvare direttamente su un file. Apri il gestionale con <b>Microsoft Edge</b> o <b>Google Chrome</b> per usare questa funzione. Nel frattempo i dati restano nel browser: fai spesso un backup.</p>`:
+   fileHandle?`<p>Collegato a: <b>${esc(fileHandle.name)}</b> ${filePermesso?'<span class="badge b-ok">attivo</span>':'<span class="badge b-warn">da ricollegare</span>'}</p>
+     ${filePermesso?(ultimoSalvFile?`<p class="muted">Ultimo salvataggio su file: ${ultimoSalvFile.toLocaleTimeString('it-IT')}</p>`:''):'<button class="btn pri" data-act="ricollega">Ricollega</button> '}
+     <button class="btn" data-act="scollega">Scollega</button>`:
+   `<p>Collega un file <b>.json</b> nella cartella Dropbox: ogni modifica viene scritta anche lì, così i dati sono al sicuro e sincronizzati. Ad ogni riapertura del gestionale basterà un clic su “Ricollega”.</p>
+     <button class="btn pri" data-act="file-nuovo">Crea un nuovo file dati</button> <button class="btn" data-act="file-esistente">Apri un file dati esistente</button>`}
+  </div>`}
+  <div class="card"><h3 style="margin-top:0">Backup manuale</h3>
+   <p>Scarica una copia di tutti i dati, oppure ripristinali da una copia.</p>
+   <button class="btn" data-act="esporta">Scarica backup</button>
+   <label class="btn" style="display:inline-block;margin:0">Ripristina da backup<input type="file" accept=".json,application/json" id="impFile" hidden></label>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Riepilogo</h3><p class="muted" style="margin:0">${G().ordini.length} ordini · ${G().acquirenti.length} acquirenti · ${G().catalogo.length} gadget in catalogo${D.salvatoIl?' · ultima modifica '+new Date(D.salvatoIl).toLocaleString('it-IT'):''}</p></div>`;
+}
+
+/* ====== EVENTI ====== */
+const app=document.getElementById('app');
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='cerca'){cerca=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cerca');n.focus();n.setSelectionRange(pos,pos);return}
+  if(t.id==='cercaI'){cercaI=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaI');n.focus();n.setSelectionRange(pos,pos);return}
+  if(vista==='evento'&&bozzaE){
+    if(t.dataset.e&&t.tagName!=='SELECT'){bozzaE[t.dataset.e]=t.value;if(t.dataset.e==='donazione')aggiornaContatori();if(['raccolto',...METODI,'donazione'].includes(t.dataset.e)){const c=document.getElementById('incassoChk');if(c)c.innerHTML=incassoChk(bozzaE)}}
+    if(t.dataset.el){const[k,i,f]=t.dataset.el.split(':');bozzaE[k][+i][f]=t.value;if(k==='partecipanti')aggiornaContatori()}
+    return}
+  if(t.id==='cercaAn'){cercaAn=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaAn');n.focus();n.setSelectionRange(pos,pos);return}
+  if(vista==='animale'&&bozzaA){
+    if(t.dataset.a&&t.tagName!=='SELECT'){setA(t.dataset.a,t.value);if(['arrivo','etaAnni','etaMesi','morte'].includes(t.dataset.a)){const e=document.getElementById('etaCalc');if(e)e.textContent=etaAttuale(bozzaA)||'—';const l=document.getElementById('etaLbl');if(l)l.textContent=morto(bozzaA)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}}
+    if(t.dataset.al){const[k,i,f]=t.dataset.al.split(':');bozzaA[k][+i][f]=t.value}
+    return}
+  if(t.id==='cercaA'){cercaA=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaA');n.focus();n.setSelectionRange(pos,pos);return}
+  if(vista!=='ordine'||!bozza)return;
+  if(t.dataset.f&&t.type!=='checkbox'&&t.tagName!=='SELECT')setF(t.dataset.f,t.value);
+  if(t.dataset.riga&&t.tagName!=='SELECT'){const r=bozza.righe[+t.dataset.riga];r[t.dataset.rf]=t.dataset.rf==='qta'?Math.max(1,parseInt(t.value)||1):t.value;
+    if(t.dataset.rf==='altro'||t.dataset.rf==='taglia')aggiornaPrep()}
+  if(t.dataset.rf==='prezzo'||t.dataset.rf==='qta'||t.dataset.f==='speseSped')aggiornaTot();
+});
+function aggiornaTot(){const a=document.getElementById('tG'),b=document.getElementById('tT');if(a)a.textContent=eur(totGadget(bozza));if(b)b.textContent=eur(totOrdine(bozza))}
+function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare" senza ridisegnare tutto (per non perdere il cursore)
+  bozza.righe.forEach(r=>{const c=app.querySelector(`[data-prep="${r.id}"]`);if(c&&c.nextSibling)c.nextSibling.textContent=' '+descRiga(r)});
+}
+app.addEventListener('change',e=>{
+  const t=e.target;
+  if(vista==='evento'&&bozzaE){
+    if(t.dataset.e==='tipo'){if(t.value==='__nuovo'){const v=aggiungiAElenco(E().tipi,'Nuovo tipo di evento:');bozzaE.tipo=v||bozzaE.tipo}else bozzaE.tipo=t.value;render();return}
+    if(t.dataset.eldis){bozzaE.partecipanti[+t.dataset.eldis].disdetta=t.checked;render();return}
+    if(t.dataset.e==='data'){bozzaE.data=t.value;return}
+  }
+  if(vista==='animale'&&bozzaA&&t.hasAttribute('data-amorto')){bozzaA.morto=t.checked;if(!t.checked){bozzaA.morte='';bozzaA.noteMorte=''}render();return}
+  if(vista==='animale'&&bozzaA&&t.dataset.a&&t.tagName==='SELECT'){if(t.value==='__nuova'){const f=t.dataset.a;const v=f==='provenienza'?aggiungiAElenco(A().provenienze,'Nuova provenienza:'):aggiungiAElenco(A().specie,'Quale animale vuoi aggiungere?');bozzaA[f]=v||bozzaA[f]}else setA(t.dataset.a,t.value);render();return}
+  if(['fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl'].includes(t.id)){({tDal:v=>tDal=v,tAl:v=>tAl=v,fProv:v=>fProv=v,fCastr:v=>fCastr=v,fVita:v=>fVita=v,fAnno:v=>fAnno=v,fCodice:v=>fCodice=v,fChip:v=>fChip=v})[t.id](t.value);render();return}
+  if(t.id==='vDal'||t.id==='vAl'){if(t.value){if(t.id==='vDal')vDal=t.value;else vAl=t.value;render()}return}
+  if(t.id==='vPagati'){vPagati=t.checked;render();return}
+  if(t.dataset.gfoto&&t.files[0]){const x=gadgetById(t.dataset.gfoto);riduci(t.files[0]).then(async d=>{const id='f'+uid();await fotoMetti(id,d);x.fotoId=id;fotoPulisci();salva('Foto aggiunta');render()},e=>alert('Non riesco a leggere la foto: '+e.message));return}
+  if(t.id==='fotoIn'&&t.files.length){aggiungiFoto([...t.files]);t.value='';return}
+  if(t.id==='impFile'&&t.files[0]){importa(t.files[0]);t.value='';return}
+  if(t.dataset.prezzo){const x=gadgetById(t.dataset.prezzo);x.prezzo=t.value===''?'':num(t.value);salva('Prezzo salvato');return}
+  if(t.dataset.attivo){const x=gadgetById(t.dataset.attivo);x.attivo=t.checked;salva();return}
+  if(t.id==='nTipo'&&t.value==='__nuovo'){const v=aggiungiAElenco(G().tipi,'Nome del nuovo tipo di gadget:');render();if(v)document.getElementById('nTipo').value=v;return}
+  if(vista!=='ordine'||!bozza)return;
+  if(t.dataset.f==='spedireCon'&&t.value==='__nuovo'){const v=aggiungiAElenco(G().corrieri,'Con chi spedisci? (nuova voce)');bozza.spedireCon=v||bozza.spedireCon||'';render();return}
+  if(t.dataset.f==='arrivatoDestIl'&&t.value)bozza.arrivatoDest=true;
+  if(t.dataset.f==='forn.fornitore'&&t.value==='__nuovo'){const v=aggiungiAElenco(G().fornitori,'Nome del nuovo fornitore:');bozza.forn.fornitore=v||bozza.forn.fornitore;render();return}
+  if(t.dataset.f){setF(t.dataset.f,t.type==='checkbox'?t.checked:t.value);if(t.type==='checkbox'||t.type==='date')render();return}
+  if(t.dataset.riga&&t.dataset.rf==='taglia'&&t.tagName==='SELECT'){bozza.righe[+t.dataset.riga].taglia=t.value;render();return}
+  if(t.dataset.riga&&['tipo','colore','fantasia'].includes(t.dataset.rf)){const r=bozza.righe[+t.dataset.riga],f=t.dataset.rf;
+    if(f==='tipo'){if(t.value==='__altro'){r.isAltro=true;r.tipo=''}else{r.isAltro=false;r.altro='';r.tipo=t.value}}
+    else if(t.value==='__nuovo'||t.value==='__nuova'){const v=f==='colore'?aggiungiAElenco(G().colori,'Nome del nuovo colore:'):aggiungiAElenco(G().fantasie,'Nome della nuova fantasia:');r[f]=v||r[f]||''}
+    else r[f]=t.value;
+    const prima=r.gadgetId;risolvi(r);if(r.gadgetId&&r.gadgetId!==prima){const x=gadgetById(r.gadgetId);if(x&&x.prezzo!==undefined&&x.prezzo!=='')r.prezzo=x.prezzo}dirty=true;render();
+    if(f==='tipo'&&r.isAltro){const inp=app.querySelector(`[data-riga="${t.dataset.riga}"][data-rf="altro"]`);if(inp)inp.focus()}return}
+  if(t.dataset.act==='prep-tutti'){const ids=bozza.righe.filter(rigaValida).map(r=>r.id);bozza.forn.daPreparare=t.checked?ids:[];render();return}
+  if(t.dataset.prep){const s=new Set(bozza.forn.daPreparare);t.checked?s.add(t.dataset.prep):s.delete(t.dataset.prep);bozza.forn.daPreparare=[...s];render();return}
+});
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button,img[data-fotoapri],[data-open],[data-acqopen],[data-animale],[data-evento],[data-filtro],li[data-acq]');if(!t)return;
+  if(t.dataset.nav2){if(!esciOrdine())return;go(t.dataset.nav2);return}
+  if(t.dataset.open){go('ordine',t.dataset.open);return}
+  if(t.dataset.acqopen){go('acquirente',t.dataset.acqopen);return}
+  if(t.dataset.animale){go('animale',t.dataset.animale);return}
+  if(t.dataset.evento){go('evento',t.dataset.evento);return}
+  if(t.dataset.notarapida){const x=E().noteRapide[+t.dataset.notarapida];bozzaE.note=(bozzaE.note?bozzaE.note.replace(/\s+$/,'')+'\n':'')+x;dirty=true;render();return}
+  if(t.parentNode&&t.parentNode.dataset&&t.parentNode.dataset.eyn){bozzaE[t.parentNode.dataset.eyn]=t.dataset.v==='1';dirty=true;render();return}
+  if(t.dataset.edel){const[k,i]=t.dataset.edel.split(':');if(k==='partecipanti'&&!confirm('Togliere '+(bozzaE.partecipanti[+i].nome||'questa riga')+' dall\'elenco? (Se ha disdetto, puoi anche solo mettere la spunta “disdetta”.)'))return;bozzaE[k].splice(+i,1);dirty=true;render();return}
+  if(t.dataset.specie!==undefined&&vista==='animali'){filtroSpecie=t.dataset.specie;render();return}
+  if(t.parentNode&&t.parentNode.dataset&&t.parentNode.dataset.ayn){bozzaA[t.parentNode.dataset.ayn]=t.dataset.v==='1';dirty=true;render();return}
+  if(t.dataset.gfotodel){const x=gadgetById(t.dataset.gfotodel);if(confirm('Togliere la foto di '+nomeGadget(x)+'?')){delete x.fotoId;fotoPulisci();salva('Foto tolta');render()}return}
+  if(t.dataset.fotoapri){apriFoto(t.dataset.fotoapri);return}
+  if(t.dataset.fotoprinc){const i=+t.dataset.fotoprinc;const[f]=bozzaA.foto.splice(i,1);bozzaA.foto.unshift(f);dirty=true;render();return}
+  if(t.dataset.aspecie){const[k,i]=t.dataset.aspecie.split(':');applicaASpecie(k,+i);return}
+  if(t.dataset.aadd){const k=t.dataset.aadd;const r={};LISTE_A[k].forEach(f=>r[f]='');if(LISTE_A[k][0]==='data'||k==='terapie')r[LISTE_A[k][0]]=oggi();bozzaA[k].push(r);dirty=true;render();const ins=app.querySelectorAll(`[data-al^="${k}:${bozzaA[k].length-1}:"]`);if(ins[1])ins[1].focus();return}
+  if(t.dataset.adel){const[k,i]=t.dataset.adel.split(':');bozzaA[k].splice(+i,1);dirty=true;render();return}
+  if(t.dataset.homefiltro){filtro=t.dataset.homefiltro;cerca='';go('ordini');return}
+  if(t.dataset.filtro){filtro=t.dataset.filtro;render();return}
+  if(t.dataset.acq){const a=acqById(t.dataset.acq);bozza.acqId=a.id;bozza.acq={nome:a.nome,cognome:a.cognome,indirizzo:a.indirizzo,telefono:a.telefono};render();return}
+  if(t.dataset.copia){navigator.clipboard.writeText(t.dataset.copia).then(()=>toast('Elenco copiato: incollalo nel messaggio al fornitore'),()=>prompt('Copia il testo:',t.dataset.copia));return}
+  if(t.dataset.delriga){bozza.righe.splice(+t.dataset.delriga,1);if(!bozza.righe.length)bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render();return}
+  if(t.dataset.yn){return}
+  if(t.parentNode&&t.parentNode.dataset&&t.parentNode.dataset.yn){const k=t.parentNode.dataset.yn,v=t.dataset.v==='1';bozza[k]=v;if(k==='daSpedire'&&v&&(bozza.speseSped==null||bozza.speseSped===''))bozza.speseSped=G().speseSpedDefault??10;
+    if(k==='presenteInSede'&&v===false&&!bozza.forn.daPreparare.length)bozza.forn.daPreparare=bozza.righe.filter(rigaValida).map(r=>r.id);dirty=true;render();return}
+  if(t.dataset.mov){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
+  if(t.dataset.prezzotipo){const x=gadgetById(t.dataset.prezzotipo);const v=app.querySelector(`[data-prezzo="${x.id}"]`).value;if(v===''){alert('Scrivi prima il prezzo.');return}
+    if(confirm(`Impostare ${eur(num(v))} per tutti gli articoli “${x.tipo}”? I prezzi negli ordini già fatti non cambiano.`)){G().catalogo.filter(y=>y.tipo===x.tipo).forEach(y=>y.prezzo=num(v));salva('Prezzi aggiornati');render()}return}
+  if(t.dataset.tgedit){catTg=t.dataset.tgedit;render();return}
+  if(t.dataset.invedit){invEdit=t.dataset.invedit;render();window.scrollTo(0,0);return}
+  if(t.dataset.invdel){if(confirm('Eliminare questa riga dall\'inventario?')){G().inventario=G().inventario.filter(v=>v.id!==t.dataset.invdel);if(invEdit===t.dataset.invdel)invEdit=null;salva('Riga eliminata');render()}return}
+  if(t.dataset.delgadget){const id=t.dataset.delgadget;if(G().ordini.some(o=>o.righe.some(r=>r.gadgetId===id))||G().inventario.some(v=>v.gadgetId===id)){alert('Questo gadget compare in alcuni ordini o nell\'inventario, quindi non si può eliminare. Puoi togliere la spunta “Disponibile” così non comparirà più nei nuovi ordini.');return}
+    if(confirm('Eliminare questo gadget dal catalogo?')){G().catalogo=G().catalogo.filter(x=>x.id!==id);salva('Gadget eliminato');render()}return}
+  if(t.dataset.delvoce){const[k,i]=t.dataset.delvoce.split(':');const L=k==='tipiEvento'?E().tipi:k==='noteRapide'?E().noteRapide:k==='specie'||k==='provenienze'?A()[k]:G()[k];if(confirm('Togliere “'+L[+i]+'” dall\'elenco?')){L.splice(+i,1);salva();render()}return}
+  if(t.dataset.addvoce){if(aggiungiAElenco(t.dataset.addvoce==='tipiEvento'?E().tipi:t.dataset.addvoce==='noteRapide'?E().noteRapide:['specie','provenienze'].includes(t.dataset.addvoce)?A()[t.dataset.addvoce]:G()[t.dataset.addvoce],'Nuova voce:'))render();return}
+  const a=t.dataset.act;if(!a)return;
+  ({
+   'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
+   'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
+   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-animali':pdfAnimali,'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':pdfInventario,
+   'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
+   'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
+   'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
+   'nuovo-colore':()=>{const v=aggiungiAElenco(G().colori,'Nome del nuovo colore:');if(v){const sel=[...document.querySelectorAll('#nColori input:checked')].map(i=>i.value);render();document.querySelectorAll('#nColori input').forEach(i=>{if(sel.includes(i.value)||i.value===v)i.checked=true})}},
+   'add-gadget':()=>{const tipo=document.getElementById('nTipo').value;const col=[...document.querySelectorAll('#nColori input:checked')].map(i=>i.value);const note=document.getElementById('nNote').value.trim();
+     if(!tipo||tipo==='__nuovo'){alert('Scegli il tipo.');return}if(!col.length){alert('Scegli almeno un colore.');return}
+     const tgs=[...document.querySelectorAll('#nTaglie input:checked')].map(i=>i.value);const fan=[...document.querySelectorAll('#nFantasie input:checked')].map(i=>i.value);if(!fan.length)fan.push('');
+     let n=0,gia=[];col.forEach(c=>fan.forEach(f=>{const x0={tipo,colore:c,fantasia:f};if(G().catalogo.some(x=>x.tipo===tipo&&x.colore===c&&(x.fantasia||'')===f&&norm(x.note)===norm(note)))gia.push(nomeGadget(x0));else{G().catalogo.push({id:uid(),tipo,colore:c,fantasia:f,taglie:[...tgs],prezzo:document.getElementById('nPrezzo').value===''?'':num(document.getElementById('nPrezzo').value),note,attivo:true});n++}}));
+     salva(n?`Aggiunt${n===1?'o 1 gadget':'i '+n+' gadget'}`:'');if(gia.length)alert('Erano già in catalogo:\n'+gia.join('\n'));render()},
+   'nuova-taglia':()=>{const ck=s=>[...document.querySelectorAll(s+' input:checked')].map(i=>i.value);const sc=ck('#nColori'),sf=ck('#nFantasie'),st=ck('#nTaglie'),tp=document.getElementById('nTipo').value;const v=aggiungiAElenco(G().taglie,'Nuova taglia:');if(v){render();document.getElementById('nTipo').value=tp;document.querySelectorAll('#nColori input').forEach(i=>i.checked=sc.includes(i.value));document.querySelectorAll('#nFantasie input').forEach(i=>i.checked=sf.includes(i.value));document.querySelectorAll('#nTaglie input').forEach(i=>i.checked=st.includes(i.value)||i.value===v)}},
+   'tg-salva':()=>{const x=gadgetById(catTg);const t=[...document.querySelectorAll('#eTaglie input:checked')].map(i=>i.value);const tutti=document.getElementById('eTutti').checked;(tutti?G().catalogo.filter(y=>y.tipo===x.tipo):[x]).forEach(y=>y.taglie=[...t]);catTg=null;salva('Taglie salvate');render()},
+   'tg-annulla':()=>{catTg=null;render()},
+   'nuova-fantasia':()=>{const ck=s=>[...document.querySelectorAll(s+' input:checked')].map(i=>i.value);const sc=ck('#nColori'),sf=ck('#nFantasie'),tp=document.getElementById('nTipo').value;const v=aggiungiAElenco(G().fantasie,'Nome della nuova fantasia:');if(v){render();document.getElementById('nTipo').value=tp;document.querySelectorAll('#nColori input').forEach(i=>i.checked=sc.includes(i.value));document.querySelectorAll('#nFantasie input').forEach(i=>i.checked=sf.includes(i.value)||i.value===v)}},
+   'salva-acq':()=>{const x=acqById(param);app.querySelectorAll('[data-af]').forEach(i=>x[i.dataset.af]=i.value.trim());salva('Acquirente aggiornato');render()},
+   'del-acq':()=>{if(confirm('Eliminare questo acquirente?')){G().acquirenti=G().acquirenti.filter(x=>x.id!==param);salva();go('acquirenti')}},
+   'ordine-per-acq':()=>{const x=acqById(param);vista='ordine';param=null;bozza=ordineVuoto();bozza.acqId=x.id;bozza.acq={nome:x.nome,cognome:x.cognome,indirizzo:x.indirizzo,telefono:x.telefono};render()},
+   'file-nuovo':collegaFileNuovo,'file-esistente':collegaFileEsistente,'ricollega':ricollega,'scollega':scollega,'esporta':esporta,
+   'dbx-login':dbxLogin,'dbx-scollega':dbxScollega,'dbx-controlla':dbxControlla,'dbx-percorso':dbxCambiaPercorso,'dbx-remoto':dbxUsaRemoto,'dbx-locale':dbxTieniLocale,'dbx-crea':dbxCrea
+  }[a]||(()=>{}))();
+});
+app.addEventListener('keydown',e=>{if((e.target.id==='pNome'||e.target.id==='pNote')&&e.key==='Enter'){e.preventDefault();addPartecipante()}});
+window.addEventListener('beforeunload',e=>{if((vista==='ordine'&&bozza||vista==='animale'&&bozzaA||vista==='evento'&&bozzaE)&&dirty){e.preventDefault();e.returnValue=''}});
+function esciOrdine(){if((vista==='ordine'&&bozza||vista==='animale'&&bozzaA||vista==='evento'&&bozzaE)&&dirty&&!confirm('Hai modifiche non salvate. Uscire senza salvare?'))return false;bozza=null;bozzaA=null;bozzaE=null;dirty=false;return true}
+app.addEventListener('input',e=>{if((vista==='ordine'||vista==='evento'||vista==='animale'&&e.target.id!=='cercaAn')&&e.target.id!=='cercaAcq')dirty=true},true);
+app.addEventListener('change',e=>{if((vista==='ordine'||vista==='animale'||vista==='evento')&&e.target.id!=='cercaAcq')dirty=true},true);
+
+/* ====== AVVIO ====== */
+(async()=>{
+  statoSalv();render();
+  await fotoCarica();render();
+  try{if(await dbxRitorno()){statoSalv();render()}}catch(e){alert('Errore nel collegamento a Dropbox: '+e.message)}
+  if(dbxOn()){await dbxControlla();return}
+  if(fsOK){try{const h=await idbGet();if(h){fileHandle=h;const p=await h.queryPermission({mode:'readwrite'});filePermesso=p==='granted';if(filePermesso)await adottaFile(false);statoSalv();render()}}catch(e){}}
+})();
+</script>
+</body>
+</html>
