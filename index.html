@@ -948,6 +948,7 @@ function vAnimali(){
   const sel=(id,v,opts)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select>`;
   const specieUsate=[...new Set(A().schede.map(a=>a.specie).filter(Boolean))].sort();
   return `<div class="bar"><div><h2>Animali</h2><p class="lead" style="margin:0">Le schede degli animali del rifugio.</p></div><div><button class="btn" data-act="pdf-animali" title="PDF degli animali mostrati qui sotto">PDF elenco</button> <button class="btn pri" data-act="nuovo-animale">+ Nuovo animale</button></div></div>
+  ${boxColonneAn()}
   ${specieUsate.length?`<div class="tabs"><button data-specie="" class="${!filtroSpecie?'on':''}">Tutti<span class="n">${A().schede.length}</span></button>${specieUsate.map(sp=>`<button data-specie="${esc(sp)}" class="${sp===filtroSpecie?'on':''}">${esc(sp)}<span class="n">${A().schede.filter(a=>a.specie===sp).length}</span></button>`).join('')}</div>`:''}
   <div class="card" style="padding:10px 12px"><div class="row">
    <label>Stato${sel('fVita',fVita,[['','Tutti'],['vivi','In vita'],['morti','Deceduti']])}</label>
@@ -1059,10 +1060,26 @@ function applicaASpecie(k,i){
 function pdfAnimali(){
   const l=animaliFiltrati();if(!l.length){alert('Nessun animale da stampare con questi filtri.');return}
   const f=[filtroSpecie||'tutte le specie',fVita?(fVita==='vivi'?'in vita':'deceduti'):'',fProv?(fProv==='nd'?'provenienza non indicata':'provenienza: '+fProv):'',fCastr?(fCastr==='si'?'castrati/sterilizzati':'non castrati/sterilizzati'):'',fAnno?(fAnno==='nd'?'senza data di arrivo':'arrivati nel '+fAnno):'',fCodice?(fCodice==='si'?'con codice':'senza codice'):'',fChip?(fChip==='si'?'con microchip':'senza microchip'):'',cercaAn?'ricerca “'+cercaAn+'”':''].filter(Boolean).join(' · ');
+  const sc=colonneAnScelte();if(!sc.length){alert('Scegli almeno una colonna.');return}
   stampa('Elenco animali '+oggi(),`<h1>Elenco animali</h1><p class="sub">L'Arca di Natalia · ${esc(f)} · ${l.length} animal${l.length===1?'e':'i'}</p>
-  <table><thead><tr><th>Nome</th><th>Specie</th><th>Sesso</th><th>Razza</th><th>Codice</th><th>Microchip</th><th>Bolo</th><th>Marca aur.</th><th>Arrivo</th><th>Età</th><th>Morte</th><th>Castr./ster.</th></tr></thead><tbody>
-  ${l.map(a=>`<tr><td><b>${esc(nomeAnimale(a))}</b></td><td>${esc(a.specie)}</td><td>${esc(a.sesso)}</td><td>${esc(a.razza)}</td><td>${esc(a.codice||'—')}</td><td>${esc(a.microchip||'—')}</td><td>${sino(a.bolo)}</td><td>${sino(a.marca)}</td><td style="white-space:nowrap">${dataIt(a.arrivo)}</td><td>${esc(etaAttuale(a))}</td><td style="white-space:nowrap">${morto(a)?(dataIt(a.morte)||'sì'):'—'}</td><td>${sino(a.castrato)}</td></tr>`).join('')}</tbody></table>`,true);
+  <table><thead><tr>${sc.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
+  ${l.map(a=>`<tr>${sc.map(c=>`<td${c[3]?' style="white-space:nowrap"':''}>${c[2](a)}</td>`).join('')}</tr>`).join('')}</tbody></table>`,sc.length>5);
+  pdfColAperto=false;render();
 }
+/* colonne possibili del PDF elenco animali: [chiave, intestazione, valore (gia' in HTML), non andare a capo] */
+const COL_AN=[
+  ['nome','Nome',a=>'<b>'+esc(nomeAnimale(a))+'</b>'],['specie','Specie',a=>esc(a.specie)],['sesso','Sesso',a=>esc(a.sesso)],['razza','Razza',a=>esc(a.razza)],
+  ['codice','Codice',a=>esc(a.codice||'—')],['microchip','Microchip',a=>esc(a.microchip||'—')],['bolo','Bolo',a=>sino(a.bolo)],['marca','Marca aur.',a=>sino(a.marca)],
+  ['arrivo','Arrivo',a=>dataIt(a.arrivo),1],['provenienza','Provenienza',a=>esc(a.provenienza||'—')],['eta','Età',a=>esc(etaAttuale(a))],
+  ['morte','Morte',a=>morto(a)?(dataIt(a.morte)||'sì'):'—',1],['castr','Castr./ster.',a=>sino(a.castrato)],['note','Note',a=>esc(a.note||'').replace(/\n/g,'<br>')]];
+const COL_AN_DEF=['nome','specie','sesso','razza','codice','microchip','bolo','marca','arrivo','eta','morte','castr'];
+let pdfColAperto=false;
+const colonneAnScelte=()=>{const s=A().colonnePdf||COL_AN_DEF;return COL_AN.filter(c=>s.includes(c[0]))};
+function boxColonneAn(){if(!pdfColAperto)return'';const s=A().colonnePdf||COL_AN_DEF;
+  return `<div class="card noprint"><h3 style="margin-top:0">Quali colonne mettere nel PDF?</h3>
+   <div id="colAn" style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:10px">${COL_AN.map(c=>`<label class="chk" style="display:inline-flex"><input type="checkbox" value="${c[0]}" ${s.includes(c[0])?'checked':''}> ${c[1]}</label>`).join('')}</div>
+   <button class="btn pri" data-act="pdf-animali-crea">Crea PDF</button> <button class="btn" data-act="pdf-col-tutte">Tutte</button> <button class="btn" data-act="pdf-col-annulla">Annulla</button>
+   <p class="muted" style="margin:8px 0 0;font-size:13px">La scelta viene ricordata per la prossima volta.</p></div>`}
 function pdfAnimale(){
   const a=bozzaA;const tab=(tit,rows,col)=>rows.filter(r=>col.some(c=>r[c[0]])).length?`<h2>${tit}</h2><table><thead><tr>${col.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.filter(r=>col.some(c=>r[c[0]])).map(r=>`<tr>${col.map(([f,,t])=>`<td>${t==='date'?dataIt(r[f]):esc(r[f]).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
   const fv=(a.foto||[]).filter(f=>FOTO[f.id]);
@@ -1328,7 +1345,7 @@ app.addEventListener('click',e=>{
   ({
    'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
    'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
-   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-animali':pdfAnimali,'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':pdfInventario,
+   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':pdfInventario,
    'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
    'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
    'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
