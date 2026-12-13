@@ -478,7 +478,7 @@ const totOrdine=o=>totGadget(o)+totSped(o);
 const rigaValida=r=>!!(r.gadgetId||String(r.altro||'').trim()||(r.tipo&&r.colore));
 const descOrdine=o=>o.righe.length?o.righe.map(descRiga).join(', '):'—';
 const nomeAcq=a=>a?((a.nome||'')+' '+(a.cognome||'')).trim()||'(senza nome)':'(acquirente non trovato)';
-function arrivato(o){return o.presenteInSede||(o.forn&&o.forn.dataArrivo&&o.forn.dataArrivo<=oggi())||consTot(o)}
+function arrivato(o){return o.presenteInSede||consTot(o)||!!(o.forn&&!o.forn.consegnaTipo&&o.forn.dataArrivo&&o.forn.dataArrivo<=oggi())}
 const consTot=o=>!!(o.forn&&o.forn.consegnaTipo==='totale'&&o.forn.consegnaIl);
 const arrRiga=(o,r)=>o.forn&&o.forn.consegnaTipo==='parziale'&&o.forn.arrivati?Math.min(+o.forn.arrivati[r.id]||0,+r.qta||1):0;
 const testoCons=f=>f&&f.consegnaTipo?'Consegna '+f.consegnaTipo+(f.consegnaIl?' il '+dataIt(f.consegnaIl):''):'';
@@ -569,7 +569,7 @@ function pdfOrdine(o,completo){
   h+='<h2>Cosa ha ordinato</h2>'+tabRighe(o,true);
   h+='<h2>Dettagli</h2>'+kv([['Data dell\'ordine',dataIt(o.data)],['Da spedire',sino(o.daSpedire)],['Pagamento effettuato',o.pagato?'Sì':'No'],['Note sul pagamento',o.notePagamento],['Presente in sede',sino(o.presenteInSede)],o.presenteInSede===true?['Aggiornamento inventario',o.invManuale?'Manuale':'Automatico']:null]);
   if(o.presenteInSede===false){const f=o.forn||{};const prep=o.righe.filter(r=>(f.daPreparare||[]).includes(r.id));
-    h+='<h2>Comunicazioni al fornitore</h2>'+kv([['Fornitore',f.fornitore],['Cose da preparare',prep.map(descRiga).join(', ')],['Note per il fornitore',f.note],['Ordine fatto al fornitore',txtOrd(f.ordinatoIl,f.ordinatoDa).replace('Ordinato ','')],['Data di arrivo',dataIt(f.dataArrivo)]]);
+    h+='<h2>Comunicazioni al fornitore</h2>'+kv([['Fornitore',f.fornitore],['Cose da preparare',prep.map(descRiga).join(', ')],['Note per il fornitore',f.note],['Ordine fatto al fornitore',txtOrd(f.ordinatoIl,f.ordinatoDa).replace('Ordinato ','')],['Arrivo previsto',dataIt(f.dataArrivo)]]);
     if(f.consegnaTipo||f.consegnaIl||f.consegnaNote)h+='<h2>Consegna dal fornitore</h2>'+kv([['Data di consegna',dataIt(f.consegnaIl)],['Consegna',f.consegnaTipo==='totale'?'Totale':f.consegnaTipo==='parziale'?'Parziale':''],['Note sulla consegna',f.consegnaNote],f.consegnaTipo==='parziale'?['Pezzi arrivati',righeForn(o).map(r=>descRiga(Object.assign({},r,{qta:1}))+': '+arrRiga(o,r)+' di '+(+r.qta||1)).join('\n')]:null]);}
   h+='<h2>Consegna e note</h2>'+kv([...(o.daSpedire===false?[['Consegnato a mano il',dataIt(o.consegnatoIl)]]:[['Spedire con',o.spedireCon],['Spedizione programmata il',dataIt(o.spedProgrammata)],['Spedito il',dataIt(o.speditoIl)],['Spesa effettiva di spedizione',o.spesaEffSped!==''&&o.spesaEffSped!=null?eur(num(o.spesaEffSped)):''],['Arrivato',o.arrivatoDest?'Sì'+(o.arrivatoDestIl?', il '+dataIt(o.arrivatoDestIl):''):'No'],['Note sull\'arrivo',o.noteArrivo]]),['Note',o.note],['Stato',stati(o).map(x=>x[1]).join(' · ')]]);
   const prec=o.acqId?G().ordini.filter(x=>x.acqId===o.acqId&&x.id!==o.id).sort((x,y)=>(y.data||'').localeCompare(x.data||'')):[];
@@ -790,7 +790,7 @@ function vForn(o){
   const tutti=righe.length&&righe.every(r=>f.daPreparare.includes(r.id));
   return `<div class="box"><h4>Comunicazioni al fornitore</h4>
    <div class="row"><label>Fornitore<select data-f="forn.fornitore"><option value="">— scegli —</option>${G().fornitori.map(x=>`<option ${x===f.fornitore?'selected':''}>${esc(x)}</option>`).join('')}<option value="__nuovo">+ Aggiungi un altro fornitore…</option></select></label>
-   <label>Data di arrivo<input type="date" data-f="forn.dataArrivo" value="${esc(f.dataArrivo)}"></label></div>
+   <label>Arrivo previsto<input type="date" data-f="forn.dataArrivo" value="${esc(f.dataArrivo)}"></label></div>
    <div class="row"><label>Ordine fatto al fornitore il<input type="date" data-f="forn.ordinatoIl" value="${esc(f.ordinatoIl||'')}"></label><label>Da chi<input type="text" list="chiOrd" data-f="forn.ordinatoDa" value="${esc(f.ordinatoDa||'')}" placeholder="nome"></label></div>${dlChi()}
    <label style="margin-bottom:4px">Cose da preparare</label>
    ${righe.length?`<label class="chk"><input type="checkbox" data-act="prep-tutti" ${tutti?'checked':''}> <b>Tutti i gadget dell'ordine</b></label>
@@ -1008,11 +1008,11 @@ function vFornitori(){
   const g=G();const aperti=g.ordini.filter(o=>!o.presenteInSede&&!arrivato(o));
   const per={};aperti.forEach(o=>{const k=(o.forn&&o.forn.fornitore)||'(fornitore non indicato)';(per[k]=per[k]||[]).push(o)});
   const arrivi=g.ordini.filter(o=>!o.presenteInSede&&o.forn&&o.forn.dataArrivo&&o.forn.dataArrivo>oggi());
-  return `<h2>Comunicazioni ai fornitori</h2><p class="lead">Gadget non presenti in sede, raggruppati per fornitore. Quando il fornitore conferma, segna la data di arrivo nell'ordine.</p>
+  return `<h2>Comunicazioni ai fornitori</h2><p class="lead">Gadget non presenti in sede, raggruppati per fornitore. Quando il fornitore conferma, segna nell'ordine l'arrivo previsto; quando la merce arriva, compila "Consegna dal fornitore".</p>
   ${boxDaOrdinare()}
   ${(()=>{const l=OM().filter(o=>o.consegnaTipo!=='totale');return l.length?`<div class="card"><h3 style="margin-top:0">Ordini per il magazzino in attesa</h3><table><thead><tr><th>Data</th><th>Fornitore</th><th>Articoli</th><th>Ordinato</th><th>Stato</th></tr></thead><tbody>${l.map(o=>{const st=omStato(o);return `<tr class="click" data-ordmag="${o.id}"><td>${dataIt(o.data)}</td><td>${esc(o.fornitore||'—')}</td><td>${esc(omRighe(o).map(r=>(r.qta>1?r.qta+' × ':'')+omDesc(r)).join(', '))}</td><td>${o.ordinatoIl||o.ordinatoDa?esc(txtOrd(o.ordinatoIl,o.ordinatoDa).replace('Ordinato ','')):'<span class="badge b-warn">non ancora</span>'}</td><td><span class="badge b-${st[0]}">${esc(st[1])}</span></td></tr>`}).join('')}</tbody></table></div>`:''})()}
   ${Object.keys(per).length?Object.keys(per).sort().map(k=>{const testo=per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return '- '+(prep.length?prep:o.righe).map(descRiga).join(', ')+(o.forn.note?' (note: '+o.forn.note+')':'')}).join('\n');
-   return `<div class="card"><div class="bar"><h3 style="margin:0">${esc(k)}</h3><span><button class="btn sm noprint" data-pdfforn="${esc(k)}">PDF</button> <button class="btn sm noprint" data-copia="${esc(testo)}">Copia elenco</button></span></div><table><thead><tr><th>Ordine</th><th>Acquirente</th><th>Da preparare</th><th>Note per il fornitore</th><th>Ordinato</th><th>Arrivo</th></tr></thead><tbody>
+   return `<div class="card"><div class="bar"><h3 style="margin:0">${esc(k)}</h3><span><button class="btn sm noprint" data-pdfforn="${esc(k)}">PDF</button> <button class="btn sm noprint" data-copia="${esc(testo)}">Copia elenco</button></span></div><table><thead><tr><th>Ordine</th><th>Acquirente</th><th>Da preparare</th><th>Note per il fornitore</th><th>Ordinato</th><th>Arrivo previsto</th></tr></thead><tbody>
    ${per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return `<tr class="click" data-open="${o.id}"><td>${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${prep.length?esc(prep.map(descRiga).join(', ')):'<span class="badge b-warn">nessun gadget selezionato</span>'}</td><td>${esc(o.forn.note)}</td><td>${o.forn.ordinatoIl||o.forn.ordinatoDa?esc(txtOrd(o.forn.ordinatoIl,o.forn.ordinatoDa).replace('Ordinato ','')):'<span class="badge b-warn">non ancora</span>'}</td><td>${o.forn.dataArrivo?dataIt(o.forn.dataArrivo):'<span class="muted">da definire</span>'}${o.forn.consegnaTipo?`<br><span class="badge b-warn">${esc(testoCons(o.forn))}</span>${o.forn.consegnaTipo==='parziale'?`<div class="muted" style="font-size:12px">mancano ${righeForn(o).reduce((n,r)=>n+(+r.qta||1)-arrRiga(o,r),0)} pezzi</div>`:''}${o.forn.consegnaNote?`<div class="muted" style="font-size:12px">${esc(o.forn.consegnaNote)}</div>`:''}`:''}</td></tr>`}).join('')}</tbody></table></div>`}).join(''):'<div class="card empty">Nessun ordine in attesa dei fornitori.</div>'}
   `;
 }
