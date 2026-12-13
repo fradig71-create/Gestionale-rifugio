@@ -20,7 +20,7 @@ aside button:hover{background:rgba(255,255,255,.35)}
 aside button.on{background:rgba(255,255,255,.7);font-weight:600}
 aside button.dis{opacity:.45;cursor:default}
 aside .foot{margin-top:auto;font-size:12px;opacity:.8;padding:8px}
-main{flex:1;padding:24px 28px 60px;max-width:1150px}
+main{flex:1;min-width:0;padding:24px 28px 60px;max-width:1150px}
 h2{margin:0 0 4px;font-size:22px}
 h3{margin:22px 0 8px;font-size:16px}
 .lead{color:var(--mut);margin:0 0 18px}
@@ -124,7 +124,7 @@ tr.click:hover td{background:var(--soft)}
 .home .homefoot{margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .home .homefoot button{all:unset;cursor:pointer;color:#4a2204;text-decoration:underline;font-size:14px}
 @media print{aside,.noprint,.sticky{display:none}main{padding:0}}
-.card.col{padding-top:0;overflow:hidden;border-color:var(--cl)}
+.card.col{padding-top:0;overflow-x:auto;overflow-y:hidden;border-color:var(--cl)}
 .card.col>h3:first-child,.card.col>.bar:first-child{margin:0 -18px 12px!important;padding:10px 18px;background:var(--cb);color:var(--ct);border-bottom:2px solid var(--c)}
 .card.col>.bar:first-child h3{color:var(--ct)}
 .card.col>h3:first-child::before,.card.col>.bar:first-child h3::before{content:attr(data-ico) "\00a0\00a0"}
@@ -922,16 +922,16 @@ function pdfOrdMag(){
 }
 
 /* ====== FORNITORI: ORDINI E PAGAMENTI ====== */
-let fpgForn='',fpgSolo=false;
+let fpgForn='',fpgSolo=false,fpgAperto=null;
 const MODI_PAG=['Bonifico','Bancomat','Contanti'];
 function ordiniAiFornitori(){
   const l=[];
   G().ordini.filter(o=>o.presenteInSede===false).forEach(o=>{const f=o.forn||(o.forn={});const rr=righeForn(o);let dov=0,manca=0;rr.forEach(r=>{const c=costoRiga(r);if(c===null)manca++;else dov+=(+r.qta||1)*c});
     const arr=arrivato(o)?['ok','Arrivato']:f.consegnaTipo==='parziale'?['warn','In parte']:['mut','Non ancora'];
-    l.push({k:'o',id:o.id,data:f.ordinatoIl||o.data,fornitore:f.fornitore||'',per:nomeAcq(acqById(o.acqId)),cose:rr.map(descRiga).join(', '),ordIl:f.ordinatoIl,ordDa:f.ordinatoDa,arr,dov,manca,pag:f.pag||(f.pag={})})});
+    l.push({k:'o',id:o.id,data:f.ordinatoIl||o.data,fornitore:f.fornitore||'',per:nomeAcq(acqById(o.acqId)),cose:rr.map(descRiga).join(', '),items:rr.map(r=>[+r.qta||1,descRiga(Object.assign({},r,{qta:1}))]),ordIl:f.ordinatoIl,ordDa:f.ordinatoDa,arr,dov,manca,pag:f.pag||(f.pag={})})});
   OM().forEach(o=>{const rr=omRighe(o);let dov=0,manca=0;rr.forEach(r=>{const c=omCosto(r);if(c===null)manca++;else dov+=(+r.qta||0)*c});
     const arr=o.consegnaTipo==='totale'?['ok','Arrivato']:o.consegnaTipo==='parziale'?['warn','In parte']:['mut','Non ancora'];
-    l.push({k:'m',id:o.id,data:o.ordinatoIl||o.data,fornitore:o.fornitore||'',per:'Magazzino',cose:rr.map(r=>(r.qta>1?r.qta+' × ':'')+omDesc(r)).join(', '),ordIl:o.ordinatoIl,ordDa:o.ordinatoDa,arr,dov,manca,pag:o.pag||(o.pag={})})});
+    l.push({k:'m',id:o.id,data:o.ordinatoIl||o.data,fornitore:o.fornitore||'',per:'Magazzino',cose:rr.map(r=>(r.qta>1?r.qta+' × ':'')+omDesc(r)).join(', '),items:rr.map(r=>[+r.qta||0,omDesc(r)]),ordIl:o.ordinatoIl,ordDa:o.ordinatoDa,arr,dov,manca,pag:o.pag||(o.pag={})})});
   return l.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
 }
 function vFornPag(){
@@ -941,7 +941,7 @@ function vFornPag(){
   return `<h2>Fornitori</h2><p class="lead">Cosa abbiamo ordinato ai fornitori (per gli acquirenti e per il magazzino), se è arrivato, quanto dobbiamo e cosa abbiamo già pagato. Il dovuto si calcola dal costo per noi dei gadget.</p>
   <div class="card"><div class="row" style="align-items:flex-end"><label>Fornitore<select id="fpgForn"><option value="">Tutti</option>${forn.map(f=>`<option ${f===fpgForn?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
    <div><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="fpgSolo" ${fpgSolo?'checked':''}> Solo da pagare</label></div></div>
-   ${Object.keys(per).length?`<table><thead><tr><th>Fornitore</th><th>Ordini</th><th style="text-align:right">Dovuto</th><th style="text-align:right">Pagato</th><th style="text-align:right">Da pagare</th></tr></thead><tbody>${Object.entries(per).sort().map(([k,p])=>`<tr><td>${esc(k)}</td><td>${p.n}</td><td style="text-align:right">${eur(p.dov)}${p.manca?' ⚠':''}</td><td style="text-align:right">${eur(p.pag)}</td><td style="text-align:right"><b>${eur(p.dov-p.pag)}</b></td></tr>`).join('')}</tbody></table>`:''}
+   ${Object.keys(per).length?`<table><thead><tr><th>Fornitore</th><th>Ordini</th><th style="text-align:right">Dovuto</th><th style="text-align:right">Pagato</th><th style="text-align:right">Da pagare</th></tr></thead><tbody>${Object.entries(per).sort().map(([k,p])=>`<tr class="click${fpgAperto===k?' sel':''}" data-fpgapri="${esc(k)}" title="Tocca per vedere gli articoli"><td>${fpgAperto===k?'▾':'▸'} <b>${esc(k)}</b></td><td>${p.n}</td><td style="text-align:right">${eur(p.dov)}${p.manca?' ⚠':''}</td><td style="text-align:right">${eur(p.pag)}</td><td style="text-align:right"><b>${eur(p.dov-p.pag)}</b></td></tr>${fpgAperto===k?`<tr><td colspan="5" style="background:var(--soft);padding:6px 10px">${tutti.filter(x=>(x.fornitore||'(fornitore non indicato)')===k).flatMap(x=>x.items.map(([q,d])=>`<button class="avv mini" style="display:block;width:100%;text-align:left;margin:3px 0" ${x.k==='o'?`data-open="${x.id}"`:`data-ordmag="${x.id}"`}><b>${q} × ${esc(d)}</b> · ${x.k==='o'?'per '+esc(x.per):'per il magazzino'} <span class="muted">· ordine del ${dataIt(x.data)} · ${x.arr[1].toLowerCase()}</span> →</button>`)).join('')||'<span class="muted">Nessun articolo.</span>'}</td></tr>`:''}`).join('')}</tbody></table><p class="muted" style="font-size:12.5px;margin:6px 0 0">Tocca un fornitore per vedere gli articoli; tocca un articolo per aprire l'ordine.</p>`:''}
    ${tutti.some(x=>x.manca)?`<p class="muted" style="font-size:12.5px;margin:6px 0 0">⚠ alcune righe non hanno il costo per noi: il dovuto è incompleto.</p>`:''}</div>
   <div class="card"><h3 style="margin-top:0">Ordini ai fornitori</h3>
   ${l.length?`<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Fornitore</th><th>Per</th><th>Cosa</th><th>Ordinato</th><th>Arrivato</th><th style="text-align:right">Dovuto</th><th>Pagato</th><th>Il</th><th>Come</th><th>Note</th></tr></thead><tbody>${l.map(x=>{const p=x.pag,key=x.k+':'+x.id;return `<tr>
@@ -1709,10 +1709,11 @@ app.addEventListener('change',e=>{
   if(t.dataset.prep){const s=new Set(bozza.forn.daPreparare);t.checked?s.add(t.dataset.prep):s.delete(t.dataset.prep);bozza.forn.daPreparare=[...s];render();return}
 });
 app.addEventListener('click',e=>{
-  const t=e.target.closest('button,img[data-fotoapri],[data-open],[data-ordmag],[data-acqopen],[data-animale],[data-evento],tr[data-invedit],[data-filtro],li[data-acq]');if(!t)return;
+  const t=e.target.closest('button,img[data-fotoapri],[data-open],[data-ordmag],[data-fpgapri],[data-acqopen],[data-animale],[data-evento],tr[data-invedit],[data-filtro],li[data-acq]');if(!t)return;
   if(t.dataset.nav2){if(!esciOrdine())return;go(t.dataset.nav2);return}
   if(t.dataset.open){go('ordine',t.dataset.open);return}
   if(t.dataset.ordmag){go('ordmag',t.dataset.ordmag);return}
+  if(t.dataset.fpgapri!==undefined){fpgAperto=fpgAperto===t.dataset.fpgapri?null:t.dataset.fpgapri;render();return}
   if(t.dataset.mdel&&bozzaM){bozzaM.righe=bozzaM.righe.filter(r=>r.id!==t.dataset.mdel);delete bozzaM.arrivati[t.dataset.mdel];dirty=true;render();return}
   if(t.dataset.acqopen){go('acquirente',t.dataset.acqopen);return}
   if(t.dataset.animale){go('animale',t.dataset.animale);return}
