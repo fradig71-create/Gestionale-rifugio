@@ -125,6 +125,7 @@ tr.click:hover td{background:var(--soft)}
 .card.col>h3:first-child,.card.col>.bar:first-child{margin:0 -18px 12px!important;padding:10px 18px;background:var(--cb);color:var(--ct);border-bottom:2px solid var(--c)}
 .card.col>.bar:first-child h3{color:var(--ct)}
 .card.col>h3:first-child::before,.card.col>.bar:first-child h3::before{content:attr(data-ico) "\00a0\00a0"}
+#app input[type=search]{background:var(--pgs,#fff4e8);border:2px solid var(--pgc,#f39a4c);padding-left:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a3d12' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:11px center}
 .pillA{display:inline-block;padding:2px 10px;border-radius:99px;border:1px solid;font-weight:600;white-space:nowrap}
 .card.col.notit{padding-top:16px;border-top:4px solid var(--c)}
 #app h2[data-ico]::before{content:attr(data-ico) "\00a0\00a0"}
@@ -522,7 +523,7 @@ const COLORI_PAG={animali:['#e8771a','🐾'],animale:['#e8771a','🐾'],scadenze
 function coloraSezioni(){
   if(vista==='home')return;
   const pg=COLORI_PAG[vista]||['#e8771a','📝'],form=['animale','ordine','evento','acquirente'].includes(vista);
-  document.getElementById('app').style.setProperty('--pgc',pg[0]);
+  document.getElementById('app').style.setProperty('--pgc',pg[0]);document.getElementById('app').style.setProperty('--pgs',mixHex(pg[0],'#ffffff',.1));
   const h2=document.querySelector('#app h2');if(h2&&!h2.dataset.ico)h2.dataset.ico=pg[1];
   document.querySelectorAll('#app .card').forEach((c,i)=>{if(c.closest('.card.col')&&c.parentElement.closest('.card'))return;const h=c.querySelector(':scope>h3:first-child,:scope>.bar:first-child h3');const t=(h?h.textContent:form?c.textContent.slice(0,60):'').toLowerCase();
     const m=(t&&COLORI_SEZ.find(x=>t.includes(x[0])))||((form||h)?[null,['#e8771a','#2b6fb3','#2f9a5c','#7b5cc4'][i%4],h?'📝':pg[1]]:[null,pg[0],pg[1]]);const col=m[1];
@@ -891,6 +892,7 @@ function vInventario(){
   const q=norm(cercaI);const filt=v=>!q||norm(nomeGadget(gadgetById(v.gadgetId))+' '+v.taglia+' '+(v.note||'')+' '+(v.acqId?nomeAcq(acqById(v.acqId)):'')).includes(q);
   const gia=giacenze(filt);const usc=uscite().filter(filt).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   return `<div class="bar"><div><h2>Inventario</h2><p class="lead" style="margin:0">I gadget in magazzino: carichi, scarichi fatti a mano e uscite automatiche con gli ordini.</p></div><button class="btn" data-act="pdf-inventario">PDF inventario</button></div>
+  ${boxPdfInv()}
   <div class="card"><h3 style="margin-top:0">${e?'Modifica movimento':'Nuovo movimento di magazzino'}</h3>
    <div style="margin-bottom:10px"><label style="margin-bottom:4px">Tipo di movimento</label><div class="yn" id="iMov"><button type="button" data-mov="carico" class="${f.mov!=='scarico'?'on':''}">Carico (entrano)</button><button type="button" data-mov="scarico" class="${f.mov==='scarico'?'on':''}">Scarico (escono)</button></div></div>
    ${g.catalogo.length?'':`<p class="muted">Prima aggiungi gli articoli nel <button class="btn link" data-nav2="catalogo">catalogo gadget</button>.</p>`}
@@ -919,13 +921,33 @@ function invSalva(){
   const g=G();if(invEdit){Object.assign(g.inventario.find(x=>x.id===invEdit),v);invEdit=null;salva('Modifica salvata')}else{g.inventario.push(Object.assign({id:uid(),creato:new Date().toISOString()},v));salva(v.mov==='scarico'?'Scarico registrato':'Carico registrato')}
   render();
 }
+/* scelta degli articoli da mettere nel PDF inventario */
+let pdfInvAperto=false;
+const CAMPI_INV=[['tipo','Articolo'],['colore','Colore'],['fantasia','Fantasia'],['taglia','Taglia']];
+const valInv=(r,c)=>{const x=gadgetById(r.gadgetId)||{};return c==='taglia'?(r.taglia||'—'):c==='fantasia'?(x.fantasia||'—'):(x[c]||'—')};
+function boxPdfInv(){
+  if(!pdfInvAperto)return'';const gia=giacenze();
+  if(!gia.length&&!G().inventario.length)return'';
+  return `<div class="card noprint" id="pdfInv"><h3 style="margin-top:0">Cosa mettere nel PDF inventario?</h3>
+   <p class="muted" style="margin-top:0">Togli la spunta a quello che non ti serve. "Tutti" mette o toglie tutte le voci di quel gruppo.</p>
+   ${CAMPI_INV.map(([c,t])=>{const v=[...new Set(gia.map(r=>valInv(r,c)))].sort((a,b)=>a==='—'?1:b==='—'?-1:a.localeCompare(b,'it'));
+     return `<div style="margin-bottom:8px"><b>${t}</b> <label class="chk" style="display:inline-flex;margin-left:10px"><input type="checkbox" data-pitutti="${c}" checked> Tutti</label>
+      <div style="display:flex;flex-wrap:wrap;gap:2px 16px">${v.map(x=>`<label class="chk" style="display:inline-flex"><input type="checkbox" data-pi="${c}" value="${esc(x)}" checked> ${esc(x==='—'?(c==='taglia'?'senza taglia':'nessuna'):x)}</label>`).join('')}</div></div>`}).join('')}
+   <label class="chk"><input type="checkbox" id="piMov" checked> aggiungi anche l'elenco dei movimenti registrati a mano</label>
+   <button class="btn pri" data-act="pdf-inv-crea">Crea PDF</button> <button class="btn" data-act="pdf-inv-annulla">Annulla</button></div>`;
+}
 function pdfInventario(){
   const g=G();if(!g.inventario.length){alert('L\'inventario è vuoto.');return}
-  const l=[...g.inventario].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
-  const gia=giacenze();
-  stampa('Inventario '+oggi(),`<h1>Inventario gadget solidali</h1><p class="sub">L'Arca di Natalia · al ${dataIt(oggi())}</p>
+  const scelti={};CAMPI_INV.forEach(([c])=>scelti[c]=new Set([...document.querySelectorAll(`#pdfInv [data-pi="${c}"]:checked`)].map(i=>i.value)));
+  const vaBene=r=>CAMPI_INV.every(([c])=>scelti[c].has(valInv(r,c)));
+  const conMov=document.getElementById('piMov').checked;
+  const gia=giacenze().filter(vaBene);if(!gia.length){alert('Con queste scelte non c\'è nessun articolo.');return}
+  const l=[...g.inventario].filter(v=>vaBene({gadgetId:v.gadgetId,taglia:kTg(v.taglia)})).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  const tutto=CAMPI_INV.every(([c])=>document.querySelector(`#pdfInv [data-pitutti="${c}"]`).checked);
+  pdfInvAperto=false;render();
+  stampa('Inventario '+oggi(),`<h1>Inventario gadget solidali</h1><p class="sub">L'Arca di Natalia · al ${dataIt(oggi())}${tutto?'':' · solo gli articoli scelti'}</p>
   <h2>Giacenza per articolo e taglia</h2><table><thead><tr><th>Articolo</th><th>Taglia</th><th>Caricati</th><th>Usciti</th><th>Disponibili</th></tr></thead><tbody>${gia.map(r=>`<tr><td>${esc(nomeGadget(gadgetById(r.gadgetId)))}</td><td>${esc(r.taglia||'—')}</td><td>${r.car}</td><td>${r.usc}</td><td><b>${r.disp}</b></td></tr>`).join('')}</tbody></table>
-  <h2>Movimenti registrati a mano</h2><table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Note</th></tr></thead><tbody>${l.map(v=>{const x=gadgetById(v.gadgetId)||{};return `<tr><td>${dataIt(v.data)}</td><td>${v.mov==='scarico'?'Scarico':'Carico'}</td><td>${esc(x.tipo||'')}</td><td>${esc(x.colore||'')}</td><td>${esc(x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td></tr>`}).join('')}</tbody></table>`,true);
+  ${conMov&&l.length?`<h2>Movimenti registrati a mano</h2><table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Note</th></tr></thead><tbody>${l.map(v=>{const x=gadgetById(v.gadgetId)||{};return `<tr><td>${dataIt(v.data)}</td><td>${v.mov==='scarico'?'Scarico':'Carico'}</td><td>${esc(x.tipo||'')}</td><td>${esc(x.colore||'')}</td><td>${esc(x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td></tr>`}).join('')}</tbody></table>`:''}`,true);
 }
 
 /* ====== VENDITE ====== */
@@ -1406,6 +1428,8 @@ function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare
   bozza.righe.forEach(r=>{const c=app.querySelector(`[data-prep="${r.id}"]`);if(c&&c.nextSibling)c.nextSibling.textContent=' '+descRiga(r)});
 }
 app.addEventListener('change',e=>{
+  if(e.target.dataset.pitutti){const c=e.target.dataset.pitutti;document.querySelectorAll(`#pdfInv [data-pi="${c}"]`).forEach(i=>i.checked=e.target.checked);return}
+  if(e.target.dataset.pi){const c=e.target.dataset.pi;const all=[...document.querySelectorAll(`#pdfInv [data-pi="${c}"]`)];document.querySelector(`#pdfInv [data-pitutti="${c}"]`).checked=all.every(i=>i.checked);return}
   if(vista==='scadenze'&&['sTipo','sSpecie','sAl'].includes(e.target.id)){({sTipo:v=>sTipo=v,sSpecie:v=>sSpecie=v,sAl:v=>sAl=v})[e.target.id](e.target.value);render();return}
   if(vista==='ordini'&&['oDal','oAl','oAcq','oGad'].includes(e.target.id)){({oDal:v=>oDal=v,oAl:v=>oAl=v,oAcq:v=>oAcq=v,oGad:v=>oGad=v})[e.target.id](e.target.value);render();return}
   const t=e.target;
@@ -1487,7 +1511,7 @@ app.addEventListener('click',e=>{
   ({
    'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
    'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
-   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':pdfInventario,
+   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
    'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
    'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
    'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
