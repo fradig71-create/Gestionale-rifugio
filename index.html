@@ -14,7 +14,7 @@ aside{width:230px;flex:none;background:var(--side);color:var(--sideink);padding:
 aside button{flex:none}
 aside h1{font-size:17px;margin:0 8px 2px;line-height:1.2}
 aside .sub{font-size:12px;opacity:.7;margin:0 8px 16px}
-aside .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.75;margin:12px 8px 3px}
+aside .grp{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:16px 8px 4px;padding-bottom:3px;border-bottom:1.5px solid rgba(110,55,10,.35);color:#6b3410}
 aside button{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;display:block}
 aside button:hover{background:rgba(255,255,255,.35)}
 aside button.on{background:rgba(255,255,255,.7);font-weight:600}
@@ -85,7 +85,7 @@ tr.click:hover td{background:var(--soft)}
 .chips span{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:3px 6px 3px 11px;margin:0 6px 6px 0}
 .chips button{border:none;background:none;cursor:pointer;color:var(--mut);font-size:15px}
 .sticky{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
-@media (max-width:800px){body{display:block}aside{position:static;width:auto;height:auto;min-height:0;flex-direction:row;flex-wrap:wrap}aside .grp,aside .sub,aside .foot{display:none}main{padding:16px}}
+@media (max-width:800px){body{display:block}aside{position:static;width:auto;height:auto;min-height:0;flex-direction:row;flex-wrap:wrap}aside .sub,aside .foot{display:none}aside .grp{flex-basis:100%;margin:8px 4px 0;font-size:11.5px}main{padding:16px}}
 @media (max-width:800px){aside{gap:7px;padding-bottom:14px}aside button{border:1.5px solid rgba(110,55,10,.4);background:rgba(255,255,255,.28);border-radius:999px;padding:6px 13px;box-shadow:0 1px 2px rgba(110,55,10,.18)}aside button:active{background:rgba(255,255,255,.6)}aside button.on{border-color:transparent;box-shadow:none;border-radius:8px;background:rgba(255,255,255,.7)}}
 .home{background:#ffb26b}
 .home aside{display:none}
@@ -142,7 +142,7 @@ body.lettura #app input:disabled,body.lettura #app select:disabled,body.lettura 
   <h1>L'Arca di Natalia</h1>
   <div class="sub">Gestionale del rifugio</div>
   <button data-nav="home">⌂ Pagina iniziale</button>
-  <div class="grp">Gadget solidali</div>
+  <div class="grp">🛍️ Gadget</div>
   <button data-nav="ordini">Ordini</button>
   <button data-nav="fornitori">Comunicazioni fornitori</button>
   <button data-nav="magazzino">Ordini per il magazzino</button>
@@ -151,15 +151,15 @@ body.lettura #app input:disabled,body.lettura #app select:disabled,body.lettura 
   <button data-nav="acquirenti">Acquirenti</button>
   <button data-nav="inventario">Inventario</button>
   <button data-nav="vendite">Vendite</button>
-  <div class="grp">Animali</div>
+  <div class="grp">🐾 Animali</div>
   <button data-nav="animali">Schede animali</button>
   <button data-nav="scadenze">Scadenze</button>
-  <div class="grp">Eventi</div>
+  <div class="grp">🍽️ Eventi</div>
   <button data-nav="eventi">Eventi standard</button>
   <button data-nav="workday">Workday</button>
-  <div class="grp">Rifugio</div>
+  <div class="grp">💶 Costi</div>
   <button data-nav="costi">Costi</button>
-  <div class="grp">Sistema</div>
+  <div class="grp">⚙️ Sistema</div>
   <button data-nav="impostazioni">Elenchi e impostazioni</button>
   <button data-nav="dati">Salvataggio e backup</button>
   <div class="foot" id="savestate"></div>
