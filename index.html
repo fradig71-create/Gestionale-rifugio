@@ -143,6 +143,7 @@ tr.click:hover td{background:var(--soft)}
   <div class="grp">Gadget solidali</div>
   <button data-nav="ordini">Ordini</button>
   <button data-nav="fornitori">Comunicazioni fornitori</button>
+  <button data-nav="magazzino">Ordini per il magazzino</button>
   <button data-nav="catalogo">Catalogo gadget</button>
   <button data-nav="acquirenti">Acquirenti</button>
   <button data-nav="inventario">Inventario</button>
@@ -172,7 +173,7 @@ const FORNITORI_BASE=['Papillon','Tipografia Pappalardo'];
 const FANTASIE_BASE=['Semu i stissi','Willy','Gelsomina scorreggia','Zucchero','Gelsomina abbraccio','Mario'];
 const TAGLIE=['XS','S','M','L','XL','XXL','XXXL','Bambino','Taglia unica'];
 function nuovoDB(){return{versione:1,salvatoIl:null,
-  gadget:{prezziTipo:{'T-shirt':22,'Maglietta a manica lunga':25,'Felpa':35,'Grembiule da cucina':15,'Shopper':12},tipi:[...TIPI_BASE],colori:[...COLORI_BASE],fantasie:[...FANTASIE_BASE],corrieri:['Paccofacile','Posta'],speseSpedDefault:10,taglie:[...TAGLIE],inventario:[],fornitori:[...FORNITORI_BASE],catalogo:[],acquirenti:[],ordini:[]},
+  gadget:{prezziTipo:{'T-shirt':22,'Maglietta a manica lunga':25,'Felpa':35,'Grembiule da cucina':15,'Shopper':12},tipi:[...TIPI_BASE],colori:[...COLORI_BASE],fantasie:[...FANTASIE_BASE],corrieri:['Paccofacile','Posta'],speseSpedDefault:10,taglie:[...TAGLIE],inventario:[],ordiniMag:[],fornitori:[...FORNITORI_BASE],catalogo:[],acquirenti:[],ordini:[]},
   animali:{specie:['Maiale','Mucca','Oca','Anatra','Gallo','Gallina','Coniglio','Capra','Pecora','Asino','Cane','Gatto'],provenienze:['Sequestro con maltrattamento','Sequestro','Ritrovamento casuale','Ceduta'],schede:[]},eventi:{tipi:['Visita e pranzo','Visita e cena','Cena e film','Visita'],noteRapide:['Bambini sotto i 5 anni offerta libera'],elenco:[]}}}
 let D;
 try{D=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){D=null}
@@ -513,11 +514,11 @@ function aggiungiAElenco(lista,label){
 
 /* ====== NAVIGAZIONE ====== */
 let vista='home',param=null,filtro='aperti',cerca='',oDal='',oAl='',oAcq='',oGad='';
-function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}render();window.scrollTo(0,0)}
+function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}if(v==='ordmag'){bozzaM=null;dirty=false}render();window.scrollTo(0,0)}
 function render(){
-  document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
+  document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='ordmag'&&b.dataset.nav==='magazzino')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
   document.body.classList.toggle('home',vista==='home');
-  const V={vendite:vVendite,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,impostazioni:vImpostazioni,dati:vDati}[vista];
+  const V={vendite:vVendite,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,magazzino:vMagazzino,ordmag:vOrdMag,impostazioni:vImpostazioni,dati:vDati}[vista];
   document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
   if(vista==='ordine')dopoOrdine();
   coloraSezioni();
@@ -529,7 +530,7 @@ const mixHex=(c,w,k)=>'#'+[1,3,5].map(i=>{const a=parseInt(c.substr(i,2),16),b=p
 const COL_SPECIE={Capra:'#e8771a',Pecora:'#2b6fb3',Maiale:'#d9487a',Mucca:'#7b5cc4',Oca:'#1f9aa0',Anatra:'#1f9aa0',Gallo:'#c0392b',Gallina:'#c0392b',Coniglio:'#a0662b',Asino:'#6f6a60',Cane:'#2f9a5c',Gatto:'#5b6fd1'};
 function colSpecie(s){if(COL_SPECIE[s])return COL_SPECIE[s];const p=['#e8771a','#2b6fb3','#d9487a','#7b5cc4','#1f9aa0','#2f9a5c','#a0662b','#5b6fd1'];let n=0;for(const ch of String(s||''))n=(n*31+ch.charCodeAt(0))%997;return p[n%p.length]}
 const pillA=a=>{const c=colSpecie(a.specie);return `<span class="pillA" style="background:${mixHex(c,'#ffffff',.18)};color:${mixHex(c,'#000000',.7)};border-color:${mixHex(c,'#ffffff',.45)}">${esc(nomeAnimale(a))}${a.gruppo?' · '+quanti(a):''}</span>`};
-const COLORI_PAG={animali:['#e8771a','🐾'],animale:['#e8771a','🐾'],scadenze:['#2f9a5c','💉'],ordini:['#e8771a','🛍️'],ordine:['#e8771a','🛍️'],fornitori:['#7b5cc4','📦'],catalogo:['#d9487a','👕'],acquirenti:['#2b6fb3','👤'],acquirente:['#2b6fb3','👤'],inventario:['#1f9aa0','📋'],vendite:['#2f9a5c','💶'],eventi:['#e8771a','🍽️'],evento:['#e8771a','🍽️'],workday:['#a0662b','🛠️'],impostazioni:['#6f6a60','⚙️'],dati:['#5b6fd1','💾']};
+const COLORI_PAG={animali:['#e8771a','🐾'],animale:['#e8771a','🐾'],scadenze:['#2f9a5c','💉'],ordini:['#e8771a','🛍️'],ordine:['#e8771a','🛍️'],fornitori:['#7b5cc4','📦'],magazzino:['#1f9aa0','📥'],ordmag:['#1f9aa0','📥'],catalogo:['#d9487a','👕'],acquirenti:['#2b6fb3','👤'],acquirente:['#2b6fb3','👤'],inventario:['#1f9aa0','📋'],vendite:['#2f9a5c','💶'],eventi:['#e8771a','🍽️'],evento:['#e8771a','🍽️'],workday:['#a0662b','🛠️'],impostazioni:['#6f6a60','⚙️'],dati:['#5b6fd1','💾']};
 function coloraSezioni(){
   if(vista==='home')return;
   const pg=COLORI_PAG[vista]||['#e8771a','📝'],form=['animale','ordine','evento','acquirente'].includes(vista);
@@ -839,6 +840,79 @@ function salvaOrdine(){
   salva('Ordine salvato');bozza=null;dirty=false;go('ordini');
 }
 
+/* ====== ORDINI AL FORNITORE PER IL MAGAZZINO ====== */
+/* ordini fatti al fornitore senza un acquirente: i pezzi arrivati entrano in inventario come carichi collegati (ordMag) */
+let bozzaM=null;
+const OM=()=>G().ordiniMag||(G().ordiniMag=[]);
+const omVuoto=()=>({id:uid(),creato:new Date().toISOString(),data:oggi(),fornitore:'',note:'',dataArrivo:'',righe:[{id:uid(),gadgetId:'',taglia:'',qta:1,costo:''}],consegnaIl:'',consegnaTipo:'',consegnaNote:'',arrivati:{}});
+const omRighe=o=>o.righe.filter(r=>r.gadgetId&&(+r.qta||0)>0);
+const omArr=(o,r)=>o.consegnaTipo==='totale'?(+r.qta||0):o.consegnaTipo==='parziale'?Math.min(+(o.arrivati||{})[r.id]||0,+r.qta||0):0;
+const omCosto=r=>!vuoto(r.costo)?num(r.costo):costoDi(gadgetById(r.gadgetId));
+const omDesc=r=>nomeGadget(gadgetById(r.gadgetId))+(r.taglia?' tg. '+r.taglia:'');
+function omStato(o){if(o.consegnaTipo==='totale')return['ok','Arrivato'+(o.consegnaIl?' il '+dataIt(o.consegnaIl):'')];
+  if(o.consegnaTipo==='parziale'){const m=omRighe(o).reduce((n,r)=>n+(+r.qta||0)-omArr(o,r),0);return['warn','Arrivato in parte · mancano '+m]}
+  return o.dataArrivo?['info','Arrivo previsto '+dataIt(o.dataArrivo)]:['warn','In attesa del fornitore']}
+function omSync(o){
+  const g=G();g.inventario=g.inventario.filter(v=>v.ordMag!==o.id);
+  omRighe(o).forEach(r=>{const q=omArr(o,r);if(q>0)g.inventario.push({id:uid(),creato:new Date().toISOString(),gadgetId:r.gadgetId,taglia:r.taglia||'',qta:q,data:o.consegnaIl||oggi(),costo:vuoto(r.costo)?'':num(r.costo),note:'Ordine al fornitore '+(o.fornitore||'')+' del '+dataIt(o.data),mov:'carico',ordMag:o.id})});
+}
+function vMagazzino(){
+  const l=[...OM()].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  return `<div class="bar"><div><h2>Ordini per il magazzino</h2><p class="lead" style="margin:0">Ordini al fornitore fatti per avere scorta, senza un acquirente. Quando la merce arriva, i pezzi entrano da soli nell'inventario. Gli ordini fatti per un acquirente invece non passano dall'inventario.</p></div><button class="btn pri" data-act="nuovo-ordmag">+ Nuovo ordine per il magazzino</button></div>
+  <div class="card">${l.length?`<table><thead><tr><th>Data</th><th>Fornitore</th><th>Articoli</th><th>Pezzi</th><th style="text-align:right">Costo</th><th>Stato</th></tr></thead><tbody>${l.map(o=>{const rr=omRighe(o),st=omStato(o);const c=rr.reduce((t,r)=>t+(+r.qta||0)*(omCosto(r)||0),0);
+   return `<tr class="click" data-ordmag="${o.id}"><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(o.fornitore||'—')}</td><td>${esc(rr.map(r=>(+r.qta>1?r.qta+' × ':'')+omDesc(r)).join(', '))}</td><td>${rr.reduce((n,r)=>n+(+r.qta||0),0)}</td><td style="text-align:right;white-space:nowrap">${c?eur(c):'—'}</td><td><span class="badge b-${st[0]}">${esc(st[1])}</span></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Nessun ordine per il magazzino. Usa il pulsante qui sopra per farne uno.</div>'}</div>`;
+}
+function vOrdMag(){
+  if(!bozzaM){const o=param&&OM().find(x=>x.id===param);bozzaM=o?JSON.parse(JSON.stringify(o)):omVuoto();bozzaM.arrivati=bozzaM.arrivati||{}}
+  const o=bozzaM,esiste=OM().some(x=>x.id===o.id);const rr=o.righe;
+  const totQ=omRighe(o).reduce((n,r)=>n+(+r.qta||0),0),totC=omRighe(o).reduce((t,r)=>t+(+r.qta||0)*(omCosto(r)||0),0);
+  const opzTg=r=>{const x=gadgetById(r.gadgetId);const tg=x&&x.taglie&&x.taglie.length?x.taglie:null;return tg?`<select data-mr="${r.id}:taglia"><option value="">—</option>${tg.map(t=>`<option ${t===r.taglia?'selected':''}>${esc(t)}</option>`).join('')}</select>`:`<input type="text" list="taglie" data-mr="${r.id}:taglia" value="${esc(r.taglia||'')}" placeholder="—">`};
+  return `<h2>${esiste?'Ordine per il magazzino':'Nuovo ordine per il magazzino'}</h2><p class="lead">Ordine al fornitore senza acquirente: i pezzi che arrivano vengono caricati nell'inventario.</p>
+  <div class="card"><h3 style="margin-top:0">Ordine al fornitore</h3>
+   <div class="row"><label>Data dell'ordine<input type="date" data-mf="data" value="${esc(o.data)}"></label>
+   <label>Fornitore<select data-mf="fornitore"><option value="">— scegli —</option>${G().fornitori.map(x=>`<option ${x===o.fornitore?'selected':''}>${esc(x)}</option>`).join('')}<option value="__nuovo">+ Aggiungi un altro fornitore…</option></select></label>
+   <label>Arrivo previsto<input type="date" data-mf="dataArrivo" value="${esc(o.dataArrivo)}"></label></div>
+   <label>Note per il fornitore<textarea data-mf="note">${esc(o.note)}</textarea></label></div>
+  <div class="card"><h3 style="margin-top:0">Gadget da ordinare</h3>
+   ${G().catalogo.length?'':`<p class="muted">Prima aggiungi gli articoli nel <button class="btn link" data-nav2="catalogo">catalogo gadget</button>.</p>`}
+   <table><thead><tr><th>Articolo</th><th>Taglia</th><th>Quantità</th><th>Costo per noi cad. €</th><th></th></tr></thead><tbody>
+   ${rr.map(r=>{const cc=costoDi(gadgetById(r.gadgetId));return `<tr><td style="min-width:220px"><select data-mr="${r.id}:gadgetId">${opzArticolo(r.gadgetId)}</select></td><td style="min-width:80px">${opzTg(r)}</td><td><input type="number" min="1" data-mr="${r.id}:qta" value="${esc(r.qta)}" style="width:70px"></td><td><input type="number" min="0" step="0.01" data-mr="${r.id}:costo" value="${esc(vuoto(r.costo)?'':r.costo)}" placeholder="${cc!==null?esc(String(cc).replace('.',',')):'—'}" style="width:90px"></td><td><button class="btn sm bad" data-mdel="${r.id}">✕</button></td></tr>`}).join('')}
+   </tbody></table><datalist id="taglie">${G().taglie.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+   <button class="btn" data-act="add-rigamag" style="margin-top:8px">+ Aggiungi articolo</button>
+   <p style="margin:10px 0 0"><b id="omTot">${totQ} pezzi · costo ${eur(totC)}</b> <span class="muted" style="font-size:12.5px">Se il costo è vuoto vale quello del catalogo (in grigio); se lo scrivi, aggiorna anche il catalogo.</span></p></div>
+  <div class="card"><h3 style="margin-top:0">Consegna dal fornitore</h3>
+   <div class="row"><label>Data di consegna<input type="date" data-mf="consegnaIl" value="${esc(o.consegnaIl)}"></label>
+   <label>Consegna<select data-mf="consegnaTipo"><option value="">— non ancora —</option><option value="totale" ${o.consegnaTipo==='totale'?'selected':''}>Totale</option><option value="parziale" ${o.consegnaTipo==='parziale'?'selected':''}>Parziale</option></select></label></div>
+   ${o.consegnaTipo==='parziale'&&omRighe(o).length?`<label style="margin-bottom:4px">Pezzi arrivati</label><table style="margin-bottom:10px"><thead><tr><th>Gadget</th><th>Ord.</th><th>Arrivati</th><th>Manca</th></tr></thead><tbody>${omRighe(o).map(r=>{const q=+r.qta||0,a=omArr(o,r);return `<tr><td>${esc(omDesc(r))}</td><td>${q}</td><td><input type="number" min="0" max="${q}" step="1" data-marr="${r.id}" value="${o.arrivati[r.id]??''}" placeholder="0" style="width:56px;padding:6px"></td><td data-mmanca="${r.id}">${q-a?`<b>${q-a}</b>`:'✓'}</td></tr>`}).join('')}</tbody></table>`:''}
+   <label>Note sulla consegna<textarea data-mf="consegnaNote">${esc(o.consegnaNote)}</textarea></label>
+   <p class="muted" style="font-size:12.5px;margin:4px 0 0">Al salvataggio i pezzi arrivati (tutti con la consegna totale, quelli scritti con la parziale) vengono caricati nell'inventario con la data di consegna. Se poi correggi qui, l'inventario si aggiorna.</p></div>
+  <div class="sticky">${esiste?`<button class="btn bad" data-act="del-ordmag" style="margin-right:auto">Elimina ordine</button>`:''}
+   <label class="chk" style="margin:0 8px 0 0"><input type="checkbox" id="fpCosto" ${fpCosto?'checked':''}> costo nel PDF</label><button class="btn" data-act="pdf-ordmag">PDF per il fornitore</button>
+   <button class="btn" data-act="annulla-ordmag">Annulla</button><button class="btn pri" data-act="salva-ordmag">Salva ordine</button></div>`;
+}
+function omAggTot(){const o=bozzaM,e=document.getElementById('omTot');if(!e)return;e.textContent=omRighe(o).reduce((n,r)=>n+(+r.qta||0),0)+' pezzi · costo '+eur(omRighe(o).reduce((t,r)=>t+(+r.qta||0)*(omCosto(r)||0),0))}
+function salvaOrdMag(){
+  const o=bozzaM;o.righe=o.righe.filter(r=>r.gadgetId);
+  if(!o.righe.length){alert('Aggiungi almeno un articolo.');return}
+  if(o.righe.some(r=>!(+r.qta>0))){alert('Scrivi la quantità di ogni articolo.');return}
+  o.righe.forEach(r=>{r.qta=parseInt(r.qta)||1;if(!vuoto(r.costo)){r.costo=num(r.costo);const x=gadgetById(r.gadgetId);if(x)x.costo=r.costo}else r.costo=''});
+  Object.keys(o.arrivati||{}).forEach(k=>{if(!o.righe.some(r=>r.id===k))delete o.arrivati[k]});
+  let msg='Ordine salvato';
+  if(o.consegnaTipo&&!o.consegnaIl)o.consegnaIl=oggi();
+  if(o.consegnaTipo==='parziale'&&o.righe.every(r=>omArr(o,r)>=r.qta)){o.consegnaTipo='totale';msg='Sono arrivati tutti i pezzi: consegna segnata come totale e caricata in inventario'}
+  else if(o.consegnaTipo)msg='Ordine salvato e pezzi arrivati caricati in inventario';
+  const l=OM(),i=l.findIndex(x=>x.id===o.id);if(i>=0)l[i]=o;else l.push(o);
+  omSync(o);salva(msg);bozzaM=null;dirty=false;go('magazzino');
+}
+function pdfOrdMag(){
+  const o=bozzaM,c=fpCosto,rr=omRighe(o);const tot=rr.reduce((t,r)=>t+(+r.qta||0)*(omCosto(r)||0),0);
+  stampa('Ordine '+(o.fornitore||'fornitore')+' '+dataIt(o.data).replace(/\//g,'-'),`<h1>Ordine al fornitore</h1><p class="sub">L'Arca di Natalia · ${esc(o.fornitore||'')} · ordine del ${dataIt(o.data)}${o.dataArrivo?' · arrivo previsto '+dataIt(o.dataArrivo):''}</p>
+  <table><thead><tr><th>Articolo</th><th>Taglia</th><th>Pezzi</th>${c?'<th style="text-align:right">Costo cad.</th><th style="text-align:right">Costo</th>':''}</tr></thead><tbody>${rr.map(r=>{const x=gadgetById(r.gadgetId),k=omCosto(r);return `<tr><td>${esc(nomeGadget(x))}</td><td>${esc(r.taglia||'—')}</td><td>${r.qta}</td>${c?`<td style="text-align:right">${k===null?'—':eur(k)}</td><td style="text-align:right">${k===null?'—':eur(k*r.qta)}</td>`:''}</tr>`}).join('')}
+  <tr><td colspan="2"><b>Totale</b></td><td><b>${rr.reduce((n,r)=>n+(+r.qta||0),0)}</b></td>${c?`<td></td><td style="text-align:right"><b>${eur(tot)}</b></td>`:''}</tr></tbody></table>
+  ${o.note?'<h2>Note</h2>'+kv([['Note per il fornitore',o.note]]):''}
+  ${o.consegnaTipo?'<h2>Consegna</h2>'+kv([['Consegna',(o.consegnaTipo==='totale'?'Totale':'Parziale')+(o.consegnaIl?' il '+dataIt(o.consegnaIl):'')],o.consegnaTipo==='parziale'?['Pezzi arrivati',rr.map(r=>omDesc(r)+': '+omArr(o,r)+' di '+r.qta).join('\n')]:null,['Note sulla consegna',o.consegnaNote]]):''}`);
+}
+
 /* ====== COMUNICAZIONI FORNITORI ====== */
 /* riepilogo da ordinare: somma per articolo e taglia */
 let fpForn='',fpCosto=false;
@@ -887,6 +961,7 @@ function vFornitori(){
   const arrivi=g.ordini.filter(o=>!o.presenteInSede&&o.forn&&o.forn.dataArrivo&&o.forn.dataArrivo>oggi());
   return `<h2>Comunicazioni ai fornitori</h2><p class="lead">Gadget non presenti in sede, raggruppati per fornitore. Quando il fornitore conferma, segna la data di arrivo nell'ordine.</p>
   ${boxDaOrdinare()}
+  ${(()=>{const l=OM().filter(o=>o.consegnaTipo!=='totale');return l.length?`<div class="card"><h3 style="margin-top:0">Ordini per il magazzino in attesa</h3><table><thead><tr><th>Data</th><th>Fornitore</th><th>Articoli</th><th>Stato</th></tr></thead><tbody>${l.map(o=>{const st=omStato(o);return `<tr class="click" data-ordmag="${o.id}"><td>${dataIt(o.data)}</td><td>${esc(o.fornitore||'—')}</td><td>${esc(omRighe(o).map(r=>(r.qta>1?r.qta+' × ':'')+omDesc(r)).join(', '))}</td><td><span class="badge b-${st[0]}">${esc(st[1])}</span></td></tr>`}).join('')}</tbody></table></div>`:''})()}
   ${Object.keys(per).length?Object.keys(per).sort().map(k=>{const testo=per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return '- '+(prep.length?prep:o.righe).map(descRiga).join(', ')+(o.forn.note?' (note: '+o.forn.note+')':'')}).join('\n');
    return `<div class="card"><div class="bar"><h3 style="margin:0">${esc(k)}</h3><span><button class="btn sm noprint" data-pdfforn="${esc(k)}">PDF</button> <button class="btn sm noprint" data-copia="${esc(testo)}">Copia elenco</button></span></div><table><thead><tr><th>Ordine</th><th>Acquirente</th><th>Da preparare</th><th>Note per il fornitore</th><th>Arrivo</th></tr></thead><tbody>
    ${per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return `<tr class="click" data-open="${o.id}"><td>${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${prep.length?esc(prep.map(descRiga).join(', ')):'<span class="badge b-warn">nessun gadget selezionato</span>'}</td><td>${esc(o.forn.note)}</td><td>${o.forn.dataArrivo?dataIt(o.forn.dataArrivo):'<span class="muted">da definire</span>'}${o.forn.consegnaTipo?`<br><span class="badge b-warn">${esc(testoCons(o.forn))}</span>${o.forn.consegnaTipo==='parziale'?`<div class="muted" style="font-size:12px">mancano ${righeForn(o).reduce((n,r)=>n+(+r.qta||1)-arrRiga(o,r),0)} pezzi</div>`:''}${o.forn.consegnaNote?`<div class="muted" style="font-size:12px">${esc(o.forn.consegnaNote)}</div>`:''}`:''}</td></tr>`}).join('')}</tbody></table></div>`}).join(''):'<div class="card empty">Nessun ordine in attesa dei fornitori.</div>'}
@@ -969,6 +1044,7 @@ function vInventario(){
    </div>
    <datalist id="taglie">${G().taglie.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
    <label>Note<input type="text" id="iNote" value="${esc(f.note)}"></label>
+   ${e&&e.ordMag?`<div class="warnbar">Questo carico viene da un <button class="btn link" data-ordmag="${e.ordMag}">ordine per il magazzino</button>: se lo cambi qui, al prossimo salvataggio dell'ordine verrà rifatto. Meglio correggere l'ordine.</div>`:''}
    <button class="btn pri" data-act="inv-salva">${e?'Salva modifica':'Aggiungi'}</button> ${e?`<button class="btn" data-act="inv-annulla">Annulla</button> <button class="btn bad" data-invdel="${e.id}" style="margin-left:12px">Elimina questo movimento</button>`:''}
   </div>
   <div class="card" style="padding:10px 12px"><input type="search" id="cercaI" placeholder="Cerca per articolo, colore, fantasia, taglia, note…" value="${esc(cercaI)}" style="margin-bottom:8px">${l.length?'<p class="muted" style="margin:0 0 6px;font-size:13px">Tocca una riga per modificarla o eliminarla.</p>':''}
@@ -1478,6 +1554,11 @@ function vDati(){
 const app=document.getElementById('app');
 app.addEventListener('input',e=>{
   const t=e.target;
+  if(vista==='ordmag'&&bozzaM&&t.tagName!=='SELECT'){
+    if(t.dataset.mr){const[id,k]=t.dataset.mr.split(':');const r=bozzaM.righe.find(x=>x.id===id);if(r){r[k]=t.value;omAggTot()}return}
+    if(t.dataset.mf){bozzaM[t.dataset.mf]=t.value;return}
+    if(t.dataset.marr){const r=bozzaM.righe.find(x=>x.id===t.dataset.marr);if(r){const q=+r.qta||0;const v=t.value===''?'':Math.max(0,Math.min(q,Math.round(+t.value)||0));bozzaM.arrivati[r.id]=v;const c=document.querySelector(`[data-mmanca="${r.id}"]`);if(c)c.innerHTML=q-(+v||0)?`<b>${q-(+v||0)}</b>`:'✓'}return}
+  }
   if(t.id==='cerca'){cerca=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cerca');n.focus();n.setSelectionRange(pos,pos);return}
   if(t.id==='cercaI'){cercaI=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaI');n.focus();n.setSelectionRange(pos,pos);return}
   if(vista==='evento'&&bozzaE){
@@ -1503,6 +1584,11 @@ function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare
   bozza.righe.forEach(r=>{const c=app.querySelector(`[data-prep="${r.id}"]`);if(c&&c.nextSibling)c.nextSibling.textContent=' '+descRiga(r)});
 }
 app.addEventListener('change',e=>{
+  if(vista==='ordmag'&&bozzaM&&e.target.tagName==='SELECT'){const t=e.target;
+    if(t.dataset.mf==='fornitore'&&t.value==='__nuovo'){const v=aggiungiAElenco(G().fornitori,'Nome del nuovo fornitore:');bozzaM.fornitore=v||bozzaM.fornitore;render();return}
+    if(t.dataset.mf){bozzaM[t.dataset.mf]=t.value;if(t.dataset.mf==='consegnaTipo')render();return}
+    if(t.dataset.mr){const[id,k]=t.dataset.mr.split(':');const r=bozzaM.righe.find(x=>x.id===id);if(r){r[k]=t.value;if(k==='gadgetId'){const x=gadgetById(t.value);if(x&&x.taglie&&x.taglie.length&&!x.taglie.includes(r.taglia))r.taglia='';render()}else omAggTot()}return}
+  }
   if(e.target.dataset.pitutti){const c=e.target.dataset.pitutti;document.querySelectorAll(`#pdfInv [data-pi="${c}"]`).forEach(i=>i.checked=e.target.checked);return}
   if(e.target.dataset.pi){const c=e.target.dataset.pi;const all=[...document.querySelectorAll(`#pdfInv [data-pi="${c}"]`)];document.querySelector(`#pdfInv [data-pitutti="${c}"]`).checked=all.every(i=>i.checked);return}
   if(vista==='scadenze'&&['sTipo','sSpecie','sAl'].includes(e.target.id)){({sTipo:v=>sTipo=v,sSpecie:v=>sSpecie=v,sAl:v=>sAl=v})[e.target.id](e.target.value);render();return}
@@ -1548,9 +1634,11 @@ app.addEventListener('change',e=>{
   if(t.dataset.prep){const s=new Set(bozza.forn.daPreparare);t.checked?s.add(t.dataset.prep):s.delete(t.dataset.prep);bozza.forn.daPreparare=[...s];render();return}
 });
 app.addEventListener('click',e=>{
-  const t=e.target.closest('button,img[data-fotoapri],[data-open],[data-acqopen],[data-animale],[data-evento],tr[data-invedit],[data-filtro],li[data-acq]');if(!t)return;
+  const t=e.target.closest('button,img[data-fotoapri],[data-open],[data-ordmag],[data-acqopen],[data-animale],[data-evento],tr[data-invedit],[data-filtro],li[data-acq]');if(!t)return;
   if(t.dataset.nav2){if(!esciOrdine())return;go(t.dataset.nav2);return}
   if(t.dataset.open){go('ordine',t.dataset.open);return}
+  if(t.dataset.ordmag){go('ordmag',t.dataset.ordmag);return}
+  if(t.dataset.mdel&&bozzaM){bozzaM.righe=bozzaM.righe.filter(r=>r.id!==t.dataset.mdel);delete bozzaM.arrivati[t.dataset.mdel];dirty=true;render();return}
   if(t.dataset.acqopen){go('acquirente',t.dataset.acqopen);return}
   if(t.dataset.animale){go('animale',t.dataset.animale);return}
   if(t.dataset.evento){go('evento',t.dataset.evento);return}
@@ -1590,7 +1678,7 @@ app.addEventListener('click',e=>{
   ({
    'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
    'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
-   'salva-ordine':salvaOrdine,'pdf-daordinare':pdfDaOrdinare,'pdf-forn-ordine':()=>pdfComForn(bozza.forn.fornitore||'(fornitore non indicato)',[bozza]),'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
+   'salva-ordine':salvaOrdine,'nuovo-ordmag':()=>go('ordmag',null),'add-rigamag':()=>{bozzaM.righe.push({id:uid(),gadgetId:'',taglia:'',qta:1,costo:''});dirty=true;render()},'salva-ordmag':salvaOrdMag,'pdf-ordmag':pdfOrdMag,'annulla-ordmag':()=>{if(esciOrdine())go('magazzino')},'del-ordmag':()=>{if(confirm('Eliminare questo ordine? I pezzi caricati in inventario con questo ordine verranno tolti.')){G().ordiniMag=OM().filter(x=>x.id!==bozzaM.id);G().inventario=G().inventario.filter(v=>v.ordMag!==bozzaM.id);bozzaM=null;dirty=false;salva('Ordine eliminato');go('magazzino')}},'pdf-daordinare':pdfDaOrdinare,'pdf-forn-ordine':()=>pdfComForn(bozza.forn.fornitore||'(fornitore non indicato)',[bozza]),'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
    'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
    'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
    'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
@@ -1613,9 +1701,9 @@ app.addEventListener('click',e=>{
 });
 app.addEventListener('keydown',e=>{if((e.target.id==='pNome'||e.target.id==='pNote')&&e.key==='Enter'){e.preventDefault();addPartecipante()}});
 window.addEventListener('beforeunload',e=>{if((vista==='ordine'&&bozza||vista==='animale'&&bozzaA||vista==='evento'&&bozzaE)&&dirty){e.preventDefault();e.returnValue=''}});
-function esciOrdine(){if((vista==='ordine'&&bozza||vista==='animale'&&bozzaA||vista==='evento'&&bozzaE)&&dirty&&!confirm('Hai modifiche non salvate. Uscire senza salvare?'))return false;bozza=null;bozzaA=null;bozzaE=null;dirty=false;return true}
-app.addEventListener('input',e=>{if((vista==='ordine'||vista==='evento'||vista==='animale'&&e.target.id!=='cercaAn')&&e.target.id!=='cercaAcq')dirty=true},true);
-app.addEventListener('change',e=>{if((vista==='ordine'||vista==='animale'||vista==='evento')&&e.target.id!=='cercaAcq')dirty=true},true);
+function esciOrdine(){if((vista==='ordmag'&&bozzaM||vista==='ordine'&&bozza||vista==='animale'&&bozzaA||vista==='evento'&&bozzaE)&&dirty&&!confirm('Hai modifiche non salvate. Uscire senza salvare?'))return false;bozza=null;bozzaA=null;bozzaE=null;bozzaM=null;dirty=false;return true}
+app.addEventListener('input',e=>{if((vista==='ordine'||vista==='ordmag'||vista==='evento'||vista==='animale'&&e.target.id!=='cercaAn')&&e.target.id!=='cercaAcq')dirty=true},true);
+app.addEventListener('change',e=>{if((vista==='ordine'||vista==='ordmag'||vista==='animale'||vista==='evento')&&e.target.id!=='cercaAcq')dirty=true},true);
 
 /* ====== AVVIO ====== */
 (async()=>{
