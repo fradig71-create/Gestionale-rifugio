@@ -824,11 +824,45 @@ function salvaOrdine(){
 }
 
 /* ====== COMUNICAZIONI FORNITORI ====== */
+/* riepilogo da ordinare: somma per articolo e taglia */
+let fpForn='',fpCosto=true;
+function daOrdinare(){
+  const l=G().ordini.filter(o=>!o.presenteInSede&&!arrivato(o)&&(!fpForn||((o.forn&&o.forn.fornitore)||'')===fpForn));
+  const per={};let pezzi=0,costo=0,manca=0;
+  l.forEach(o=>{const prep=o.righe.filter(r=>rigaValida(r)&&((o.forn&&o.forn.daPreparare)||[]).includes(r.id));(prep.length?prep:o.righe.filter(rigaValida)).forEach(r=>{
+    const x0=r.gadgetId&&gadgetById(r.gadgetId);const k=(r.gadgetId||descRiga(Object.assign({},r,{taglia:'',qta:1})))+'|'+(r.taglia||'');
+    const x=per[k]=per[k]||{desc:descRiga(Object.assign({},r,{taglia:'',qta:1})),tipo:x0?x0.tipo:'',taglia:r.taglia||'',gid:x0?r.gadgetId:'',q:0,costo:0,manca:0};
+    const q=+r.qta||1;x.q+=q;pezzi+=q;const c=costoRiga(r);if(c===null){x.manca+=q;manca+=q}else{x.costo+=q*c;costo+=q*c}})});
+  const ORD=['XS','S','M','L','XL','XXL','3XL'];const ti=t=>{const i=ORD.indexOf(t);return i<0?99:i};
+  const righe=Object.values(per).sort((a,b)=>a.desc.localeCompare(b.desc)||ti(a.taglia)-ti(b.taglia)||a.taglia.localeCompare(b.taglia));
+  return {ordini:l,righe,pezzi,costo,manca};
+}
+function boxDaOrdinare(){
+  const forn=[...new Set(G().ordini.filter(o=>!o.presenteInSede&&!arrivato(o)).map(o=>(o.forn&&o.forn.fornitore)||''))].filter(Boolean).sort();
+  const d=daOrdinare();if(!d.ordini.length&&!fpForn)return '';
+  const gids=[...new Set(d.righe.map(r=>r.gid).filter(Boolean))];
+  return `<div class="card"><h3 style="margin-top:0">Totale da ordinare</h3><p class="muted" style="margin-top:0">La somma dei gadget di tutti gli ordini non in sede e non ancora arrivati (solo quelli spuntati in "Cose da preparare", se ce ne sono), divisa per articolo e taglia.</p>
+   <div class="row" style="align-items:flex-end"><label>Fornitore<select id="fpForn"><option value="">Tutti</option>${forn.map(f=>`<option ${f===fpForn?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
+   <div><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="fpCosto" ${fpCosto?'checked':''}> Metti nel PDF il costo per noi</label></div>
+   <div><button class="btn pri" data-act="pdf-daordinare" style="margin-bottom:10px" ${d.righe.length?'':'disabled'}>PDF totale da ordinare</button></div></div>
+   ${d.righe.length?`<table><thead><tr><th>Articolo</th><th>Taglia</th><th>Pezzi</th><th style="text-align:right">Costo</th></tr></thead><tbody>${d.righe.map(r=>`<tr><td>${esc(r.desc)}</td><td>${esc(r.taglia||'—')}</td><td>${r.q}</td><td style="text-align:right">${r.manca===r.q?'—':eur(r.costo)+(r.manca?' ⚠':'')}</td></tr>`).join('')}
+    <tr><td colspan="2"><b>Totale</b></td><td><b>${d.pezzi}</b></td><td style="text-align:right"><b>${eur(d.costo)}</b>${d.manca?' ⚠':''}</td></tr></tbody></table>
+   ${d.manca?`<div class="warnbar">${d.manca} pezz${d.manca===1?'o è':'i sono'} senza costo per noi: il totale è incompleto. Scrivilo qui sotto.</div>`:''}
+   ${gids.length?`<label style="margin:10px 0 4px">Costo per noi cad. (si salva nel catalogo; se in un ordine hai scritto un costo diverso, per quell'ordine vale quello)</label><div class="row">${gids.map(id=>{const x=gadgetById(id);return `<label style="flex:1 1 240px">${esc(nomeGadget(x))}<input type="number" min="0" step="0.01" data-costocat="${id}" value="${esc(vuoto(x.costo)?'':x.costo)}" placeholder="costo cad. €"></label>`}).join('')}</div>`:''}`:'<p class="muted">Niente da ordinare per questo fornitore.</p>'}
+  </div>`;
+}
+function pdfDaOrdinare(){
+  const d=daOrdinare();const c=fpCosto;
+  stampa('Da ordinare '+(fpForn||'tutti i fornitori')+' '+dataIt(oggi()).replace(/\//g,'-'),`<h1>Totale da ordinare</h1><p class="sub">L'Arca di Natalia · ${fpForn?'fornitore '+esc(fpForn):'tutti i fornitori'} · ${dataIt(oggi())} · ${d.ordini.length} ordin${d.ordini.length===1?'e':'i'}</p>
+  <table><thead><tr><th>Articolo</th><th>Taglia</th><th>Pezzi</th>${c?'<th style="text-align:right">Costo cad.</th><th style="text-align:right">Costo</th>':''}</tr></thead><tbody>${d.righe.map(r=>`<tr><td>${esc(r.desc)}</td><td>${esc(r.taglia||'—')}</td><td>${r.q}</td>${c?`<td style="text-align:right">${r.manca===r.q?'—':eur(r.costo/(r.q-r.manca))}</td><td style="text-align:right">${r.manca===r.q?'—':eur(r.costo)}</td>`:''}</tr>`).join('')}
+  <tr><td colspan="2"><b>Totale</b></td><td><b>${d.pezzi}</b></td>${c?`<td></td><td style="text-align:right"><b>${eur(d.costo)}</b></td>`:''}</tr></tbody></table>${c&&d.manca?`<p>${d.manca} pezzi senza costo indicato.</p>`:''}`);
+}
 function vFornitori(){
   const g=G();const aperti=g.ordini.filter(o=>!o.presenteInSede&&!arrivato(o));
   const per={};aperti.forEach(o=>{const k=(o.forn&&o.forn.fornitore)||'(fornitore non indicato)';(per[k]=per[k]||[]).push(o)});
   const arrivi=g.ordini.filter(o=>!o.presenteInSede&&o.forn&&o.forn.dataArrivo&&o.forn.dataArrivo>oggi());
   return `<h2>Comunicazioni ai fornitori</h2><p class="lead">Gadget non presenti in sede, raggruppati per fornitore. Quando il fornitore conferma, segna la data di arrivo nell'ordine.</p>
+  ${boxDaOrdinare()}
   ${Object.keys(per).length?Object.keys(per).sort().map(k=>{const testo=per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return '- '+(prep.length?prep:o.righe).map(descRiga).join(', ')+(o.forn.note?' (note: '+o.forn.note+')':'')}).join('\n');
    return `<div class="card"><div class="bar"><h3 style="margin:0">${esc(k)}</h3><button class="btn sm noprint" data-copia="${esc(testo)}">Copia elenco</button></div><table><thead><tr><th>Ordine</th><th>Acquirente</th><th>Da preparare</th><th>Note per il fornitore</th><th>Arrivo</th></tr></thead><tbody>
    ${per[k].map(o=>{const prep=o.righe.filter(r=>(o.forn.daPreparare||[]).includes(r.id));return `<tr class="click" data-open="${o.id}"><td>${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${prep.length?esc(prep.map(descRiga).join(', ')):'<span class="badge b-warn">nessun gadget selezionato</span>'}</td><td>${esc(o.forn.note)}</td><td>${o.forn.dataArrivo?dataIt(o.forn.dataArrivo):'<span class="muted">da definire</span>'}</td></tr>`}).join('')}</tbody></table></div>`}).join(''):'<div class="card empty">Nessun ordine in attesa dei fornitori.</div>'}
@@ -1459,11 +1493,13 @@ app.addEventListener('change',e=>{
   if(['fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl'].includes(t.id)){({tDal:v=>tDal=v,tAl:v=>tAl=v,fProv:v=>fProv=v,fCastr:v=>fCastr=v,fVita:v=>fVita=v,fAnno:v=>fAnno=v,fCodice:v=>fCodice=v,fChip:v=>fChip=v})[t.id](t.value);render();return}
   if(t.id==='vDal'||t.id==='vAl'){if(t.value){if(t.id==='vDal')vDal=t.value;else vAl=t.value;render()}return}
   if(t.id==='vPagati'){vPagati=t.checked;render();return}
+  if(t.id==='fpForn'){fpForn=t.value;render();return}
+  if(t.id==='fpCosto'){fpCosto=t.checked;return}
   if(t.dataset.gfoto&&t.files[0]){const x=gadgetById(t.dataset.gfoto);riduci(t.files[0]).then(async d=>{const id='f'+uid();await fotoMetti(id,d);x.fotoId=id;fotoPulisci();salva('Foto aggiunta');render()},e=>alert('Non riesco a leggere la foto: '+e.message));return}
   if(t.id==='fotoIn'&&t.files.length){aggiungiFoto([...t.files]);t.value='';return}
   if(t.id==='impFile'&&t.files[0]){importa(t.files[0]);t.value='';return}
   if(t.dataset.prezzodef!==undefined){const g=G();g.prezziTipo=g.prezziTipo||{};if(t.value==='')delete g.prezziTipo[t.dataset.prezzodef];else g.prezziTipo[t.dataset.prezzodef]=num(t.value);salva('Prezzo salvato');return}
-  if(t.dataset.costocat){const x=gadgetById(t.dataset.costocat);if(x){x.costo=t.value===''?'':num(t.value);salva('Costo salvato');if(vista==='vendite')render()}return}
+  if(t.dataset.costocat){const x=gadgetById(t.dataset.costocat);if(x){x.costo=t.value===''?'':num(t.value);salva('Costo salvato');if(vista==='vendite'||vista==='fornitori')render()}return}
   if(t.dataset.prezzo){const x=gadgetById(t.dataset.prezzo);x.prezzo=t.value===''?'':num(t.value);salva('Prezzo salvato');return}
   if(vista==='animale'&&t.dataset.multi&&multi){t.checked?multi.ids.add(t.dataset.multi):multi.ids.delete(t.dataset.multi);render();return}
   if(vista==='animale'&&t.id==='aGruppo'&&bozzaA){bozzaA.gruppo=t.checked;dirty=true;render();return}
@@ -1528,7 +1564,7 @@ app.addEventListener('click',e=>{
   ({
    'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
    'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
-   'salva-ordine':salvaOrdine,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
+   'salva-ordine':salvaOrdine,'pdf-daordinare':pdfDaOrdinare,'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
    'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
    'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
    'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
