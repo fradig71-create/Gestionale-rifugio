@@ -93,7 +93,7 @@ tr.click:hover td{background:var(--soft)}
 .hero{text-align:center;margin-bottom:16px}
 .hero h1{font-size:30px;margin:0;color:#5a2a05;letter-spacing:.01em}
 .hero p{margin:2px 0 0;color:#6b3510;font-size:15px}
-.porte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;width:100%;max-width:1100px}
+.porte{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;width:100%;max-width:1100px}
 .porta{all:unset;box-sizing:border-box;cursor:pointer;background:#fff7ef;border:2px solid #f39a4c;border-radius:16px;padding:14px 16px;text-align:center;box-shadow:0 6px 18px rgba(190,110,40,.12);transition:transform .12s,box-shadow .12s}
 .porta:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(190,110,40,.2);border-color:#f0a66a}
 .porta:focus-visible{outline:3px solid #e8893c;outline-offset:3px}
@@ -155,6 +155,8 @@ tr.click:hover td{background:var(--soft)}
   <div class="grp">Eventi</div>
   <button data-nav="eventi">Eventi standard</button>
   <button data-nav="workday">Workday</button>
+  <div class="grp">Rifugio</div>
+  <button data-nav="costi">Costi</button>
   <div class="grp">Sistema</div>
   <button data-nav="impostazioni">Elenchi e impostazioni</button>
   <button data-nav="dati">Salvataggio e backup</button>
@@ -173,7 +175,7 @@ const COLORI_BASE=['Nero','Verde','Rosso','Beige','Bianco','Borgogna'];
 const FORNITORI_BASE=['Papillon','Tipografia Pappalardo'];
 const FANTASIE_BASE=['Semu i stissi','Willy','Gelsomina scorreggia','Zucchero','Gelsomina abbraccio','Mario'];
 const TAGLIE=['XS','S','M','L','XL','XXL','XXXL','Bambino','Taglia unica'];
-function nuovoDB(){return{versione:1,salvatoIl:null,
+function nuovoDB(){return{versione:1,salvatoIl:null,costi:{righe:[]},
   gadget:{prezziTipo:{'T-shirt':22,'Maglietta a manica lunga':25,'Felpa':35,'Grembiule da cucina':15,'Shopper':12},tipi:[...TIPI_BASE],colori:[...COLORI_BASE],fantasie:[...FANTASIE_BASE],corrieri:['Paccofacile','Posta'],speseSpedDefault:10,taglie:[...TAGLIE],inventario:[],ordiniMag:[],fornitori:[...FORNITORI_BASE],catalogo:[],acquirenti:[],ordini:[]},
   animali:{specie:['Maiale','Mucca','Oca','Anatra','Gallo','Gallina','Coniglio','Capra','Pecora','Asino','Cane','Gatto'],provenienze:['Sequestro con maltrattamento','Sequestro','Ritrovamento casuale','Ceduta'],schede:[]},eventi:{tipi:['Visita e pranzo','Visita e cena','Cena e film','Visita'],noteRapide:['Bambini sotto i 5 anni offerta libera'],elenco:[]}}}
 let D;
@@ -276,7 +278,7 @@ async function ricollega(){
   try{const p=await fileHandle.requestPermission({mode:'readwrite'});filePermesso=p==='granted';if(filePermesso)await adottaFile(false);statoSalv();render()}catch(e){alert('Errore: '+e.message)}
 }
 async function scollega(){if(!confirm('Scollegare il file? I dati restano nel browser e nel file, ma da ora si salverà solo nel browser.'))return;fileHandle=null;filePermesso=false;await idbSet(null);statoSalv();render()}
-function migra(x){const b=nuovoDB();x.gadget=Object.assign(b.gadget,x.gadget||{});x.animali=Object.assign(b.animali,x.animali||{});x.eventi=Object.assign(b.eventi,x.eventi||{});return x}
+function migra(x){const b=nuovoDB();x.costi=Object.assign({righe:[]},x.costi||{});x.gadget=Object.assign(b.gadget,x.gadget||{});x.animali=Object.assign(b.animali,x.animali||{});x.eventi=Object.assign(b.eventi,x.eventi||{});return x}
 function esporta(){
   const b=new Blob([JSON.stringify(conFoto())],{type:'application/json'});const a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download='arca-natalia-backup-'+oggi()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
@@ -521,19 +523,19 @@ function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false
 function render(){
   document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='ordmag'&&b.dataset.nav==='magazzino')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
   document.body.classList.toggle('home',vista==='home');
-  const V={vendite:vVendite,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,magazzino:vMagazzino,fornpag:vFornPag,ordmag:vOrdMag,impostazioni:vImpostazioni,dati:vDati}[vista];
+  const V={vendite:vVendite,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,magazzino:vMagazzino,costi:vCosti,fornpag:vFornPag,ordmag:vOrdMag,impostazioni:vImpostazioni,dati:vDati}[vista];
   document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
   if(vista==='ordine')dopoOrdine();
   coloraSezioni();
 }
 /* colore per sezione nelle schermate di inserimento: striscia a sinistra e titolo colorato */
-const COLORI_SEZ=[['principali','#e8771a','🐾'],['foto','#d9487a','📷'],['caratter','#7b5cc4','💛'],['salute','#d0453a','❤️'],['prelievi','#5b6fd1','🧪'],['vaccini','#2f9a5c','💉'],['antiparass','#1f9aa0','🛡️'],['terapie','#c0392b','💊'],['castraz','#a0662b','✂️'],['decesso','#6f6a60','🕊️'],['acquirente','#2b6fb3','👤'],['ordinato','#e8771a','🛍️'],['gadget','#e8771a','🛍️'],['consegna','#1f9aa0','🚚'],['pagament','#2f9a5c','💶'],['fornitore','#7b5cc4','📦'],['partecipant','#2b6fb3','👥'],['menù','#2f9a5c','🍝'],['cucina','#2f9a5c','🍝'],['ordini','#e8771a','🛍️'],['evento','#e8771a','🍽️'],['incasso','#2f9a5c','💶'],['note','#a0662b','📝'],['specie','#2f9a5c','🐐'],['provenienz','#a0662b','🧭'],['colori','#d9487a','🎨'],['fantasie','#7b5cc4','✨'],['taglie','#1f9aa0','📏'],['spedi','#1f9aa0','🚚'],['dropbox','#2b6fb3','☁️'],['backup','#5b6fd1','💾'],['riepilogo','#6f6a60','📊'],['carico','#1f9aa0','📥'],['scarico','#d0453a','📤']];
+const COLORI_SEZ=[['cibo','#2f9a5c','🥕'],['acqua','#2b6fb3','💧'],['veterinar','#d0453a','🩺'],['manutenz','#a0662b','🔧'],['altro','#6f6a60','📦'],['principali','#e8771a','🐾'],['foto','#d9487a','📷'],['caratter','#7b5cc4','💛'],['salute','#d0453a','❤️'],['prelievi','#5b6fd1','🧪'],['vaccini','#2f9a5c','💉'],['antiparass','#1f9aa0','🛡️'],['terapie','#c0392b','💊'],['castraz','#a0662b','✂️'],['decesso','#6f6a60','🕊️'],['acquirente','#2b6fb3','👤'],['ordinato','#e8771a','🛍️'],['gadget','#e8771a','🛍️'],['consegna','#1f9aa0','🚚'],['pagament','#2f9a5c','💶'],['fornitore','#7b5cc4','📦'],['partecipant','#2b6fb3','👥'],['menù','#2f9a5c','🍝'],['cucina','#2f9a5c','🍝'],['ordini','#e8771a','🛍️'],['evento','#e8771a','🍽️'],['incasso','#2f9a5c','💶'],['note','#a0662b','📝'],['specie','#2f9a5c','🐐'],['provenienz','#a0662b','🧭'],['colori','#d9487a','🎨'],['fantasie','#7b5cc4','✨'],['taglie','#1f9aa0','📏'],['spedi','#1f9aa0','🚚'],['dropbox','#2b6fb3','☁️'],['backup','#5b6fd1','💾'],['riepilogo','#6f6a60','📊'],['carico','#1f9aa0','📥'],['scarico','#d0453a','📤']];
 const mixHex=(c,w,k)=>'#'+[1,3,5].map(i=>{const a=parseInt(c.substr(i,2),16),b=parseInt(w.substr(i,2),16);return Math.round(a*k+b*(1-k)).toString(16).padStart(2,'0')}).join('');
 /* nome dell'animale in un riquadro colorato, un colore per specie */
 const COL_SPECIE={Capra:'#e8771a',Pecora:'#2b6fb3',Maiale:'#d9487a',Mucca:'#7b5cc4',Oca:'#1f9aa0',Anatra:'#1f9aa0',Gallo:'#c0392b',Gallina:'#c0392b',Coniglio:'#a0662b',Asino:'#6f6a60',Cane:'#2f9a5c',Gatto:'#5b6fd1'};
 function colSpecie(s){if(COL_SPECIE[s])return COL_SPECIE[s];const p=['#e8771a','#2b6fb3','#d9487a','#7b5cc4','#1f9aa0','#2f9a5c','#a0662b','#5b6fd1'];let n=0;for(const ch of String(s||''))n=(n*31+ch.charCodeAt(0))%997;return p[n%p.length]}
 const pillA=a=>{const c=colSpecie(a.specie);return `<span class="pillA" style="background:${mixHex(c,'#ffffff',.18)};color:${mixHex(c,'#000000',.7)};border-color:${mixHex(c,'#ffffff',.45)}">${esc(nomeAnimale(a))}${a.gruppo?' · '+quanti(a):''}</span>`};
-const COLORI_PAG={animali:['#e8771a','🐾'],animale:['#e8771a','🐾'],scadenze:['#2f9a5c','💉'],ordini:['#e8771a','🛍️'],ordine:['#e8771a','🛍️'],fornitori:['#7b5cc4','📦'],magazzino:['#1f9aa0','📥'],fornpag:['#7b5cc4','🧾'],ordmag:['#1f9aa0','📥'],catalogo:['#d9487a','👕'],acquirenti:['#2b6fb3','👤'],acquirente:['#2b6fb3','👤'],inventario:['#1f9aa0','📋'],vendite:['#2f9a5c','💶'],eventi:['#e8771a','🍽️'],evento:['#e8771a','🍽️'],workday:['#a0662b','🛠️'],impostazioni:['#6f6a60','⚙️'],dati:['#5b6fd1','💾']};
+const COLORI_PAG={animali:['#e8771a','🐾'],animale:['#e8771a','🐾'],scadenze:['#2f9a5c','💉'],ordini:['#e8771a','🛍️'],ordine:['#e8771a','🛍️'],fornitori:['#7b5cc4','📦'],magazzino:['#1f9aa0','📥'],costi:['#d0453a','💶'],fornpag:['#7b5cc4','🧾'],ordmag:['#1f9aa0','📥'],catalogo:['#d9487a','👕'],acquirenti:['#2b6fb3','👤'],acquirente:['#2b6fb3','👤'],inventario:['#1f9aa0','📋'],vendite:['#2f9a5c','💶'],eventi:['#e8771a','🍽️'],evento:['#e8771a','🍽️'],workday:['#a0662b','🛠️'],impostazioni:['#6f6a60','⚙️'],dati:['#5b6fd1','💾']};
 function coloraSezioni(){
   if(vista==='home')return;
   const pg=COLORI_PAG[vista]||['#e8771a','📝'],form=['animale','ordine','evento','acquirente'].includes(vista);
@@ -593,6 +595,7 @@ function vHome(){
    <button class="porta" data-nav2="animali"><div class="ico"><svg width="135" height="52" aria-label="Impronte di animali" viewBox="0 0 156 60" fill="#7a3d12"><g transform="translate(4,8) rotate(-12 24 24)"><ellipse cx="24" cy="34" rx="12" ry="10"/><ellipse cx="9" cy="20" rx="4.5" ry="6"/><ellipse cx="18" cy="11" rx="4.5" ry="6.3"/><ellipse cx="30" cy="11" rx="4.5" ry="6.3"/><ellipse cx="39" cy="20" rx="4.5" ry="6"/></g><g transform="translate(58,4)"><path d="M18 4 C8 6 4 22 6 38 C7 48 12 52 17 50 C20 48 20 40 19 30 C18 20 20 10 18 4Z"/><path d="M24 4 C34 6 38 22 36 38 C35 48 30 52 25 50 C22 48 22 40 23 30 C24 20 22 10 24 4Z"/></g><g transform="translate(104,4) rotate(10 24 26)" stroke="#7a3d12" stroke-width="5" stroke-linecap="round" fill="none"><path d="M24 50 L24 30"/><path d="M24 30 L24 4"/><path d="M24 30 L6 12"/><path d="M24 30 L42 12"/><path d="M24 34 L24 34"/></g></svg></div><b>Animali</b><span>Le schede degli animali del rifugio</span><br><span class="tag">${(n=>n+' animal'+(n===1?'e':'i')+' in vita')(contaAnimali(D.animali.schede.filter(a=>!morto(a))))}</span></button>
    <button class="porta" data-nav2="ordini"><div class="ico">🛍️</div><b>Gadget solidali</b><span>Ordini, catalogo, inventario</span><br><span class="tag">${aperti} ordin${aperti===1?'e aperto':'i aperti'}</span></button>
    <button class="porta" data-nav2="fornpag"><div class="ico">🧾</div><b>Fornitori</b><span>Ordini, arrivi e pagamenti</span><br><span class="tag">${(()=>{const n=daArrivare().reduce((s,x)=>s+x.m,0);const dp=ordiniAiFornitori().reduce((s,x)=>s+Math.max(0,x.dov-x.pagImp),0)+FF().filter(f=>!f.pagataIl).reduce((s,f)=>s+(vuoto(f.importo)?0:num(f.importo)),0);return (n?n+' da arrivare':'niente da arrivare')+(dp?' · '+eur(dp)+' da pagare':'')})()}</span></button>
+   <button class="porta" data-nav2="costi"><div class="ico">💶</div><b>Costi</b><span>Cibo, acqua, veterinario, manutenzione</span><br><span class="tag">${(()=>{const m=oggi().slice(0,7);const t=C().righe.filter(r=>(r.data||'').startsWith(m)).reduce((s,r)=>s+(vuoto(r.importo)?0:num(r.importo)),0);return eur(t)+' questo mese'})()}</span></button>
    <button class="porta" data-nav2="eventi"><div class="ico">🍽️</div><b>Eventi</b><span>Eventi standard e workday</span><br><span class="tag">${(n=>n+' event'+(n===1?'o':'i')+' in programma')(D.eventi.elenco.filter(e=>e.data>=oggi()).length)}</span></button>
   </div>
   <div class="infogrid">${avvisi()}
@@ -1007,6 +1010,42 @@ function setPag(key,val){const[k,id,f]=key.split(':');const o=k==='o'?G().ordini
   const p=k==='o'?((o.forn=o.forn||{}).pag=o.forn.pag||{}):(o.pag=o.pag||{});p[f]=val;
   if(f==='pagato'&&val&&!p.il)p.il=oggi();if((f==='il'||f==='come')&&val)p.pagato=true;
   salva(p.pagato?'Pagamento salvato':'Salvato');render()}
+
+/* ====== COSTI DEL RIFUGIO ====== */
+const CAT_COSTI=[['cibo','Cibo','🥕'],['acqua','Acqua','💧'],['vet','Spese veterinarie','🩺'],['manut','Manutenzione','🔧'],['altro','Altro','📦']];
+const C=()=>D.costi||(D.costi={righe:[]});
+let cDal=oggi().slice(0,4)+'-01-01',cAl='',cCat='';
+const costiFiltrati=cat=>C().righe.filter(r=>(!cat||r.cat===cat)&&(!cDal||!r.data||r.data>=cDal)&&(!cAl||!r.data||r.data<=cAl));
+const totCosti=l=>l.reduce((t,r)=>t+(vuoto(r.importo)?0:num(r.importo)),0);
+function vCosti(){
+  const forn=[...new Set([...G().fornitori,...C().righe.map(r=>r.fornitore)].filter(Boolean))].sort();
+  const an=[...A().schede].sort((a,b)=>nomeAnimale(a).localeCompare(nomeAnimale(b)));
+  const tutte=costiFiltrati('');
+  const box=([k,t,ic])=>{const l=costiFiltrati(k).sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||''));
+   return `<div class="card"><h3 style="margin-top:0">${t} <span class="muted" style="font-weight:400;font-size:14px">· ${eur(totCosti(l))}</span></h3>
+   ${l.length?`<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Descrizione</th><th>Quantità</th><th>Importo €</th><th>Fornitore</th><th>Animale</th><th>Note</th><th></th></tr></thead><tbody>${l.map(r=>`<tr>
+    <td><input type="date" data-co="${r.id}:data" value="${esc(r.data||'')}"></td>
+    <td style="min-width:180px"><input type="text" data-co="${r.id}:descr" value="${esc(r.descr||'')}" placeholder="es. fieno, 20 balle"></td>
+    <td><input type="text" data-co="${r.id}:qta" value="${esc(r.qta??'')}" style="width:80px" placeholder="—"></td>
+    <td><input type="number" min="0" step="0.01" data-co="${r.id}:importo" value="${esc(vuoto(r.importo)?'':r.importo)}" style="width:100px"></td>
+    <td style="min-width:140px"><input type="text" list="costiForn" data-co="${r.id}:fornitore" value="${esc(r.fornitore||'')}"></td>
+    <td style="min-width:150px"><select data-co="${r.id}:animaleId"><option value="">—</option>${an.map(a=>`<option value="${a.id}" ${a.id===r.animaleId?'selected':''}>${esc(nomeAnimale(a))}${a.specie?' ('+esc(a.specie)+')':''}</option>`).join('')}</select></td>
+    <td style="min-width:140px"><input type="text" data-co="${r.id}:note" value="${esc(r.note||'')}"></td>
+    <td><button class="btn sm bad" data-codel="${r.id}">✕</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin:0 0 8px">Nessuna spesa${cDal||cAl?' nel periodo':''}.</p>`}
+   <button class="btn sm" data-coadd="${k}" style="margin-top:8px">+ Aggiungi riga</button></div>`};
+  return `<div class="bar"><div><h2>Costi</h2><p class="lead" style="margin:0">Le spese del rifugio divise per voce. Ogni modifica si salva da sola.</p></div><button class="btn" data-act="pdf-costi">PDF costi</button></div>
+  <datalist id="costiForn">${forn.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
+  <div class="card"><div class="row" style="align-items:flex-end"><label>Dal<input type="date" id="cDal" value="${esc(cDal)}"></label><label>Al<input type="date" id="cAl" value="${esc(cAl)}"></label>
+   <label>Voce<select id="cCat"><option value="">Tutte</option>${CAT_COSTI.map(([k,t])=>`<option value="${k}" ${k===cCat?'selected':''}>${t}</option>`).join('')}</select></label></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px">${CAT_COSTI.map(([k,t,ic])=>`<div class="stat" style="cursor:default;flex:1 1 140px"><b>${eur(totCosti(costiFiltrati(k)))}</b><span>${ic} ${t}</span></div>`).join('')}<div class="stat" style="cursor:default;flex:1 1 140px"><b>${eur(totCosti(tutte))}</b><span>Totale</span></div></div></div>
+  ${CAT_COSTI.filter(([k])=>!cCat||k===cCat).map(box).join('')}`;
+}
+function pdfCosti(){
+  const cats=CAT_COSTI.filter(([k])=>!cCat||k===cCat);const per=(cDal?'dal '+dataIt(cDal):'')+(cAl?' al '+dataIt(cAl):'');
+  stampa('Costi '+(per||'tutti'),`<h1>Costi del rifugio</h1><p class="sub">L'Arca di Natalia${per?' · '+per:''}</p>
+  <h2>Riepilogo</h2>${kv([...cats.map(([k,t])=>[t,eur(totCosti(costiFiltrati(k)))]),['Totale',eur(cats.reduce((s,[k])=>s+totCosti(costiFiltrati(k)),0))]])}
+  ${cats.map(([k,t])=>{const l=costiFiltrati(k).sort((a,b)=>(a.data||'').localeCompare(b.data||''));return l.length?`<h2>${t}</h2><table><thead><tr><th>Data</th><th>Descrizione</th><th>Quantità</th><th style="text-align:right">Importo</th><th>Fornitore</th><th>Animale</th><th>Note</th></tr></thead><tbody>${l.map(r=>{const a=r.animaleId&&A().schede.find(x=>x.id===r.animaleId);return `<tr><td>${dataIt(r.data)}</td><td>${esc(r.descr||'')}</td><td>${esc(r.qta??'')}</td><td style="text-align:right">${vuoto(r.importo)?'—':eur(num(r.importo))}</td><td>${esc(r.fornitore||'')}</td><td>${a?esc(nomeAnimale(a)):''}</td><td>${esc(r.note||'')}</td></tr>`}).join('')}<tr><td colspan="3"><b>Totale</b></td><td style="text-align:right"><b>${eur(totCosti(l))}</b></td><td colspan="3"></td></tr></tbody></table>`:''}).join('')}`,true);
+}
 
 /* ====== COMUNICAZIONI FORNITORI ====== */
 /* cosa deve ancora arrivare dai fornitori (ordini per acquirenti non arrivati + ordini per il magazzino non completi) */
@@ -1710,6 +1749,8 @@ function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare
 app.addEventListener('change',e=>{
   {const t=e.target;
    if(t.dataset.rarr||t.dataset.marr){render();return}
+   if(t.dataset.co){const[id,f]=t.dataset.co.split(':');const r=C().righe.find(x=>x.id===id);if(r){r[f]=f==='importo'?(t.value===''?'':num(t.value)):t.value;salva('Costo salvato');if(f==='importo'||f==='data')render()}return}
+   if(t.id==='cDal'||t.id==='cAl'||t.id==='cCat'){({cDal:v=>cDal=v,cAl:v=>cAl=v,cCat:v=>cCat=v})[t.id](t.value);render();return}
    if(t.dataset.fr){const[key,j,fl]=t.dataset.fr.split('|');const f=fattByKey(key);if(f&&f.righe&&f.righe[+j]){const r=f.righe[+j];r[fl]=['unit','iva','qta'].includes(fl)?(t.value===''?'':num(t.value)):t.value;
      if(fl==='descr'){const x=G().catalogo.find(g=>nomeGadget(g)===t.value);r.gadgetId=x?x.id:''}aggImportoF(f);salva('Fattura salvata');render()}return}
    if(t.dataset.ffl){const[id,f]=t.dataset.ffl.split(':');const ff=FF().find(x=>x.id===id);if(ff){let v=t.value;if(f==='fornitore'&&v==='__nuovo')v=aggiungiAElenco(G().fornitori,'Nome del nuovo fornitore:')||ff.fornitore||'';ff[f]=f==='importo'?(v===''?'':num(v)):v;if(f==='come'&&v&&!ff.pagataIl)ff.pagataIl=oggi();salva('Fattura salvata');render()}return}
@@ -1774,6 +1815,8 @@ app.addEventListener('click',e=>{
   if(t.dataset.nav2){if(!esciOrdine())return;go(t.dataset.nav2);return}
   if(t.dataset.open){go('ordine',t.dataset.open);return}
   if(t.dataset.ordmag){go('ordmag',t.dataset.ordmag);return}
+  if(t.dataset.coadd){C().righe.push({id:uid(),creato:new Date().toISOString(),cat:t.dataset.coadd,data:oggi(),descr:'',qta:'',importo:'',fornitore:'',animaleId:'',note:''});salva('Riga aggiunta');render();return}
+  if(t.dataset.codel){if(confirm('Togliere questa spesa?')){D.costi.righe=C().righe.filter(x=>x.id!==t.dataset.codel);salva('Spesa tolta');render()}return}
   if(t.dataset.fropen){fattAperta=fattAperta===t.dataset.fropen?null:t.dataset.fropen;render();return}
   if(t.dataset.fradd){const f=fattByKey(t.dataset.fradd);if(f){(f.righe=f.righe||[]).push({descr:'',taglia:'',qta:1,unit:'',iva:22});aggImportoF(f);salva('Articolo aggiunto');render()}return}
   if(t.dataset.frdel){const[key,j]=t.dataset.frdel.split('|');const f=fattByKey(key);if(f&&f.righe){f.righe.splice(+j,1);if(!f.righe.length)delete f.righe;else aggImportoF(f);salva('Articolo tolto');render()}return}
@@ -1824,7 +1867,7 @@ app.addEventListener('click',e=>{
   ({
    'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
    'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
-   'salva-ordine':salvaOrdine,'ffl-add':()=>{FF().push({id:uid(),fornitore:fpgForn||'',numero:'',data:oggi(),importo:'',pagataIl:'',come:'',note:''});salva('Fattura aggiunta');render()},'nuovo-ordmag':()=>go('ordmag',null),'add-rigamag':()=>{bozzaM.righe.push({id:uid(),gadgetId:'',taglia:'',qta:1,costo:''});dirty=true;render()},'salva-ordmag':salvaOrdMag,'pdf-ordmag':pdfOrdMag,'annulla-ordmag':()=>{if(esciOrdine())go('magazzino')},'del-ordmag':()=>{if(confirm('Eliminare questo ordine? I pezzi caricati in inventario con questo ordine verranno tolti.')){G().ordiniMag=OM().filter(x=>x.id!==bozzaM.id);G().inventario=G().inventario.filter(v=>v.ordMag!==bozzaM.id);bozzaM=null;dirty=false;salva('Ordine eliminato');go('magazzino')}},'pdf-daordinare':pdfDaOrdinare,'pdf-forn-ordine':()=>pdfComForn(bozza.forn.fornitore||'(fornitore non indicato)',[bozza]),'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
+   'salva-ordine':salvaOrdine,'pdf-costi':pdfCosti,'ffl-add':()=>{FF().push({id:uid(),fornitore:fpgForn||'',numero:'',data:oggi(),importo:'',pagataIl:'',come:'',note:''});salva('Fattura aggiunta');render()},'nuovo-ordmag':()=>go('ordmag',null),'add-rigamag':()=>{bozzaM.righe.push({id:uid(),gadgetId:'',taglia:'',qta:1,costo:''});dirty=true;render()},'salva-ordmag':salvaOrdMag,'pdf-ordmag':pdfOrdMag,'annulla-ordmag':()=>{if(esciOrdine())go('magazzino')},'del-ordmag':()=>{if(confirm('Eliminare questo ordine? I pezzi caricati in inventario con questo ordine verranno tolti.')){G().ordiniMag=OM().filter(x=>x.id!==bozzaM.id);G().inventario=G().inventario.filter(v=>v.ordMag!==bozzaM.id);bozzaM=null;dirty=false;salva('Ordine eliminato');go('magazzino')}},'pdf-daordinare':pdfDaOrdinare,'pdf-forn-ordine':()=>pdfComForn(bozza.forn.fornitore||'(fornitore non indicato)',[bozza]),'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
    'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
    'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
    'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
