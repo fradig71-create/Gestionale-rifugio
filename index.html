@@ -123,6 +123,8 @@ tr.click:hover td{background:var(--soft)}
 .avv.urg:hover{background:#fbdcd8}
 .home .homefoot{margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .home .homefoot button{all:unset;cursor:pointer;color:#4a2204;text-decoration:underline;font-size:14px}
+body.lettura #app .lett-no,body.lettura #app label.btn,body.lettura #app .sticky .btn:not([data-act^=pdf-]){display:none}
+body.lettura #app input:disabled,body.lettura #app select:disabled,body.lettura #app textarea:disabled{background:#faf7f2;color:#333;opacity:1}
 @media print{aside,.noprint,.sticky{display:none}main{padding:0}}
 .card.col{padding-top:0;overflow-x:auto;overflow-y:hidden;border-color:var(--cl)}
 .card.col>h3:first-child,.card.col>.bar:first-child{margin:0 -18px 12px!important;padding:10px 18px;background:var(--cb);color:var(--ct);border-bottom:2px solid var(--c)}
@@ -170,6 +172,11 @@ tr.click:hover td{background:var(--soft)}
    Un unico oggetto D, salvato nel browser (localStorage) e, se collegato, in un file .json nella cartella Dropbox.
    La struttura e' divisa per sezioni: D.gadget (catalogo, ordini, acquirenti, fornitori) e D.animali (per dopo). */
 const LS='arca-natalia-dati-v1';
+/* sola lettura: attivata aprendo il link con ?sola-lettura (resta su quel dispositivo); ?modifica la toglie */
+const LETT_LS='arca-natalia-lettura';
+(()=>{const q=new URLSearchParams(location.search);if(q.has('sola-lettura'))localStorage.setItem(LETT_LS,'1');if(q.has('modifica'))localStorage.removeItem(LETT_LS);
+  if(q.has('sola-lettura')||q.has('modifica')){q.delete('sola-lettura');q.delete('modifica');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:''))}})();
+const LETTURA=localStorage.getItem(LETT_LS)==='1';
 const TIPI_BASE=['T-shirt','Maglietta a manica lunga','Felpa','Grembiule da cucina','Shopper'];
 const COLORI_BASE=['Nero','Verde','Rosso','Beige','Bianco','Borgogna'];
 const FORNITORI_BASE=['Papillon','Tipografia Pappalardo'];
@@ -224,6 +231,7 @@ function apriFoto(id){const w=window.open('','_blank');if(w){w.document.write(`<
 /* ====== SALVATAGGIO ====== */
 let fileHandle=null,filePermesso=false,ultimoSalvFile=null,fileModif=null;
 function salva(msg){
+  if(LETTURA){statoSalv();return}
   D.salvatoIl=new Date().toISOString();
   try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){alert('Attenzione: non riesco a salvare nel browser. Fai subito un backup.')}
   if(dbxOn())dbxProgramma();else scriviFile();
@@ -360,7 +368,7 @@ function adotta(x){x=Object.assign({},x);delete x.foto;D=migra(x);try{localStora
 /* scrittura: parte poco dopo ogni salvataggio; se manca la rete riprova quando torna */
 function dbxProgramma(){if(!dbxOn())return;DBX.pend=true;dbxCfg();clearTimeout(dbxTimer);dbxTimer=setTimeout(dbxScrivi,700)}
 async function dbxScrivi(){
-  if(!dbxOn()||dbxStato==='conflitto')return;
+  if(LETTURA||!dbxOn()||dbxStato==='conflitto')return;
   if(dbxOccupato){dbxDiNuovo=true;return}
   dbxOccupato=true;dbxStato='sync';statoSalv();
   try{
@@ -379,10 +387,11 @@ async function dbxControlla(){
   if(!dbxOn()||dbxOccupato)return;
   try{
     const m=await dbxMeta(DBX.path);
+    if(!m&&LETTURA&&!dbxCercato){dbxCercato=true;const p=await dbxCercaFile();if(p){DBX.path=p;DBX.rev=null;dbxCfg();dbxOccupato=false;return dbxControlla()}}
     if(!m){dbxStato='mancante';statoSalv();render();return} // il file non c'e': non ne creo uno nuovo senza chiedere
     if(m.rev===DBX.rev){if(DBX.pend||DBX.fotoPend.length)return dbxScrivi();dbxStato='ok';dbxUltimo=new Date();statoSalv();return dbxFotoGiu()}
     if(DBX.pend&&DBX.rev){dbxStato='conflitto';statoSalv();render();return}
-    if(!DBX.rev&&haDati()&&(D.salvatoIl||'')>((await dbxLeggi(m)).salvatoIl||'')){ // primo collegamento con dati piu' recenti qui
+    if(!LETTURA&&!DBX.rev&&haDati()&&(D.salvatoIl||'')>((await dbxLeggi(m)).salvatoIl||'')){ // primo collegamento con dati piu' recenti qui
       if(confirm('Su questo dispositivo ci sono dati più recenti di quelli su Dropbox.\n\nOK = tieni i dati di questo dispositivo e aggiorna Dropbox\nAnnulla = carica i dati di Dropbox')){DBX.rev=m.rev;DBX.pend=true;dbxCfg();return dbxScrivi()}
     }
     const x=await dbxLeggi(m);await prendiFoto(x);adotta(x);DBX.rev=m.rev;DBX.pend=false;dbxCfg();
@@ -390,7 +399,10 @@ async function dbxControlla(){
     if(DBX.fotoPend.length)dbxScrivi();dbxFotoGiu();
   }catch(e){dbxStato=e.message==='login'?'login':'offline';statoSalv();render()}
 }
-let dbxCache=null;
+let dbxCache=null,dbxCercato=false;
+/* in sola lettura la cartella condivisa può stare in un percorso diverso: cerco il file dati per nome */
+async function dbxCercaFile(){try{const r=await dbxCall('https://api.dropboxapi.com/2/files/search_v2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'arca-natalia-dati.json',options:{filename_only:true,max_results:20}})});
+  if(!r.ok)return null;const j=await r.json();const f=(j.matches||[]).map(x=>x.metadata&&x.metadata.metadata).filter(x=>x&&x['.tag']==='file'&&x.name==='arca-natalia-dati.json');return f.length?f[0].path_display:null}catch(e){return null}}
 async function dbxLeggi(m){
   if(dbxCache&&dbxCache.rev===m.rev)return JSON.parse(dbxCache.t);
   const r=await dbxScarica(DBX.path);const t=await r.text();const x=JSON.parse(t);
@@ -440,6 +452,11 @@ function dbxCambiaPercorso(){
   DBX.path=p;DBX.rev=null;dbxCfg();dbxStato='';render();dbxControlla();
 }
 function dbxAvviso(){
+  const lett=LETTURA?`<div class="warnbar noprint" style="background:#e8f0fb;border-color:#b9cdea;color:#1d3f6e">👁 <b>Sola lettura</b>: puoi guardare tutto e creare i PDF, ma non modificare. ${dbxOn()?'I dati arrivano dal Dropbox condiviso e si aggiornano da soli.':'Collega il tuo Dropbox per vedere i dati: <button class="btn sm pri" data-act="dbx-login">Collega Dropbox</button>'}${dbxStato==='mancante'?'<br>Non trovo il file dati: controlla che la cartella condivisa "Gestionale Arca di Natalia" sia stata aggiunta al tuo Dropbox.':''}</div>`:'';
+  return lett+dbxAvvisoBase();
+}
+function dbxAvvisoBase(){
+  if(LETTURA)return '';
   if(suFile)return `<div class="warnbar noprint">Questa è la copia del gestionale salvata sul PC. Per avere gli stessi dati anche sul cellulare usa la versione online: <a href="${DBX_URL}" target="_blank"><b>apri il gestionale online</b></a></div>`;
   if(dbxStato==='conflitto')return `<div class="warnbar noprint" style="background:#fdecea;border-color:#f0b8b3;color:#7a1712"><span><b>Attenzione:</b> il file su Dropbox è stato modificato da un altro dispositivo mentre qui c'erano modifiche non ancora salvate su Dropbox. Non ho sovrascritto niente.</span> <button class="btn sm pri" data-act="dbx-remoto">Usa i dati di Dropbox</button> <button class="btn sm" data-act="dbx-locale">Tieni i dati di questo dispositivo</button></div>`;
   if(dbxStato==='login'||(!dbxOn()&&DBX.giaCollegato))return `<div class="warnbar noprint">Il collegamento a Dropbox è scaduto. <button class="btn sm pri" data-act="dbx-login">Ricollega Dropbox</button></div>`;
@@ -527,6 +544,18 @@ function render(){
   document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
   if(vista==='ordine')dopoOrdine();
   coloraSezioni();
+  if(LETTURA)lettUI();
+}
+/* sola lettura: restano attivi solo ricerche, filtri, scelte dei PDF e navigazione */
+const LETT_ID=new Set(['cerca','cercaA','cercaAn','cercaI','cDal','cAl','cCat','vDal','vAl','vPagati','fpForn','fpCosto','fpgForn','fpgSolo','sTipo','sSpecie','sAl','oDal','oAl','oAcq','oGad','fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl','piMov']);
+const lettCampoOk=el=>el.type==='search'&&el.id!=='cercaAcq'||LETT_ID.has(el.id)||!!el.closest('#pdfInv,#colAn')||'pi' in el.dataset||'pitutti' in el.dataset||'picol' in el.dataset;
+const lettBtnOk=b=>{const d=b.dataset;if(d.act)return /^pdf-/.test(d.act)||['dbx-login','dbx-controlla','dbx-scollega','esporta','ev-passati','o-azzera','pdf-col-tutte'].includes(d.act);
+  return !!(d.nav2||d.open||d.acqopen||d.animale||d.evento||d.ordmag||d.filtro||d.homefiltro||d.fpgapri!==undefined||d.ftapri||d.fropen||d.fotoapri||d.specie!==undefined||d.copia!==undefined||d.pdfforn!==undefined)};
+function lettUI(){document.body.classList.add('lettura');
+  document.querySelectorAll('#app input,#app select,#app textarea').forEach(el=>{if(!lettCampoOk(el)){el.disabled=true;el.title='Sola lettura'}});
+  document.querySelectorAll('#app button').forEach(b=>{if(!lettBtnOk(b)){if(b.closest('.yn'))b.disabled=true;else b.classList.add('lett-no')}})}
+if(LETTURA){
+  document.addEventListener('click',e=>{const b=e.target.closest('#app button,#app tr[data-invedit],#app label.btn');if(b&&(b.tagName!=='BUTTON'||!lettBtnOk(b))){e.preventDefault();e.stopPropagation();toast('Sola lettura: qui non si può modificare')}},true);
 }
 /* colore per sezione nelle schermate di inserimento: striscia a sinistra e titolo colorato */
 const COLORI_SEZ=[['cibo','#2f9a5c','🥕'],['acqua','#2b6fb3','💧'],['veterinar','#d0453a','🩺'],['manutenz','#a0662b','🔧'],['altro','#6f6a60','📦'],['principali','#e8771a','🐾'],['foto','#d9487a','📷'],['caratter','#7b5cc4','💛'],['salute','#d0453a','❤️'],['prelievi','#5b6fd1','🧪'],['vaccini','#2f9a5c','💉'],['antiparass','#1f9aa0','🛡️'],['terapie','#c0392b','💊'],['castraz','#a0662b','✂️'],['decesso','#6f6a60','🕊️'],['acquirente','#2b6fb3','👤'],['ordinato','#e8771a','🛍️'],['gadget','#e8771a','🛍️'],['consegna','#1f9aa0','🚚'],['pagament','#2f9a5c','💶'],['fornitore','#7b5cc4','📦'],['partecipant','#2b6fb3','👥'],['menù','#2f9a5c','🍝'],['cucina','#2f9a5c','🍝'],['ordini','#e8771a','🛍️'],['evento','#e8771a','🍽️'],['incasso','#2f9a5c','💶'],['note','#a0662b','📝'],['specie','#2f9a5c','🐐'],['provenienz','#a0662b','🧭'],['colori','#d9487a','🎨'],['fantasie','#7b5cc4','✨'],['taglie','#1f9aa0','📏'],['spedi','#1f9aa0','🚚'],['dropbox','#2b6fb3','☁️'],['backup','#5b6fd1','💾'],['riepilogo','#6f6a60','📊'],['carico','#1f9aa0','📥'],['scarico','#d0453a','📤']];
