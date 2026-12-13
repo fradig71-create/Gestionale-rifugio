@@ -940,13 +940,37 @@ function ordiniAiFornitori(){
 }
 let fpgFatt=null;
 const FF=()=>G().fattureForn||(G().fattureForn=[]);
+/* righe articolo dentro una fattura: imponibile unitario, IVA %, totali */
+let fattAperta=null;
+const fattByKey=key=>{if(key.startsWith('f:'))return FF().find(x=>x.id===key.slice(2));const[k,id,i]=key.split(':');const p=pagObj(k+':'+id);return p&&p.fatture?p.fatture[+i]:null};
+const calcRigaF=r=>{const imp=(+r.qta||0)*(vuoto(r.unit)?0:num(r.unit));const iva=imp*(vuoto(r.iva)?0:num(r.iva))/100;return{imp,iva,tot:imp+iva}};
+const totFatt=f=>(f.righe||[]).reduce((t,r)=>{const c=calcRigaF(r);t.imp+=c.imp;t.iva+=c.iva;t.tot+=c.tot;return t},{imp:0,iva:0,tot:0});
+const aggImportoF=f=>{if(f.righe&&f.righe.length)f.importo=Math.round(totFatt(f).tot*100)/100};
+function btnRigheF(f,key){const n=(f.righe||[]).length;return `<button class="btn sm" data-fropen="${key}">${n?n+' articol'+(n===1?'o':'i'):'Articoli'} ${fattAperta===key?'▴':'▾'}</button>`}
+function editorRigheF(f,key,cols,ordine){
+  const rr=f.righe||[],t=totFatt(f);
+  return `<tr><td colspan="${cols}" style="background:#fffaf3;padding:8px 12px;border-left:3px solid var(--pgc,#e8771a)"><b>Articoli della fattura${f.numero?' n. '+esc(f.numero):''}</b>
+   <datalist id="catNomi">${G().catalogo.map(x=>`<option value="${esc(nomeGadget(x))}">`).join('')}</datalist><datalist id="taglie">${G().taglie.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+   ${rr.length?`<div style="overflow-x:auto"><table style="margin:6px 0"><thead><tr><th>Articolo</th><th>Taglia</th><th>Q.tà</th><th>Imponibile unit. €</th><th style="text-align:right">Imponibile</th><th>IVA %</th><th style="text-align:right">IVA</th><th style="text-align:right">Totale</th><th></th></tr></thead><tbody>${rr.map((r,j)=>{const c=calcRigaF(r);return `<tr>
+    <td style="min-width:220px"><input type="text" list="catNomi" data-fr="${key}|${j}|descr" value="${esc(r.descr||'')}" placeholder="articolo o descrizione"></td>
+    <td><input type="text" list="taglie" data-fr="${key}|${j}|taglia" value="${esc(r.taglia||'')}" style="width:60px"></td>
+    <td><input type="number" min="0" step="1" data-fr="${key}|${j}|qta" value="${esc(r.qta??'')}" style="width:64px"></td>
+    <td><input type="number" min="0" step="0.01" data-fr="${key}|${j}|unit" value="${esc(vuoto(r.unit)?'':r.unit)}" style="width:90px"></td>
+    <td style="text-align:right;white-space:nowrap">${eur(c.imp)}</td>
+    <td><input type="number" min="0" step="1" data-fr="${key}|${j}|iva" value="${esc(vuoto(r.iva)?'':r.iva)}" style="width:60px"></td>
+    <td style="text-align:right;white-space:nowrap">${eur(c.iva)}</td><td style="text-align:right;white-space:nowrap"><b>${eur(c.tot)}</b></td>
+    <td><button class="btn sm bad" data-frdel="${key}|${j}">✕</button></td></tr>`}).join('')}
+    <tr><td colspan="4"><b>Totali fattura</b></td><td style="text-align:right"><b>${eur(t.imp)}</b></td><td></td><td style="text-align:right"><b>${eur(t.iva)}</b></td><td style="text-align:right;white-space:nowrap"><b>${eur(t.tot)}</b></td><td></td></tr></tbody></table></div>
+    <p class="muted" style="font-size:12.5px;margin:0 0 6px">Totale da pagare: <b>${eur(t.tot)}</b>. Con gli articoli, l'importo della fattura si calcola da solo.</p>`:'<p class="muted" style="margin:6px 0">Nessun articolo. Se non li inserisci, vale l\'importo scritto a mano.</p>'}
+   <button class="btn sm" data-fradd="${key}">+ Aggiungi articolo</button>${ordine&&!rr.length?` <button class="btn sm" data-frcopia="${key}">Copia gli articoli dell'ordine</button>`:''}</td></tr>`;
+}
 function righeFatture(x){const key=x.k+':'+x.id;
   return `<tr><td colspan="11" style="background:var(--soft);padding:8px 12px"><b>Fatture di questo ordine</b> <span class="muted" style="font-size:12.5px">(facoltative; se c'è almeno un importo, il dovuto diventa la somma delle fatture${x.dovCalc&&x.ft.length?' — calcolato dai costi: '+eur(x.dovCalc):''})</span>
    ${x.ft.length?`<table style="margin:6px 0"><thead><tr><th>N. fattura</th><th>Data fattura</th><th>Importo €</th><th>Pagata il</th><th>Come</th><th>Note</th><th></th></tr></thead><tbody>${x.ft.map((f,i)=>`<tr>
     <td><input type="text" data-ft="${key}:${i}:numero" value="${esc(f.numero||'')}" style="width:110px"></td><td><input type="date" data-ft="${key}:${i}:data" value="${esc(f.data||'')}"></td>
-    <td><input type="number" min="0" step="0.01" data-ft="${key}:${i}:importo" value="${esc(vuoto(f.importo)?'':f.importo)}" style="width:100px"></td><td><input type="date" data-ft="${key}:${i}:pagataIl" value="${esc(f.pagataIl||'')}"></td>
+    <td><input type="number" min="0" step="0.01" data-ft="${key}:${i}:importo" value="${esc(vuoto(f.importo)?'':f.importo)}" style="width:100px" ${(f.righe||[]).length?'readonly title="Calcolato dagli articoli"':''}></td><td><input type="date" data-ft="${key}:${i}:pagataIl" value="${esc(f.pagataIl||'')}"></td>
     <td><select data-ft="${key}:${i}:come"><option value="">—</option>${MODI_PAG.map(m=>`<option ${m===f.come?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td><input type="text" data-ft="${key}:${i}:note" value="${esc(f.note||'')}"></td><td><button class="btn sm bad" data-ftdel="${key}:${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:6px 0">Nessuna fattura.</p>'}
+    <td><input type="text" data-ft="${key}:${i}:note" value="${esc(f.note||'')}"></td><td style="white-space:nowrap">${btnRigheF(f,key+':'+i)} <button class="btn sm bad" data-ftdel="${key}:${i}">✕</button></td></tr>${fattAperta===key+':'+i?editorRigheF(f,key+':'+i,7,true):''}`).join('')}</tbody></table>`:'<p class="muted" style="margin:6px 0">Nessuna fattura.</p>'}
    <button class="btn sm" data-ftadd="${key}">+ Aggiungi fattura</button></td></tr>`;
 }
 function pagObj(key){const[k,id]=key.split(':');const o=k==='o'?G().ordini.find(x=>x.id===id):OM().find(x=>x.id===id);if(!o)return null;return k==='o'?((o.forn=o.forn||{}).pag=o.forn.pag||{}):(o.pag=o.pag||{})}
@@ -965,9 +989,9 @@ function vFornPag(){
    ${fl.length?`<div style="overflow-x:auto"><table><thead><tr><th>Fornitore</th><th>N. fattura</th><th>Data fattura</th><th>Importo €</th><th>Pagata il</th><th>Come</th><th>Note</th><th></th></tr></thead><tbody>${fl.map(([f,i])=>`<tr>
     <td style="min-width:150px"><select data-ffl="${f.id}:fornitore"><option value="">— scegli —</option>${G().fornitori.map(x=>`<option ${x===f.fornitore?'selected':''}>${esc(x)}</option>`).join('')}<option value="__nuovo">+ Altro fornitore…</option></select></td>
     <td><input type="text" data-ffl="${f.id}:numero" value="${esc(f.numero||'')}" style="width:110px"></td><td><input type="date" data-ffl="${f.id}:data" value="${esc(f.data||'')}"></td>
-    <td><input type="number" min="0" step="0.01" data-ffl="${f.id}:importo" value="${esc(vuoto(f.importo)?'':f.importo)}" style="width:100px"></td><td><input type="date" data-ffl="${f.id}:pagataIl" value="${esc(f.pagataIl||'')}"></td>
+    <td><input type="number" min="0" step="0.01" data-ffl="${f.id}:importo" value="${esc(vuoto(f.importo)?'':f.importo)}" style="width:100px" ${(f.righe||[]).length?'readonly title="Calcolato dagli articoli"':''}></td><td><input type="date" data-ffl="${f.id}:pagataIl" value="${esc(f.pagataIl||'')}"></td>
     <td style="min-width:120px"><select data-ffl="${f.id}:come"><option value="">—</option>${MODI_PAG.map(m=>`<option ${m===f.come?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td style="min-width:140px"><input type="text" data-ffl="${f.id}:note" value="${esc(f.note||'')}"></td><td><button class="btn sm bad" data-ffldel="${f.id}">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nessuna fattura senza ordine.</p>'}
+    <td style="min-width:140px"><input type="text" data-ffl="${f.id}:note" value="${esc(f.note||'')}"></td><td style="white-space:nowrap">${btnRigheF(f,'f:'+f.id)} <button class="btn sm bad" data-ffldel="${f.id}">✕</button></td></tr>${fattAperta==='f:'+f.id?editorRigheF(f,'f:'+f.id,8,false):''}`).join('')}</tbody></table></div>`:'<p class="muted">Nessuna fattura senza ordine.</p>'}
    <button class="btn sm" data-act="ffl-add" style="margin-top:8px">+ Aggiungi fattura</button></div>`})()}
   <div class="card"><h3 style="margin-top:0">Ordini ai fornitori</h3>
   ${l.length?`<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Fornitore</th><th>Per</th><th>Cosa</th><th>Ordinato</th><th>Arrivato</th><th style="text-align:right">Dovuto</th><th>Pagato</th><th>Il</th><th>Come</th><th>Note</th></tr></thead><tbody>${l.map(x=>{const p=x.pag,key=x.k+':'+x.id;return `<tr>
@@ -1686,6 +1710,8 @@ function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare
 app.addEventListener('change',e=>{
   {const t=e.target;
    if(t.dataset.rarr||t.dataset.marr){render();return}
+   if(t.dataset.fr){const[key,j,fl]=t.dataset.fr.split('|');const f=fattByKey(key);if(f&&f.righe&&f.righe[+j]){const r=f.righe[+j];r[fl]=['unit','iva','qta'].includes(fl)?(t.value===''?'':num(t.value)):t.value;
+     if(fl==='descr'){const x=G().catalogo.find(g=>nomeGadget(g)===t.value);r.gadgetId=x?x.id:''}aggImportoF(f);salva('Fattura salvata');render()}return}
    if(t.dataset.ffl){const[id,f]=t.dataset.ffl.split(':');const ff=FF().find(x=>x.id===id);if(ff){let v=t.value;if(f==='fornitore'&&v==='__nuovo')v=aggiungiAElenco(G().fornitori,'Nome del nuovo fornitore:')||ff.fornitore||'';ff[f]=f==='importo'?(v===''?'':num(v)):v;if(f==='come'&&v&&!ff.pagataIl)ff.pagataIl=oggi();salva('Fattura salvata');render()}return}
    if(t.dataset.ft){const[k,id,i,f]=t.dataset.ft.split(':');const p=pagObj(k+':'+id);if(p&&p.fatture&&p.fatture[+i]){const ff=p.fatture[+i];ff[f]=f==='importo'?(t.value===''?'':num(t.value)):t.value;if(f==='come'&&t.value&&!ff.pagataIl)ff.pagataIl=oggi();salva(f==='pagataIl'&&t.value?'Fattura pagata':'Fattura salvata');render()}return}
    if(t.dataset.pg){setPag(t.dataset.pg,t.type==='checkbox'?t.checked:t.value);return}
@@ -1748,10 +1774,15 @@ app.addEventListener('click',e=>{
   if(t.dataset.nav2){if(!esciOrdine())return;go(t.dataset.nav2);return}
   if(t.dataset.open){go('ordine',t.dataset.open);return}
   if(t.dataset.ordmag){go('ordmag',t.dataset.ordmag);return}
+  if(t.dataset.fropen){fattAperta=fattAperta===t.dataset.fropen?null:t.dataset.fropen;render();return}
+  if(t.dataset.fradd){const f=fattByKey(t.dataset.fradd);if(f){(f.righe=f.righe||[]).push({descr:'',taglia:'',qta:1,unit:'',iva:22});aggImportoF(f);salva('Articolo aggiunto');render()}return}
+  if(t.dataset.frdel){const[key,j]=t.dataset.frdel.split('|');const f=fattByKey(key);if(f&&f.righe){f.righe.splice(+j,1);if(!f.righe.length)delete f.righe;else aggImportoF(f);salva('Articolo tolto');render()}return}
+  if(t.dataset.frcopia){const key=t.dataset.frcopia,f=fattByKey(key);const[k,id]=key.split(':');const o=k==='o'?G().ordini.find(x=>x.id===id):OM().find(x=>x.id===id);
+    if(f&&o){const rr=k==='o'?righeForn(o):omRighe(o);f.righe=rr.map(r=>({descr:r.gadgetId?nomeGadget(gadgetById(r.gadgetId)):descRiga(Object.assign({},r,{qta:1,taglia:''})),gadgetId:r.gadgetId||'',taglia:r.taglia||'',qta:+r.qta||1,unit:'',iva:22}));if(!f.righe.length)delete f.righe;else aggImportoF(f);salva('Articoli copiati: scrivi gli imponibili');render()}return}
   if(t.dataset.ffldel){if(confirm('Togliere questa fattura?')){G().fattureForn=FF().filter(x=>x.id!==t.dataset.ffldel);salva('Fattura tolta');render()}return}
   if(t.dataset.ftapri){fpgFatt=fpgFatt===t.dataset.ftapri?null:t.dataset.ftapri;render();return}
   if(t.dataset.ftadd){const p=pagObj(t.dataset.ftadd);if(p){(p.fatture=p.fatture||[]).push({numero:'',data:'',importo:'',pagataIl:'',come:'',note:''});salva('Fattura aggiunta');render()}return}
-  if(t.dataset.ftdel){const[k,id,i]=t.dataset.ftdel.split(':');const p=pagObj(k+':'+id);if(p&&p.fatture&&confirm('Togliere questa fattura?')){p.fatture.splice(+i,1);salva('Fattura tolta');render()}return}
+  if(t.dataset.ftdel){const[k,id,i]=t.dataset.ftdel.split(':');const p=pagObj(k+':'+id);if(p&&p.fatture&&confirm('Togliere questa fattura?')){p.fatture.splice(+i,1);fattAperta=null;salva('Fattura tolta');render()}return}
   if(t.dataset.fpgapri!==undefined){fpgAperto=fpgAperto===t.dataset.fpgapri?null:t.dataset.fpgapri;render();return}
   if(t.dataset.mdel&&bozzaM){bozzaM.righe=bozzaM.righe.filter(r=>r.id!==t.dataset.mdel);delete bozzaM.arrivati[t.dataset.mdel];dirty=true;render();return}
   if(t.dataset.acqopen){go('acquirente',t.dataset.acqopen);return}
