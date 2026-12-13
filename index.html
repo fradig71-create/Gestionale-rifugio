@@ -40,6 +40,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9cc5b0;border-color:v
 .btn.sm{padding:3px 9px;font-size:13px}
 .btn.link{border:none;background:none;color:var(--pri);padding:2px 4px;text-decoration:underline}
 table{width:100%;border-collapse:collapse}
+@media (max-width:800px){#app .card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+tr.sel td{background:#fff1e0}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 tr.click{cursor:pointer}
@@ -904,11 +906,11 @@ function vInventario(){
    </div>
    <datalist id="taglie">${G().taglie.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
    <label>Note<input type="text" id="iNote" value="${esc(f.note)}"></label>
-   <button class="btn pri" data-act="inv-salva">${e?'Salva modifica':'Aggiungi'}</button> ${e?'<button class="btn" data-act="inv-annulla">Annulla</button>':''}
+   <button class="btn pri" data-act="inv-salva">${e?'Salva modifica':'Aggiungi'}</button> ${e?`<button class="btn" data-act="inv-annulla">Annulla</button> <button class="btn bad" data-invdel="${e.id}" style="margin-left:12px">Elimina questo movimento</button>`:''}
   </div>
-  <div class="card" style="padding:10px 12px"><input type="search" id="cercaI" placeholder="Cerca per articolo, colore, fantasia, taglia, note…" value="${esc(cercaI)}" style="margin-bottom:8px">
+  <div class="card" style="padding:10px 12px"><input type="search" id="cercaI" placeholder="Cerca per articolo, colore, fantasia, taglia, note…" value="${esc(cercaI)}" style="margin-bottom:8px">${l.length?'<p class="muted" style="margin:0 0 6px;font-size:13px">Tocca una riga per modificarla o eliminarla.</p>':''}
   ${l.length?`<table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Note</th><th></th></tr></thead><tbody>
-   ${l.map(v=>{const x=gadgetById(v.gadgetId);return `<tr><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${v.mov==='scarico'?'<span class="badge b-bad">Scarico</span>':'<span class="badge b-ok">Carico</span>'}</td><td>${esc(x?x.tipo:'(eliminato)')}</td><td>${esc(x?x.colore:'')}</td><td>${esc(x&&x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td><td style="white-space:nowrap"><button class="btn sm" data-invedit="${v.id}">Modifica</button> <button class="btn sm bad" data-invdel="${v.id}">✕</button></td></tr>`}).join('')}
+   ${l.length?'':''}${l.map(v=>{const x=gadgetById(v.gadgetId);return `<tr class="click${invEdit===v.id?' sel':''}" data-invedit="${v.id}" title="Tocca per modificare o eliminare"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${v.mov==='scarico'?'<span class="badge b-bad">Scarico</span>':'<span class="badge b-ok">Carico</span>'}</td><td>${esc(x?x.tipo:'(eliminato)')}</td><td>${esc(x?x.colore:'')}</td><td>${esc(x&&x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td><td style="white-space:nowrap"><button class="btn sm" data-invedit="${v.id}">✎ Modifica</button> <button class="btn sm bad" data-invdel="${v.id}">✕ Elimina</button></td></tr>`}).join('')}
   </tbody></table>`:`<div class="empty">${g.inventario.length?'Nessun risultato.':'Inventario vuoto.'}</div>`}</div>
   ${gia.length?`<div class="card"><h3 style="margin-top:0">Giacenza per articolo e taglia${cercaI?' (solo risultati della ricerca)':''}</h3>
    <p class="muted" style="margin-top:0">Disponibili = carichi meno scarichi fatti a mano e articoli usciti con gli ordini ${G().scaricaConsegnati!==false?'spediti o consegnati a mano':'spediti'} (solo ordini con merce presente in sede e aggiornamento automatico).</p>
@@ -1470,7 +1472,7 @@ app.addEventListener('change',e=>{
   if(t.dataset.prep){const s=new Set(bozza.forn.daPreparare);t.checked?s.add(t.dataset.prep):s.delete(t.dataset.prep);bozza.forn.daPreparare=[...s];render();return}
 });
 app.addEventListener('click',e=>{
-  const t=e.target.closest('button,img[data-fotoapri],[data-open],[data-acqopen],[data-animale],[data-evento],[data-filtro],li[data-acq]');if(!t)return;
+  const t=e.target.closest('button,img[data-fotoapri],[data-open],[data-acqopen],[data-animale],[data-evento],tr[data-invedit],[data-filtro],li[data-acq]');if(!t)return;
   if(t.dataset.nav2){if(!esciOrdine())return;go(t.dataset.nav2);return}
   if(t.dataset.open){go('ordine',t.dataset.open);return}
   if(t.dataset.acqopen){go('acquirente',t.dataset.acqopen);return}
