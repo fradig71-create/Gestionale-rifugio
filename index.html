@@ -680,7 +680,7 @@ function boxSalvataggio(){
   else if(fileHandle){stato=`<span class="badge b-warn">Da ricollegare</span> Il file <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox.`;btn=`<button class="btn pri" data-act="ricollega">Ricollega</button>`}
   else{stato=`<span class="badge b-bad">Non collegato</span> I dati sono salvati solo nel browser: collega un file dati nella cartella Dropbox.`;btn=`<button class="btn pri" data-act="file-nuovo">Crea file dati</button><button class="btn" data-act="file-esistente">Apri file dati</button>`}
   return `<div class="avvisi"><h3>Salvataggio e backup</h3><p style="margin:0 0 10px">${stato}</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${btn}<button class="btn" data-act="esporta">Scarica backup</button><label class="btn" style="display:inline-block;margin:0">Ripristina da backup<input type="file" accept=".json,application/json" id="impFile" hidden></label></div></div>`;
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${btn}<button class="btn" data-act="esporta">Scarica backup</button><button class="btn" data-nav2="dati">Altre opzioni e sola lettura →</button><label class="btn" style="display:inline-block;margin:0">Ripristina da backup<input type="file" accept=".json,application/json" id="impFile" hidden></label></div></div>`;
 }
 function vArrivo(tit,txt){return `<h2>${tit}</h2><div class="card empty">${txt}<br>Questa sezione è in preparazione.<br><br><button class="btn" data-nav2="home">Torna alla pagina iniziale</button></div>`}
 /* ====== VISTA ORDINI ====== */
