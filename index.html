@@ -177,6 +177,9 @@ let D;
 try{D=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){D=null}
 if(!D||!D.gadget)D=nuovoDB();else D=migra(D);
 const G=()=>D.gadget;
+const vuoto=v=>v===undefined||v===null||v==='';
+const costoDi=x=>x&&!vuoto(x.costo)?num(x.costo):null; // costo per noi, dal catalogo
+const costoRiga=r=>!vuoto(r.costo)?num(r.costo):costoDi(r.gadgetId&&gadgetById(r.gadgetId));
 const prezzoTipo=t=>{const p=(G().prezziTipo||{})[t];return p===undefined||p===null?'':p};
 const prezzoDi=x=>x&&x.prezzo!==undefined&&x.prezzo!==null&&x.prezzo!==''?x.prezzo:prezzoTipo(x&&x.tipo);
 /* una volta sola: mette il prezzo del tipo ai gadget del catalogo e alle righe degli ordini che non ce l'hanno */
@@ -781,7 +784,8 @@ function vForn(o){
    <label>Data di arrivo<input type="date" data-f="forn.dataArrivo" value="${esc(f.dataArrivo)}"></label></div>
    <label style="margin-bottom:4px">Cose da preparare</label>
    ${righe.length?`<label class="chk"><input type="checkbox" data-act="prep-tutti" ${tutti?'checked':''}> <b>Tutti i gadget dell'ordine</b></label>
-   <div style="padding-left:20px">${righe.map(r=>`<label class="chk"><input type="checkbox" data-prep="${r.id}" ${f.daPreparare.includes(r.id)?'checked':''}> ${esc(descRiga(r))}</label>`).join('')}</div>`:`<p class="muted">Aggiungi prima i gadget dell'ordine.</p>`}
+   <div style="padding-left:20px">${righe.map(r=>{const cc=costoDi(r.gadgetId&&gadgetById(r.gadgetId));return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label class="chk" style="flex:1 1 240px"><input type="checkbox" data-prep="${r.id}" ${f.daPreparare.includes(r.id)?'checked':''}> ${esc(descRiga(r))}</label><label style="margin:0;display:flex;align-items:center;gap:6px;font-size:13px">costo per noi cad. €<input type="number" min="0" step="0.01" data-rcosto="${r.id}" value="${esc(vuoto(r.costo)?'':r.costo)}" placeholder="${cc!==null?esc(String(cc).replace('.',',')):'—'}" style="width:90px"></label></div>`}).join('')}</div>
+   <p class="muted" style="font-size:12.5px;margin:4px 0 0">Il costo è quello che paghiamo noi al fornitore. Se lo lasci vuoto vale quello del catalogo (in grigio); se lo scrivi, aggiorna anche il catalogo.</p>`:`<p class="muted">Aggiungi prima i gadget dell'ordine.</p>`}
    <label style="margin-top:8px">Note per il fornitore<textarea data-f="forn.note">${esc(f.note)}</textarea></label>
   </div>`;
 }
@@ -813,7 +817,7 @@ function salvaOrdine(){
   Object.assign(a,{nome:o.acq.nome.trim(),cognome:o.acq.cognome.trim(),indirizzo:o.acq.indirizzo.trim(),telefono:o.acq.telefono.trim()});
   o.acqId=a.id;
   o.forn.daPreparare=o.forn.daPreparare.filter(id=>o.righe.some(r=>r.id===id));
-  o.righe.forEach(r=>{r.prezzo=r.prezzo===''||r.prezzo==null?'':num(r.prezzo)});if(o.speseSped!==''&&o.speseSped!=null)o.speseSped=num(o.speseSped);if(o.spesaEffSped!==''&&o.spesaEffSped!=null)o.spesaEffSped=num(o.spesaEffSped);
+  o.righe.forEach(r=>{r.prezzo=r.prezzo===''||r.prezzo==null?'':num(r.prezzo);if(!vuoto(r.costo)){r.costo=num(r.costo);const x=r.gadgetId&&gadgetById(r.gadgetId);if(x)x.costo=r.costo}else delete r.costo});if(o.speseSped!==''&&o.speseSped!=null)o.speseSped=num(o.speseSped);if(o.spesaEffSped!==''&&o.spesaEffSped!=null)o.spesaEffSped=num(o.spesaEffSped);
   const rec=JSON.parse(JSON.stringify(o));delete rec.acq;
   const i=g.ordini.findIndex(x=>x.id===o.id);if(i>=0)g.ordini[i]=rec;else g.ordini.push(rec);
   salva('Ordine salvato');bozza=null;dirty=false;go('ordini');
@@ -854,8 +858,8 @@ function vCatalogo(){
    <label>Note (facoltative)<input type="text" id="nNote" placeholder="Es. stampa con logo nuovo, modello unisex…"></label>
    <button class="btn pri" data-act="add-gadget">Aggiungi al catalogo</button>
   </div>
-  <div class="card">${cat.length?`<table><thead><tr><th style="width:70px">Foto</th><th>Tipo</th><th>Colore</th><th>Fantasia</th><th>Taglie</th><th>Prezzo €</th><th>Note</th><th>Caricati</th><th>Ordinati</th><th>Attivo</th><th></th></tr></thead><tbody>
-   ${cat.map(x=>`<tr><td style="white-space:nowrap">${x.fotoId&&FOTO[x.fotoId]?`<img class="thumb" src="${FOTO[x.fotoId]}" data-fotoapri="${x.fotoId}" style="cursor:zoom-in" alt=""><button class="btn link" data-gfotodel="${x.id}" style="font-size:12px">togli</button>`:`<label class="btn sm" style="margin:0">+ foto<input type="file" accept="image/*" data-gfoto="${x.id}" hidden></label>`}</td><td>${esc(x.tipo)}</td><td>${esc(x.colore)}</td><td>${esc(x.fantasia||'—')}</td><td>${esc((x.taglie||[]).join(', ')||'—')} <button class="btn link" data-tgedit="${x.id}">modifica</button></td><td style="white-space:nowrap"><input type="number" min="0" step="0.01" data-prezzo="${x.id}" value="${esc(x.prezzo??'')}" style="width:90px" placeholder="—"> <button class="btn link" data-prezzotipo="${x.id}" title="Usa questo prezzo per tutti gli articoli dello stesso tipo">a tutti</button></td><td>${esc(x.note||'')}</td><td>${giac(x.id)}</td><td>${usi(x.id)}</td><td><input type="checkbox" data-attivo="${x.id}" ${x.attivo!==false?'checked':''} title="Se tolto, non compare più nella scelta degli ordini"></td><td><button class="btn sm bad" data-delgadget="${x.id}">Elimina</button></td></tr>${catTg===x.id?`<tr><td colspan="11" style="background:var(--soft)"><b>Taglie di ${esc(nomeGadget(x))}:</b><div id="eTaglie" style="margin:6px 0">${g.taglie.map(c=>`<label class="chk" style="display:inline-flex;margin-right:14px"><input type="checkbox" value="${esc(c)}" ${(x.taglie||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div><label class="chk"><input type="checkbox" id="eTutti"> applica le stesse taglie a tutti gli articoli “${esc(x.tipo)}”</label><button class="btn sm pri" data-act="tg-salva">Salva taglie</button> <button class="btn sm" data-act="tg-annulla">Annulla</button></td></tr>`:''}`).join('')}
+  <div class="card">${cat.length?`<table><thead><tr><th style="width:70px">Foto</th><th>Tipo</th><th>Colore</th><th>Fantasia</th><th>Taglie</th><th>Prezzo €</th><th>Costo per noi €</th><th>Note</th><th>Caricati</th><th>Ordinati</th><th>Attivo</th><th></th></tr></thead><tbody>
+   ${cat.map(x=>`<tr><td style="white-space:nowrap">${x.fotoId&&FOTO[x.fotoId]?`<img class="thumb" src="${FOTO[x.fotoId]}" data-fotoapri="${x.fotoId}" style="cursor:zoom-in" alt=""><button class="btn link" data-gfotodel="${x.id}" style="font-size:12px">togli</button>`:`<label class="btn sm" style="margin:0">+ foto<input type="file" accept="image/*" data-gfoto="${x.id}" hidden></label>`}</td><td>${esc(x.tipo)}</td><td>${esc(x.colore)}</td><td>${esc(x.fantasia||'—')}</td><td>${esc((x.taglie||[]).join(', ')||'—')} <button class="btn link" data-tgedit="${x.id}">modifica</button></td><td style="white-space:nowrap"><input type="number" min="0" step="0.01" data-prezzo="${x.id}" value="${esc(x.prezzo??'')}" style="width:90px" placeholder="—"> <button class="btn link" data-prezzotipo="${x.id}" title="Usa questo prezzo per tutti gli articoli dello stesso tipo">a tutti</button></td><td><input type="number" min="0" step="0.01" data-costocat="${x.id}" value="${esc(vuoto(x.costo)?'':x.costo)}" style="width:90px" placeholder="—"></td><td>${esc(x.note||'')}</td><td>${giac(x.id)}</td><td>${usi(x.id)}</td><td><input type="checkbox" data-attivo="${x.id}" ${x.attivo!==false?'checked':''} title="Se tolto, non compare più nella scelta degli ordini"></td><td><button class="btn sm bad" data-delgadget="${x.id}">Elimina</button></td></tr>${catTg===x.id?`<tr><td colspan="12" style="background:var(--soft)"><b>Taglie di ${esc(nomeGadget(x))}:</b><div id="eTaglie" style="margin:6px 0">${g.taglie.map(c=>`<label class="chk" style="display:inline-flex;margin-right:14px"><input type="checkbox" value="${esc(c)}" ${(x.taglie||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div><label class="chk"><input type="checkbox" id="eTutti"> applica le stesse taglie a tutti gli articoli “${esc(x.tipo)}”</label><button class="btn sm pri" data-act="tg-salva">Salva taglie</button> <button class="btn sm" data-act="tg-annulla">Annulla</button></td></tr>`:''}`).join('')}
   </tbody></table>`:'<div class="empty">Catalogo vuoto. Aggiungi qui sopra i gadget che vendete.</div>'}</div>`;
 }
 
@@ -902,6 +906,7 @@ function vInventario(){
     <label style="flex:3 1 280px">Articolo (tipo, colore e fantasia)<select id="iArt">${opzArticolo(f.gadgetId)}</select></label>
     <label>Taglia<input type="text" list="taglie" id="iTg" value="${esc(f.taglia)}" placeholder="—"></label>
     <label>Quantità<input type="number" min="1" id="iQta" value="${esc(f.qta)}"></label>
+    <label>Costo per noi cad. €<input type="number" min="0" step="0.01" id="iCosto" value="${esc(vuoto(f.costo)?'':f.costo)}" placeholder="${(()=>{const c=costoDi(f.gadgetId&&gadgetById(f.gadgetId));return c!==null?esc(String(c).replace('.',',')):'facoltativo'})()}"></label>
     <label>Data<input type="date" id="iData" value="${esc(f.data)}"></label>
    </div>
    <datalist id="taglie">${G().taglie.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
@@ -909,8 +914,8 @@ function vInventario(){
    <button class="btn pri" data-act="inv-salva">${e?'Salva modifica':'Aggiungi'}</button> ${e?`<button class="btn" data-act="inv-annulla">Annulla</button> <button class="btn bad" data-invdel="${e.id}" style="margin-left:12px">Elimina questo movimento</button>`:''}
   </div>
   <div class="card" style="padding:10px 12px"><input type="search" id="cercaI" placeholder="Cerca per articolo, colore, fantasia, taglia, note…" value="${esc(cercaI)}" style="margin-bottom:8px">${l.length?'<p class="muted" style="margin:0 0 6px;font-size:13px">Tocca una riga per modificarla o eliminarla.</p>':''}
-  ${l.length?`<table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Note</th><th></th></tr></thead><tbody>
-   ${l.length?'':''}${l.map(v=>{const x=gadgetById(v.gadgetId);return `<tr class="click${invEdit===v.id?' sel':''}" data-invedit="${v.id}" title="Tocca per modificare o eliminare"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${v.mov==='scarico'?'<span class="badge b-bad">Scarico</span>':'<span class="badge b-ok">Carico</span>'}</td><td>${esc(x?x.tipo:'(eliminato)')}</td><td>${esc(x?x.colore:'')}</td><td>${esc(x&&x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td><td style="white-space:nowrap"><button class="btn sm" data-invedit="${v.id}">✎ Modifica</button> <button class="btn sm bad" data-invdel="${v.id}">✕ Elimina</button></td></tr>`}).join('')}
+  ${l.length?`<table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Costo cad.</th><th>Note</th><th></th></tr></thead><tbody>
+   ${l.length?'':''}${l.map(v=>{const x=gadgetById(v.gadgetId);return `<tr class="click${invEdit===v.id?' sel':''}" data-invedit="${v.id}" title="Tocca per modificare o eliminare"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${v.mov==='scarico'?'<span class="badge b-bad">Scarico</span>':'<span class="badge b-ok">Carico</span>'}</td><td>${esc(x?x.tipo:'(eliminato)')}</td><td>${esc(x?x.colore:'')}</td><td>${esc(x&&x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td style="white-space:nowrap">${vuoto(v.costo)?'—':eur(v.costo)}</td><td>${esc(v.note)}</td><td style="white-space:nowrap"><button class="btn sm" data-invedit="${v.id}">✎ Modifica</button> <button class="btn sm bad" data-invdel="${v.id}">✕ Elimina</button></td></tr>`}).join('')}
   </tbody></table>`:`<div class="empty">${g.inventario.length?'Nessun risultato.':'Inventario vuoto.'}</div>`}</div>
   ${gia.length?`<div class="card"><h3 style="margin-top:0">Giacenza per articolo e taglia${cercaI?' (solo risultati della ricerca)':''}</h3>
    <p class="muted" style="margin-top:0">Disponibili = carichi meno scarichi fatti a mano e articoli usciti con gli ordini ${G().scaricaConsegnati!==false?'spediti o consegnati a mano':'spediti'} (solo ordini con merce presente in sede e aggiornamento automatico).</p>
@@ -918,8 +923,9 @@ function vInventario(){
   ${usc.length?`<div class="card"><h3 style="margin-top:0">Uscite con gli ordini</h3><table><thead><tr><th>Data</th><th>Articolo</th><th>Taglia</th><th>Quantità</th><th>Acquirente</th><th>Come</th></tr></thead><tbody>${usc.map(v=>`<tr class="click" data-open="${v.ordineId}"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${esc(nomeGadget(gadgetById(v.gadgetId)))}</td><td>${esc(v.taglia||'—')}</td><td>${v.qta}</td><td>${esc(nomeAcq(acqById(v.acqId)))}</td><td>${v.come}</td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
 function invSalva(){
-  const v={gadgetId:document.getElementById('iArt').value,taglia:document.getElementById('iTg').value.trim(),qta:parseInt(document.getElementById('iQta').value)||0,data:document.getElementById('iData').value,note:document.getElementById('iNote').value.trim(),mov:(document.querySelector('#iMov .on')||{}).dataset?.mov||'carico'};
+  const v={gadgetId:document.getElementById('iArt').value,taglia:document.getElementById('iTg').value.trim(),qta:parseInt(document.getElementById('iQta').value)||0,data:document.getElementById('iData').value,costo:document.getElementById('iCosto').value===''?'':num(document.getElementById('iCosto').value),note:document.getElementById('iNote').value.trim(),mov:(document.querySelector('#iMov .on')||{}).dataset?.mov||'carico'};
   if(!v.gadgetId){alert('Scegli l\'articolo.');return}if(v.qta<1){alert('Scrivi la quantità.');return}if(!v.data){alert('Scrivi la data.');return}
+  if(v.costo!==''&&v.mov!=='scarico'){const x=gadgetById(v.gadgetId);if(x)x.costo=v.costo}
   const g=G();if(invEdit){Object.assign(g.inventario.find(x=>x.id===invEdit),v);invEdit=null;salva('Modifica salvata')}else{g.inventario.push(Object.assign({id:uid(),creato:new Date().toISOString()},v));salva(v.mov==='scarico'?'Scarico registrato':'Carico registrato')}
   render();
 }
@@ -957,10 +963,12 @@ let vDal=oggi().slice(0,4)+'-01-01',vAl=oggi(),vPagati=false;
 function calcVendite(){
   const os=G().ordini.filter(o=>o.data&&o.data>=vDal&&o.data<=vAl&&(!vPagati||o.pagato)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   const per={};let pezzi=0;
-  os.forEach(o=>o.righe.filter(rigaValida).forEach(r=>{const k=descRiga(Object.assign({},r,{taglia:'',qta:1}));const q=+r.qta||1;const x=per[k]=per[k]||{pezzi:0,imp:0};x.pezzi+=q;x.imp+=q*num(r.prezzo);pezzi+=q}));
+  let costo=0,senzaCosto=0;const art={};
+  os.forEach(o=>o.righe.filter(rigaValida).forEach(r=>{const k=descRiga(Object.assign({},r,{taglia:'',qta:1}));const q=+r.qta||1;const x=per[k]=per[k]||{pezzi:0,imp:0,costo:0,manca:0};x.pezzi+=q;x.imp+=q*num(r.prezzo);pezzi+=q;
+    const c=costoRiga(r);if(c===null){x.manca+=q;senzaCosto+=q}else{x.costo+=q*c;costo+=q*c}if(r.gadgetId&&gadgetById(r.gadgetId))art[r.gadgetId]=1}));
   const gad=os.reduce((t,o)=>t+totGadget(o),0),sp=os.reduce((t,o)=>t+totSped(o),0),eff=os.reduce((t,o)=>t+(o.daSpedire?num(o.spesaEffSped):0),0);
   const pag=os.filter(o=>o.pagato).reduce((t,o)=>t+totOrdine(o),0);
-  return{os,per,pezzi,gad,sp,eff,tot:gad+sp,pag,senzaPrezzo:os.filter(o=>o.righe.some(r=>rigaValida(r)&&(r.prezzo===''||r.prezzo==null))).length};
+  return{os,per,pezzi,gad,sp,eff,tot:gad+sp,pag,costo,senzaCosto,art:Object.keys(art),guad:gad+sp-costo-eff,senzaPrezzo:os.filter(o=>o.righe.some(r=>rigaValida(r)&&(r.prezzo===''||r.prezzo==null))).length};
 }
 function vVendite(){
   const c=calcVendite();
@@ -975,17 +983,22 @@ function vVendite(){
    ${card('di cui già incassato',eur(c.pag),'ordini con pagamento effettuato')}
    ${card('ordini · pezzi',c.os.length+' · '+c.pezzi)}
    ${card('spedizioni: incassate − pagate',eur(c.sp-c.eff),`incassate ${eur(c.sp)}, spesa effettiva ${eur(c.eff)}`)}
+   ${card('costo dei gadget per noi',eur(c.costo),c.senzaCosto?`⚠ ${c.senzaCosto} pezz${c.senzaCosto===1?'o':'i'} senza costo`:'')}
+   ${card('guadagno reale',eur(c.guad),'venduto − costo gadget − spesa effettiva spedizioni')}
   </div>
-  ${Object.keys(c.per).length?`<div class="card"><h3 style="margin-top:0">Per articolo</h3><table><thead><tr><th>Articolo</th><th>Pezzi</th><th style="text-align:right">Importo</th></tr></thead><tbody>
-   ${Object.entries(c.per).sort((a,b)=>b[1].imp-a[1].imp).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.pezzi}</td><td style="text-align:right">${eur(x.imp)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${c.senzaCosto?`<div class="warnbar">${c.senzaCosto} pezz${c.senzaCosto===1?'o venduto non ha':'i venduti non hanno'} il costo per noi: il guadagno reale è più alto del vero. Scrivi i costi qui sotto.</div>`:''}
+  ${c.art.length?`<div class="card"><h3 style="margin-top:0">Costo per noi degli articoli venduti</h3><p class="muted" style="margin-top:0">Quanto paghiamo noi ogni pezzo. Vale per tutti gli ordini che non hanno un costo scritto nella parte "fornitore" dell'ordine. Viene salvato anche nel catalogo.</p>
+   <div class="row">${c.art.map(id=>{const x=gadgetById(id);return `<label style="flex:1 1 240px">${esc(nomeGadget(x))}<input type="number" min="0" step="0.01" data-costocat="${id}" value="${esc(vuoto(x.costo)?'':x.costo)}" placeholder="costo cad. €"></label>`}).join('')}</div></div>`:''}
+  ${Object.keys(c.per).length?`<div class="card"><h3 style="margin-top:0">Per articolo</h3><table><thead><tr><th>Articolo</th><th>Pezzi</th><th style="text-align:right">Importo</th><th style="text-align:right">Costo per noi</th><th style="text-align:right">Guadagno</th></tr></thead><tbody>
+   ${Object.entries(c.per).sort((a,b)=>b[1].imp-a[1].imp).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.pezzi}</td><td style="text-align:right">${eur(x.imp)}</td><td style="text-align:right">${x.manca===x.pezzi?'—':eur(x.costo)+(x.manca?' ⚠':'')}</td><td style="text-align:right"><b>${x.manca===x.pezzi?'—':eur(x.imp-x.costo)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
   <div class="card"><h3 style="margin-top:0">Ordini del periodo (${c.os.length})</h3>${c.os.length?`<table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa</th><th style="text-align:right">Gadget</th><th style="text-align:right">Spedizione</th><th style="text-align:right">Totale</th><th>Pagato</th></tr></thead><tbody>
    ${c.os.map(o=>`<tr class="click" data-open="${o.id}"><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right">${eur(totGadget(o))}</td><td style="text-align:right">${o.daSpedire?eur(totSped(o)):'—'}</td><td style="text-align:right"><b>${eur(totOrdine(o))}</b></td><td>${o.pagato?'Sì':'<span class="badge b-bad">No</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun ordine in questo periodo.</div>'}</div>`;
 }
 function pdfVendite(){
   const c=calcVendite();
   stampa('Vendite '+dataIt(vDal).replace(/\//g,'-')+' '+dataIt(vAl).replace(/\//g,'-'),`<h1>Vendite gadget solidali</h1><p class="sub">L'Arca di Natalia · dal ${dataIt(vDal)} al ${dataIt(vAl)}${vPagati?' · solo ordini pagati':''}</p>
-  <h2>Riepilogo</h2>${kv([['Ordini',String(c.os.length)],['Pezzi venduti',String(c.pezzi)],['Gadget',eur(c.gad)],['Spese di spedizione incassate',eur(c.sp)],['Totale venduto',eur(c.tot)],['Di cui già incassato',eur(c.pag)],['Spesa effettiva di spedizione',eur(c.eff)]])}
-  <h2>Per articolo</h2><table><thead><tr><th>Articolo</th><th>Pezzi</th><th style="text-align:right">Importo</th></tr></thead><tbody>${Object.entries(c.per).sort((a,b)=>b[1].imp-a[1].imp).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.pezzi}</td><td style="text-align:right">${eur(x.imp)}</td></tr>`).join('')}</tbody></table>
+  <h2>Riepilogo</h2>${kv([['Ordini',String(c.os.length)],['Pezzi venduti',String(c.pezzi)],['Gadget',eur(c.gad)],['Spese di spedizione incassate',eur(c.sp)],['Totale venduto',eur(c.tot)],['Di cui già incassato',eur(c.pag)],['Spesa effettiva di spedizione',eur(c.eff)],['Costo dei gadget per noi',eur(c.costo)+(c.senzaCosto?' ('+c.senzaCosto+' pezzi senza costo)':'')],['Guadagno reale',eur(c.guad)]])}
+  <h2>Per articolo</h2><table><thead><tr><th>Articolo</th><th>Pezzi</th><th style="text-align:right">Importo</th><th style="text-align:right">Costo</th><th style="text-align:right">Guadagno</th></tr></thead><tbody>${Object.entries(c.per).sort((a,b)=>b[1].imp-a[1].imp).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.pezzi}</td><td style="text-align:right">${eur(x.imp)}</td><td style="text-align:right">${x.manca===x.pezzi?'—':eur(x.costo)}</td><td style="text-align:right">${x.manca===x.pezzi?'—':eur(x.imp-x.costo)}</td></tr>`).join('')}</tbody></table>
   <h2>Ordini</h2><table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa</th><th style="text-align:right">Totale</th><th>Pagato</th></tr></thead><tbody>${c.os.map(o=>`<tr><td>${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right">${eur(totOrdine(o))}</td><td>${o.pagato?'Sì':'No'}</td></tr>`).join('')}</tbody></table>`);
 }
 
@@ -1420,6 +1433,7 @@ app.addEventListener('input',e=>{
     return}
   if(t.id==='cercaA'){cercaA=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaA');n.focus();n.setSelectionRange(pos,pos);return}
   if(vista!=='ordine'||!bozza)return;
+  if(t.dataset.rcosto){const r=bozza.righe.find(x=>x.id===t.dataset.rcosto);if(r){r.costo=t.value;dirty=true}return}
   if(t.dataset.f&&t.type!=='checkbox'&&t.tagName!=='SELECT')setF(t.dataset.f,t.value);
   if(t.dataset.riga&&t.tagName!=='SELECT'){const r=bozza.righe[+t.dataset.riga];r[t.dataset.rf]=t.dataset.rf==='qta'?Math.max(1,parseInt(t.value)||1):t.value;
     if(t.dataset.rf==='altro'||t.dataset.rf==='taglia')aggiornaPrep()}
@@ -1449,6 +1463,7 @@ app.addEventListener('change',e=>{
   if(t.id==='fotoIn'&&t.files.length){aggiungiFoto([...t.files]);t.value='';return}
   if(t.id==='impFile'&&t.files[0]){importa(t.files[0]);t.value='';return}
   if(t.dataset.prezzodef!==undefined){const g=G();g.prezziTipo=g.prezziTipo||{};if(t.value==='')delete g.prezziTipo[t.dataset.prezzodef];else g.prezziTipo[t.dataset.prezzodef]=num(t.value);salva('Prezzo salvato');return}
+  if(t.dataset.costocat){const x=gadgetById(t.dataset.costocat);if(x){x.costo=t.value===''?'':num(t.value);salva('Costo salvato');if(vista==='vendite')render()}return}
   if(t.dataset.prezzo){const x=gadgetById(t.dataset.prezzo);x.prezzo=t.value===''?'':num(t.value);salva('Prezzo salvato');return}
   if(vista==='animale'&&t.dataset.multi&&multi){t.checked?multi.ids.add(t.dataset.multi):multi.ids.delete(t.dataset.multi);render();return}
   if(vista==='animale'&&t.id==='aGruppo'&&bozzaA){bozzaA.gruppo=t.checked;dirty=true;render();return}
