@@ -1979,11 +1979,11 @@ const impD=r=>vuoto(r.importo)?0:num(r.importo);
 const quandoTxt=r=>r.tipo==='mese'?(r.dal?new Date(r.dal+'T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'mese?'):ePeriodo(r)?(r.dal||r.al?'dal '+(dataIt(r.dal)||'?')+' al '+(dataIt(r.al)||'?'):'periodo?'):(dataIt(r.data)||'senza data');
 const tipoTxt=(s,r)=>r.tipo==='sett'?'Riepilogo settimanale':r.tipo==='mese'?'Riepilogo mensile':s==='teaming'?'Nuovo teamer':s==='donorbox'?'Singola donazione':(r.quando==='periodo'?'Periodo':'Data');
 function righeDon(s,dal,al){const l=DN()[s]||[];return l.filter(r=>inPerD(s==='adozioni'?r.data:rifD(r),dal,al))}
-const totSez=(s,l)=>l.reduce((t,r)=>t+(s==='adozioni'?(r.donato?impD(r):0):impD(r)),0);
+const totSez=(s,l)=>s==='teaming'?0:l.reduce((t,r)=>t+(s==='adozioni'?(r.donato?impD(r):0):impD(r)),0);
 const nTeamer=l=>l.reduce((t,r)=>t+(ePeriodo(r)?(vuoto(r.numero)?0:Math.round(num(r.numero))):1),0);
 function contaSez(s,dal,al){const l=righeDon(s,dal,al),tot=totSez(s,l);
   if(s==='adozioni'){const d=l.filter(r=>r.donato).length,p=l.filter(r=>!r.pdfInviato).length;return{tot,n:l.length,txt:`${l.length} adozion${l.length===1?'e':'i'} · ${d} con donazione`+(p?` · ${p} PDF da inviare`:'')}}
-  if(s==='teaming'){const n=nTeamer(l);return{tot,n:l.length,txt:`${n} teamer`}}
+  if(s==='teaming'){const n=nTeamer(l);return{tot:0,n:l.length,big:n+' teamer',txt:'nuovi iscritti nel periodo'}}
   const sg=l.filter(r=>!ePeriodo(r)).length,rp=l.length-sg;
   if(s==='donorbox')return{tot,n:l.length,txt:`${sg} donazion${sg===1?'e':'i'} singol${sg===1?'a':'e'} · ${rp} riepilog${rp===1?'o':'hi'}`};
   return{tot,n:l.length,txt:`${l.length} donazion${l.length===1?'e':'i'}`};
@@ -1997,7 +1997,7 @@ function dnTesta(att,tit,lead,btn){
   return `<div class="bar"><div><h2>${tit}</h2><p class="lead" style="margin:0">${lead}</p></div>${btn||''}</div>
   <div class="tabs"><button data-nav2="donazioni" class="${att==='donazioni'?'on':''}">Riepilogo</button>${SEZ_DON.map(([s,t])=>`<button data-nav2="${VISTA_SEZ[s]}" class="${att===VISTA_SEZ[s]?'on':''}">${t}</button>`).join('')}</div>
   <div class="card"><div class="row" style="align-items:flex-end"><label>Dal<input type="date" id="dnDal" value="${esc(dnDal)}"></label><label>Al<input type="date" id="dnAl" value="${esc(dnAl)}"></label><div style="flex:2 1 260px"><p class="muted" style="margin:0 0 12px;font-size:12.5px">Il periodo vale per tutti i conteggi e gli elenchi qui sotto. I riepiloghi settimanali e mensili contano nel periodo in cui cominciano.</p></div></div>
-   <div class="stats" style="margin:0">${c.map(([s,t,ic,x])=>`<div class="stat" data-nav2="${VISTA_SEZ[s]}" style="${VISTA_SEZ[s]===att?'box-shadow:0 0 0 2px var(--pgc) inset':''}"><b>${eur(x.tot)}</b><span>${ic} ${t}<br><span class="muted" style="font-size:12.5px">${x.txt}</span></span></div>`).join('')}<div class="stat" style="cursor:default"><b>${eur(c.reduce((t,x)=>t+x[3].tot,0))}</b><span>Totale complessivo</span></div></div></div>`;
+   <div class="stats" style="margin:0">${c.map(([s,t,ic,x])=>`<div class="stat" data-nav2="${VISTA_SEZ[s]}" style="${VISTA_SEZ[s]===att?'box-shadow:0 0 0 2px var(--pgc) inset':''}"><b>${x.big||eur(x.tot)}</b><span>${ic} ${t}<br><span class="muted" style="font-size:12.5px">${x.txt}</span></span></div>`).join('')}<div class="stat" style="cursor:default"><b>${eur(c.reduce((t,x)=>t+x[3].tot,0))}</b><span>Totale complessivo</span></div></div></div>`;
 }
 /* --- riepilogo e report --- */
 function vDonazioni(){
@@ -2012,20 +2012,19 @@ function vDonazioni(){
 function perMetodo(sez){const m={},add=(k,v)=>{if(v)m[k]=(m[k]||0)+v};
   if(!sez||sez==='adozioni')righeDon('adozioni',dnDal,dnAl).filter(r=>r.donato).forEach(r=>add(r.metodo||'Non indicato',impD(r)));
   if(!sez||sez==='donorbox')righeDon('donorbox',dnDal,dnAl).forEach(r=>add('Donorbox',impD(r)));
-  if(!sez||sez==='teaming')righeDon('teaming',dnDal,dnAl).forEach(r=>add('Teaming',impD(r)));
   if(!sez||sez==='altro')righeDon('altro',dnDal,dnAl).forEach(r=>add(r.canale||'Non indicato',impD(r)));
   return m}
 function pdfReport(){
   const per=(dnDal?'dal '+dataIt(dnDal):'')+(dnAl?' al '+dataIt(dnAl):'');const sez=SEZ_DON.filter(([s])=>!dnRep||s===dnRep);
   const nomeRep=dnRep?SEZ_DON.find(x=>x[0]===dnRep)[1]:'Tutti i canali';
   let h=`<h1>Report donazioni</h1><p class="sub">L'Arca di Natalia · ${esc(nomeRep)}${per?' · '+per:' · tutto il periodo'}</p><h2>Riepilogo</h2>`+
-   kv([...sez.map(([s,t])=>{const x=contaSez(s,dnDal,dnAl);return[t,eur(x.tot)+' — '+x.txt]}),['Totale',eur(sez.reduce((t,[s])=>t+contaSez(s,dnDal,dnAl).tot,0))]]);
+   kv([...sez.map(([s,t])=>{const x=contaSez(s,dnDal,dnAl);return[t,x.big?x.big+' (nuovi iscritti)':eur(x.tot)+' — '+x.txt]}),dnRep==='teaming'?null:['Totale',eur(sez.reduce((t,[s])=>t+contaSez(s,dnDal,dnAl).tot,0))]]);
   const m=perMetodo(dnRep);if(Object.keys(m).length>1)h+='<h2>Per modalità di pagamento</h2>'+kv(Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,eur(v)]));
   const ord=l=>[...l].sort((a,b)=>(rifD(a)||a.data||'').localeCompare(rifD(b)||b.data||''));
   const tab=(th,rows,tot,col)=>`<table><thead><tr>${th.map(x=>`<th${x[1]?' style="text-align:right"':''}>${x[0]}</th>`).join('')}</tr></thead><tbody>${rows}<tr><td colspan="${col}"><b>Totale</b></td><td style="text-align:right"><b>${eur(tot)}</b></td>${th.length-col-1>0?`<td colspan="${th.length-col-1}"></td>`:''}</tr></tbody></table>`;
   sez.forEach(([s,t])=>{const l=ord(righeDon(s,dnDal,dnAl));if(!l.length)return;h+=`<h2>${t}</h2>`;
     if(s==='adozioni')h+=tab([['Data'],['Richiesta da'],['Animale'],['Durata'],['Pagamento'],['Importo',1],['PDF inviato']],l.map(r=>`<tr><td>${dataIt(r.data)}</td><td>${esc(r.richiedente)}</td><td>${esc((x=>x?nomeAnimale(x):'')(animaleById(r.animaleId)))}</td><td>${esc(r.durata)}</td><td>${r.donato?esc(r.metodo||'sì'):'non ancora'}</td><td style="text-align:right">${r.donato&&!vuoto(r.importo)?eur(impD(r)):'—'}</td><td>${r.pdfInviato?'Sì'+(r.pdfIl?' '+dataIt(r.pdfIl):''):'No'}</td></tr>`).join(''),totSez(s,l),5);
-    else if(s==='teaming')h+=tab([['Quando'],['Tipo'],['Teamer'],['Importo',1],['Note']],l.map(r=>`<tr><td>${esc(quandoTxt(r))}</td><td>${tipoTxt(s,r)}</td><td>${ePeriodo(r)?(vuoto(r.numero)?'—':esc(r.numero)+' teamer'):esc(r.nome||'—')}</td><td style="text-align:right">${vuoto(r.importo)?'—':eur(impD(r))}</td><td>${esc(r.note)}</td></tr>`).join(''),totSez(s,l),3);
+    else if(s==='teaming')h+=`<table><thead><tr><th>Quando</th><th>Tipo</th><th>Teamer</th><th>Note</th></tr></thead><tbody>${l.map(r=>`<tr><td>${esc(quandoTxt(r))}</td><td>${tipoTxt(s,r)}</td><td>${ePeriodo(r)?(vuoto(r.numero)?'—':esc(r.numero)+' nuovi teamer'):esc(r.nome||'—')}</td><td>${esc(r.note)}</td></tr>`).join('')}<tr><td colspan="2"><b>Totale</b></td><td><b>${nTeamer(l)} teamer</b></td><td></td></tr></tbody></table>`;
     else if(s==='donorbox')h+=tab([['Quando'],['Tipo'],['Importo',1],['Note']],l.map(r=>`<tr><td>${esc(quandoTxt(r))}</td><td>${tipoTxt(s,r)}</td><td style="text-align:right">${vuoto(r.importo)?'—':eur(impD(r))}</td><td>${esc(r.note)}</td></tr>`).join(''),totSez(s,l),2);
     else h+=tab([['Quando'],['Canale'],['Importo',1],['Note']],l.map(r=>`<tr><td>${esc(quandoTxt(r))}</td><td>${esc(r.canale)}</td><td style="text-align:right">${vuoto(r.importo)?'—':eur(impD(r))}</td><td>${esc(r.note)}</td></tr>`).join(''),totSez(s,l),2);
   });
@@ -2087,16 +2086,16 @@ function vRigheDon(s){
   const lead={donorbox:'Un riepilogo settimanale o mensile, oppure la singola donazione. Ogni modifica si salva da sola.',teaming:'Un riepilogo settimanale o mensile, oppure il singolo teamer che si iscrive. Ogni modifica si salva da sola.',altro:'Le altre donazioni, con il canale. Ogni modifica si salva da sola.'}[s];
   const tipi=s==='donorbox'?[['singola','Singola donazione'],['sett','Riepilogo settimanale'],['mese','Riepilogo mensile']]:s==='teaming'?[['singolo','Nuovo teamer'],['sett','Riepilogo settimanale'],['mese','Riepilogo mensile']]:[['data','Data'],['periodo','Periodo']];
   const campoTipo=s==='altro'?'quando':'tipo';
-  const th=`<th>${s==='altro'?'Data o periodo':'Tipo'}</th><th>Quando</th>${s==='teaming'?'<th>Teamer</th>':''}${s==='altro'?'<th>Canale</th>':''}<th>Importo €${s==='teaming'?' <span class="muted" style="font-weight:400">(facoltativo)</span>':''}</th><th>Note</th><th></th>`;
+  const th=`<th>${s==='altro'?'Data o periodo':'Tipo'}</th><th>Quando</th>${s==='teaming'?'<th>Teamer</th>':''}${s==='altro'?'<th>Canale</th>':''}${s==='teaming'?'':'<th>Importo €</th>'}<th>Note</th><th></th>`;
   const riga=r=>{const k=`${s}:${r.id}`;return `<tr>
    <td style="min-width:${s==='altro'?110:190}px"><select data-dn="${k}:${campoTipo}">${tipi.map(([v,t])=>`<option value="${v}" ${(r[campoTipo]||tipi[0][0])===v?'selected':''}>${t}</option>`).join('')}</select></td>
    <td>${cellaQuando(s,r)}</td>
    ${s==='teaming'?`<td style="min-width:150px">${ePeriodo(r)?`<input type="number" min="0" step="1" data-dn="${k}:numero" value="${esc(r.numero??'')}" style="width:90px" placeholder="quanti"> <span class="muted">nuovi teamer</span>`:`<input type="text" data-dn="${k}:nome" value="${esc(r.nome||'')}" placeholder="Nome e cognome">`}</td>`:''}
    ${s==='altro'?`<td style="min-width:140px">${(()=>{const L=DN().canali;return `<select data-dn="${k}:canale"><option value="">— scegli —</option>${L.map(x=>`<option ${x===r.canale?'selected':''}>${esc(x)}</option>`).join('')}${r.canale&&!L.includes(r.canale)?`<option selected>${esc(r.canale)}</option>`:''}<option value="__nuovo">+ Altro…</option></select>`})()}</td>`:''}
-   <td><input type="number" min="0" step="0.01" data-dn="${k}:importo" value="${esc(vuoto(r.importo)?'':r.importo)}" style="width:110px"></td>
+   ${s==='teaming'?'':`<td><input type="number" min="0" step="0.01" data-dn="${k}:importo" value="${esc(vuoto(r.importo)?'':r.importo)}" style="width:110px"></td>`}
    <td style="min-width:160px"><input type="text" data-dn="${k}:note" value="${esc(r.note||'')}"></td>
    <td><button class="btn sm bad" data-dndel="${k}" title="Togli">✕</button></td></tr>`};
-  return dnTesta(vistaS,tit,lead)+`<div class="card"><h3 style="margin-top:0">${tit} <span class="muted" style="font-weight:400;font-size:14px">· ${eur(totSez(s,l))}</span></h3>
+  return dnTesta(vistaS,tit,lead)+`<div class="card"><h3 style="margin-top:0">${tit} <span class="muted" style="font-weight:400;font-size:14px">· ${s==='teaming'?nTeamer(l)+' teamer':eur(totSez(s,l))}</span></h3>
    ${l.length?`<div style="overflow-x:auto"><table><thead><tr>${th}</tr></thead><tbody>${l.map(riga).join('')}</tbody></table></div>`:`<p class="muted" style="margin:0 0 8px">Niente${dnDal||dnAl?' nel periodo':''}.</p>`}
    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${tipi.map(([v,t])=>`<button class="btn sm" data-dnadd="${s}:${v}">+ ${s==='altro'?'Donazione ('+t.toLowerCase()+')':t}</button>`).join('')}</div></div>`;
 }
