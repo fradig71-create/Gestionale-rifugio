@@ -1973,12 +1973,12 @@ COLORI_SEZ.push(['richiesta','#2b6fb3','👤'],['adozione','#e8771a','🐾'],['d
 Object.assign(COLORI_PAG,{donazioni:['#d9487a','💝'],adozioni:['#d9487a','🐾'],adozione:['#d9487a','🐾'],dbox:['#d9487a','💳'],teaming:['#d9487a','🤝'],donaltro:['#d9487a','💝']});
 const fineMese=m=>{const[y,mm]=m.split('-').map(Number);return m+'-'+String(new Date(y,mm,0).getDate()).padStart(2,'0')};
 const piuGiorni=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-const ePeriodo=r=>r.tipo==='sett'||r.tipo==='mese'||r.quando==='periodo';
+const ePeriodo=r=>r.tipo==='sett'||r.tipo==='mese'||r.tipo==='periodo'||r.quando==='periodo';
 const rifD=r=>ePeriodo(r)?r.dal:r.data; // data che decide in quale periodo conta la riga
 const inPerD=(d,dal,al)=>(!dal||!d||d>=dal)&&(!al||!d||d<=al);
 const impD=r=>vuoto(r.importo)?0:num(r.importo);
 const quandoTxt=r=>r.tipo==='mese'?(r.dal?new Date(r.dal+'T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'mese?'):ePeriodo(r)?(r.dal||r.al?'dal '+(dataIt(r.dal)||'?')+' al '+(dataIt(r.al)||'?'):'periodo?'):(dataIt(r.data)||'senza data');
-const tipoTxt=(s,r)=>r.tipo==='sett'?'Riepilogo settimanale':r.tipo==='mese'?'Riepilogo mensile':s==='teaming'?'Nuovo teamer':s==='donorbox'?'Singola donazione':(r.quando==='periodo'?'Periodo':'Data');
+const tipoTxt=(s,r)=>r.tipo==='periodo'?'Riepilogo periodo a scelta':r.tipo==='sett'?'Riepilogo settimanale':r.tipo==='mese'?'Riepilogo mensile':s==='teaming'?'Nuovo teamer':s==='donorbox'?'Singola donazione':(r.quando==='periodo'?'Periodo':'Data');
 function righeDon(s,dal,al){const l=DN()[s]||[];return l.filter(r=>inPerD(s==='adozioni'?r.data:rifD(r),dal,al))}
 /* adozioni pagate con Donorbox: già comprese nei riepiloghi Donorbox, quindi fuori dal totale (scelta di Francesca) */
 const adozInDbox=r=>r.donato&&r.metodo==='Donorbox';
@@ -1999,7 +1999,7 @@ function dnTesta(att,tit,lead,btn){
   const c=SEZ_DON.map(([s,t,ic])=>[s,t,ic,contaSez(s,dnDal,dnAl)]);
   return `<div class="bar"><div><h2>${tit}</h2><p class="lead" style="margin:0">${lead}</p></div>${btn||''}</div>
   <div class="tabs"><button data-nav2="donazioni" class="${att==='donazioni'?'on':''}">Riepilogo</button>${SEZ_DON.map(([s,t])=>`<button data-nav2="${VISTA_SEZ[s]}" class="${att===VISTA_SEZ[s]?'on':''}">${t}</button>`).join('')}</div>
-  <div class="card"><div class="row" style="align-items:flex-end"><label>Dal<input type="date" id="dnDal" value="${esc(dnDal)}"></label><label>Al<input type="date" id="dnAl" value="${esc(dnAl)}"></label><div style="flex:2 1 260px"><p class="muted" style="margin:0 0 12px;font-size:12.5px">Il periodo vale per tutti i conteggi e gli elenchi qui sotto. I riepiloghi settimanali e mensili contano nel periodo in cui cominciano.</p></div></div>
+  <div class="card"><div class="row" style="align-items:flex-end"><label>Dal<input type="date" id="dnDal" value="${esc(dnDal)}"></label><label>Al<input type="date" id="dnAl" value="${esc(dnAl)}"></label><div style="flex:2 1 260px"><p class="muted" style="margin:0 0 12px;font-size:12.5px">Il periodo vale per tutti i conteggi e gli elenchi qui sotto. I riepiloghi (settimana, mese o periodo a scelta) contano nel periodo in cui cominciano.</p></div></div>
    <div class="stats" style="margin:0">${c.map(([s,t,ic,x])=>`<div class="stat" data-nav2="${VISTA_SEZ[s]}" style="${VISTA_SEZ[s]===att?'box-shadow:0 0 0 2px var(--pgc) inset':''}"><b>${x.big||eur(x.tot)}</b><span>${ic} ${t}<br><span class="muted" style="font-size:12.5px">${x.txt}</span></span></div>`).join('')}<div class="stat" style="cursor:default"><b>${eur(c.reduce((t,x)=>t+x[3].tot,0))}</b><span>Totale complessivo</span></div></div></div>`;
 }
 /* --- riepilogo e report --- */
@@ -2091,8 +2091,8 @@ function cellaQuando(s,r){const k=`${s}:${r.id}`;
 function vRigheDon(s){
   const vistaS=VISTA_SEZ[s],[,tit]=SEZ_DON.find(x=>x[0]===s);
   const l=righeDon(s,dnDal,dnAl).sort((a,b)=>(rifD(b)||'').localeCompare(rifD(a)||'')||(b.creato||'').localeCompare(a.creato||''));
-  const lead={donorbox:'Un riepilogo settimanale o mensile, oppure la singola donazione. Ogni modifica si salva da sola.',teaming:'Un riepilogo settimanale o mensile, oppure il singolo teamer che si iscrive. Ogni modifica si salva da sola.',altro:'Le altre donazioni, con il canale. Ogni modifica si salva da sola.'}[s];
-  const tipi=s==='donorbox'?[['singola','Singola donazione'],['sett','Riepilogo settimanale'],['mese','Riepilogo mensile']]:s==='teaming'?[['singolo','Nuovo teamer'],['sett','Riepilogo settimanale'],['mese','Riepilogo mensile']]:[['data','Data'],['periodo','Periodo']];
+  const lead={donorbox:'Un riepilogo settimanale, mensile o di un periodo a scelta, oppure la singola donazione. Ogni modifica si salva da sola.',teaming:'Un riepilogo settimanale, mensile o di un periodo a scelta, oppure il singolo teamer che si iscrive. Ogni modifica si salva da sola.',altro:'Le altre donazioni, con il canale. Ogni modifica si salva da sola.'}[s];
+  const tipi=s==='donorbox'?[['singola','Singola donazione'],['sett','Riepilogo settimanale'],['mese','Riepilogo mensile'],['periodo','Riepilogo periodo a scelta']]:s==='teaming'?[['singolo','Nuovo teamer'],['sett','Riepilogo settimanale'],['mese','Riepilogo mensile'],['periodo','Riepilogo periodo a scelta']]:[['data','Data'],['periodo','Periodo']];
   const campoTipo=s==='altro'?'quando':'tipo';
   const th=`<th>${s==='altro'?'Data o periodo':'Tipo'}</th><th>Quando</th>${s==='teaming'?'<th>Teamer</th>':''}${s==='altro'?'<th>Canale</th>':''}${s==='teaming'?'':'<th>Importo €</th>'}<th>Note</th><th></th>`;
   const riga=r=>{const k=`${s}:${r.id}`;return `<tr>
@@ -2109,7 +2109,7 @@ function vRigheDon(s){
 }
 function nuovaRigaDon(s,v){const r={id:uid(),creato:new Date().toISOString(),importo:'',note:''};const t=oggi();
   if(s==='altro'){r.quando=v;r.canale='';if(v==='periodo'){r.dal=t.slice(0,7)+'-01';r.al=fineMese(t.slice(0,7))}else r.data=t}
-  else{r.tipo=v;if(v==='mese'){const m=t.slice(0,7);r.dal=m+'-01';r.al=fineMese(m)}else if(v==='sett'){r.dal=piuGiorni(t,-6);r.al=t}else r.data=t;if(s==='teaming'){if(v==='singolo')r.nome='';else r.numero=''}}
+  else{r.tipo=v;if(v==='mese'){const m=t.slice(0,7);r.dal=m+'-01';r.al=fineMese(m)}else if(v==='sett'){r.dal=piuGiorni(t,-6);r.al=t}else if(v==='periodo'){r.dal=t.slice(0,7)+'-01';r.al=t}else r.data=t;if(s==='teaming'){if(v==='singolo')r.nome='';else r.numero=''}}
   DN()[s].push(r);salva('Riga aggiunta');render()}
 function setRigaDon(s,id,f,v){const r=DN()[s].find(x=>x.id===id);if(!r)return;
   if(f==='mese'){if(v){r.dal=v+'-01';r.al=fineMese(v)}}
