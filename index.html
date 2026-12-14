@@ -565,7 +565,7 @@ function render(){
 /* sola lettura: restano attivi solo ricerche, filtri, scelte dei PDF e navigazione */
 const LETT_ID=new Set(['cerca','cercaA','cercaAn','cercaI','cDal','cAl','cCat','vDal','vAl','vPagati','fpForn','fpCosto','fpgForn','fpgSolo','sTipo','sSpecie','sAl','oDal','oAl','oAcq','oGad','fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl','piMov','dnDal','dnAl','dnRep','cercaDn']);
 const lettCampoOk=el=>el.type==='search'&&el.id!=='cercaAcq'||LETT_ID.has(el.id)||!!el.closest('#pdfInv,#colAn')||'pi' in el.dataset||'pitutti' in el.dataset||'picol' in el.dataset;
-const lettBtnOk=b=>{const d=b.dataset;if(d.dact)return /^pdf-/.test(d.dact);if(d.act)return /^pdf-/.test(d.act)||['dbx-login','dbx-controlla','dbx-scollega','esporta','ev-passati','o-azzera','pdf-col-tutte'].includes(d.act);
+const lettBtnOk=b=>{const d=b.dataset;if(d.adoz)return true;if(d.dact)return /^pdf-/.test(d.dact);if(d.act)return /^pdf-/.test(d.act)||['dbx-login','dbx-controlla','dbx-scollega','esporta','ev-passati','o-azzera','pdf-col-tutte'].includes(d.act);
   return !!(d.nav2||d.open||d.acqopen||d.animale||d.evento||d.ordmag||d.filtro||d.homefiltro||d.fpgapri!==undefined||d.ftapri||d.fropen||d.fotoapri||d.specie!==undefined||d.copia!==undefined||d.pdfforn!==undefined)};
 function lettUI(){document.body.classList.add('lettura');
   document.querySelectorAll('#app input,#app select,#app textarea').forEach(el=>{if(!lettCampoOk(el)){el.disabled=true;el.title='Sola lettura'}});
@@ -646,6 +646,7 @@ function vHome(){
   </div>
   <div class="infogrid">${avvisi()}
   ${avvisiScadenze()}
+  ${avvisiAdozioni()}
   ${boxSalvataggio()}</div>
   <div class="homefoot"><button data-nav2="impostazioni">Elenchi e impostazioni</button></div>`;
 }
@@ -2033,7 +2034,7 @@ function pdfReport(){
   stampa('Report donazioni '+(per||'tutto'),h);
 }
 /* --- adozioni a distanza --- */
-const adozVuota=()=>({id:uid(),creato:new Date().toISOString(),data:oggi(),richiedente:'',animaleId:'',durata:'',grafica:'',richieste:'',donato:false,metodo:'',importo:'',pdfInviato:false,pdfIl:''});
+const adozVuota=()=>({id:uid(),creato:new Date().toISOString(),data:oggi(),richiedente:'',animaleId:'',durata:'',grafica:'',richieste:'',note:'',donato:false,metodo:'',importo:'',pdfInviato:false,pdfIl:''});
 function vAdozioni(){
   let l=righeDon('adozioni',dnDal,dnAl);
   if(cercaDn){const q=norm(cercaDn);l=l.filter(r=>norm([r.richiedente,(animaleById(r.animaleId)||{}).nome,r.durata,r.grafica,r.richieste,r.metodo].join(' ')).includes(q))}
@@ -2061,6 +2062,7 @@ function vAdozione(){
   <div class="card"><h3 style="margin-top:0">Donazione</h3>
    <label class="chk"><input type="checkbox" data-dchk="donato" ${d.donato?'checked':''}> Donazione effettuata</label>
    ${d.donato?`<div class="row" style="margin-top:8px"><label>Pagata con<select data-d="metodo"><option value="">— scegli —</option>${METODI_ADOZ.map(x=>`<option ${x===d.metodo?'selected':''}>${x}</option>`).join('')}</select></label><label>Importo €<input type="number" min="0" step="0.01" data-d="importo" value="${esc(d.importo)}"></label></div>`:''}</div>
+  <div class="card"><h3 style="margin-top:0">Note</h3><textarea data-d="note" placeholder="Annotazioni prima di preparare e mandare il PDF">${esc(d.note||'')}</textarea></div>
   <div class="card"><h3 style="margin-top:0">PDF</h3>
    <label class="chk"><input type="checkbox" data-dchk="pdfInviato" ${d.pdfInviato?'checked':''}> PDF inviato</label>
    ${d.pdfInviato?`<div class="row" style="margin-top:8px"><label style="max-width:220px">Inviato il<input type="date" data-d="pdfIl" value="${esc(d.pdfIl)}"></label></div>`:''}</div>
@@ -2074,9 +2076,13 @@ function salvaAdozione(){const d=bozzaD;if(!d.richiedente.trim()&&!d.animaleId){
 function pdfAdozione(){const d=bozzaD,a=animaleById(d.animaleId);const f=a&&(a.foto||[]).find(x=>FOTO[x.id]);
   const h=`${f?`<img src="${FOTO[f.id]}" style="float:right;width:200px;max-height:200px;object-fit:cover;border-radius:8px;margin:0 0 10px 14px">`:''}<h1>Adozione a distanza${a?' di '+esc(nomeAnimale(a)):''}</h1><p class="sub">L'Arca di Natalia · scheda adozione a distanza</p>
   <h2>Richiesta</h2>${kv([['Data',dataIt(d.data)],['Richiesta da',d.richiedente],['Animale',a?nomeAnimale(a)+(a.specie?' ('+a.specie+')':''):'']])}
-  <h2>Adozione</h2>${kv([['Durata',d.durata],['Grafica',d.grafica],['Richieste specifiche',d.richieste]])}
+  <h2>Adozione</h2>${kv([['Durata',d.durata],['Grafica',d.grafica],['Richieste specifiche',d.richieste],['Note',d.note]])}
   <h2>Donazione e PDF</h2>${kv([['Donazione effettuata',d.donato?'Sì':'No'],d.donato?['Pagata con',d.metodo]:null,d.donato?['Importo',vuoto(d.importo)?'':eur(num(d.importo))]:null,['PDF inviato',d.pdfInviato?'Sì'+(d.pdfIl?', il '+dataIt(d.pdfIl):''):'No']])}`;
   stampa('Adozione '+((a&&nomeAnimale(a))||d.richiedente||'')+' '+dataIt(d.data).replace(/\//g,'-'),h)}
+/* pagina iniziale: promemoria dei PDF di adozione ancora da mandare */
+function avvisiAdozioni(){const l=((D.donazioni&&D.donazioni.adozioni)||[]).filter(a=>!a.pdfInviato).sort((a,b)=>(a.data||'').localeCompare(b.data||''));if(!l.length)return '';
+  const gg=d=>d?Math.floor((new Date(oggi())-new Date(d))/864e5):null;
+  return `<div class="avvisi"><h3>PDF adozioni da mandare (${l.length})</h3>${l.slice(0,6).map(a=>{const x=animaleById(a.animaleId),g=gg(a.data);return `<button class="avv mini${g>7?' urg':''}" data-adoz="${a.id}">${g>7?'⚠️':'📄'} <b>${esc(x?nomeAnimale(x):'animale?')}</b> per ${esc(a.richiedente||'?')}${a.grafica?' · '+esc(a.grafica):''} · ${g==null?'senza data':g===0?'richiesta oggi':g===1?'da ieri':'da '+g+' giorni'}</button>`}).join('')}${l.length>6?`<button class="avv mini" data-nav2="adozioni" style="font-size:13px;opacity:.8">Vedi tutte →</button>`:''}</div>`}
 /* --- donorbox, teaming, altro: righe che si salvano da sole --- */
 function cellaQuando(s,r){const k=`${s}:${r.id}`;
   if(r.tipo==='mese')return `<input type="month" data-dn="${k}:mese" value="${esc((r.dal||'').slice(0,7))}">`;
