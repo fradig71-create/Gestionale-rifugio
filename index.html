@@ -1085,15 +1085,15 @@ const tutteRigheCosti=cat=>[...C().righe.filter(r=>!r.fattId&&(!cat||r.cat===cat
 /* spese veterinarie prese dalle schede degli animali (vaccini, antiparassitari, prelievi, terapie, altro, castrazione) */
 const TIT_COSTO={vaccini:['Vaccino','vaccino'],antiparassitari:['Antiparassitario','prodotto'],prelievi:['Prelievo','prelievo'],terapie:['Terapia','terapia'],altro:['Altro','cosa']};
 function costiAnimaliAuto(){const g=new Map();
-  const add=(key,a,k,tit,cosa,data,vet,c,tipo)=>{let x=g.get(key);if(!x){x={tit,cosa,data,vet,tipo,c,castr:k==='castr',an:[],n:0,imp:0};g.set(key,x)}
-    x.an.push(a);x.n+=quanti(a);if(tipo==='uno')x.imp+=c*quanti(a);else x.imp=x.c};
+  const add=(key,a,k,tit,cosa,data,vet,c,tipo,dp)=>{let x=g.get(key);if(!x){x={tit,cosa,data,vet,tipo,c,castr:k==='castr',an:[],n:0,imp:0,dp:0,ndp:0};g.set(key,x)}
+    x.an.push(a);x.n+=quanti(a);if(tipo==='uno'){x.imp+=c*quanti(a);if(dp){x.dp+=c*quanti(a);x.ndp+=quanti(a)}}else{x.imp=x.c;if(dp)x.dp=x.c}};
   A().schede.forEach(a=>{
     Object.entries(TIT_COSTO).forEach(([k,[tit,campo]])=>(a[k]||[]).forEach((r,i)=>{const c=num(r.costo);if(!(c>0))return;const tipo=r.costoTipo==='tot'?'tot':'uno';
-      add((r.gid||a.id+':'+k+':'+i)+':'+tipo,a,k,tit,r[campo]||'',k==='terapie'?r.dal:r.data,r.vet,c,tipo)}));
-    const cs=a.castr||{},c=num(cs.costo);if(a.castrato===true&&c>0)add(a.id+':castr',a,'castr','Castrazione / sterilizzazione','',cs.data,cs.vet,c,cs.costoTipo==='tot'?'tot':'uno')});
+      add((r.gid||a.id+':'+k+':'+i)+':'+tipo,a,k,tit,r[campo]||'',k==='terapie'?r.dal:r.data,r.vet,c,tipo,!!r.daPagare)}));
+    const cs=a.castr||{},c=num(cs.costo);if(a.castrato===true&&c>0)add(a.id+':castr',a,'castr','Castrazione / sterilizzazione','',cs.data,cs.vet,c,cs.costoTipo==='tot'?'tot':'uno',!!cs.daPagare)});
   return [...g.entries()].map(([key,x])=>{const nomi=x.an.length<=3?x.an.map(nomeAnimale).join(', '):x.an.length+' schede ('+[...new Set(x.an.map(a=>a.specie||'senza specie'))].join(', ')+')';
-    return {auto:true,id:'an-'+key,cat:'vet',data:x.data||'',descr:x.tit+(x.cosa?': '+x.cosa:''),qta:x.n>1?x.n+' animali':'',importo:x.imp,daPag:0,fornitore:x.vet||'',anTxt:nomi,
-      note:x.tipo==='tot'?'costo totale':(x.n>1?eur(x.c)+(x.castr?' ad animale':' a trattamento')+' × '+x.n:x.castr?'costo di 1 animale':'costo di 1 trattamento'),apri:'animale',apriId:x.an[0].id}})}
+    return {auto:true,id:'an-'+key,cat:'vet',data:x.data||'',descr:x.tit+(x.cosa?': '+x.cosa:''),qta:x.n>1?x.n+' animali':'',importo:x.imp,daPag:x.dp,fornitore:x.vet||'',anTxt:nomi,
+      note:(x.tipo==='tot'?'costo totale':(x.n>1?eur(x.c)+(x.castr?' ad animale':' a trattamento')+' × '+x.n:x.castr?'costo di 1 animale':'costo di 1 trattamento'))+(x.dp?(x.tipo==='uno'&&x.ndp<x.n?' · da pagare per '+x.ndp+' animal'+(x.ndp===1?'e':'i'):' · da pagare'):' · pagato'),apri:'animale',apriId:x.an[0].id}})}
 const costiFiltrati=cat=>tutteRigheCosti(cat).filter(r=>(!cDal||!r.data||r.data>=cDal)&&(!cAl||!r.data||r.data<=cAl));
 const totCosti=l=>l.reduce((t,r)=>t+importoCosto(r),0);
 /* quanto resta da pagare: righe automatiche dal fornitore; righe a mano solo se spuntate "da pagare" */
@@ -1106,7 +1106,7 @@ function vCosti(){
   const box=([k,t,ic])=>{const l=costiFiltrati(k).sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||''));
    return `<div class="card"><h3 style="margin-top:0">${t} <span class="muted" style="font-weight:400;font-size:14px">· ${eur(totCosti(l))}${totDaPag(l)?` · <span style="color:#b3261e">da pagare ${eur(totDaPag(l))}</span>`:''}</span></h3>
    ${k==='gadget'?`<p class="muted" style="margin:0 0 8px;font-size:12.5px">Le spese dei gadget arrivano da sole da <button class="btn link" data-nav2="fornpag">Fornitori e pagamenti</button>: per ogni ordine al fornitore vale la fattura (se c'è l'importo), altrimenti il costo per noi dei gadget; ci sono anche le fatture senza ordine. Le righe 🔒 si cambiano lì. Con "+ Aggiungi riga" metti altre spese a mano.</p>${l.some(r=>r.manca)?`<div class="warnbar">Alcuni ordini hanno gadget senza costo per noi: la spesa dei gadget è più bassa del vero.</div>`:''}`:''}
-   ${k==='vet'?`<p class="muted" style="margin:0 0 8px;font-size:12.5px">Le righe 🔒 arrivano da sole dalle schede degli animali (vaccini, antiparassitari, prelievi, terapie, altro, castrazione) dove hai scritto un costo: si cambiano nella scheda, con →. Con "+ Aggiungi riga" metti altre spese a mano.</p>`:''}
+   ${k==='vet'?`<p class="muted" style="margin:0 0 8px;font-size:12.5px">Le righe 🔒 arrivano da sole dalle schede degli animali (vaccini, antiparassitari, prelievi, terapie, altro, castrazione) dove hai scritto un costo: si cambiano nella scheda, con → (anche la spunta "da pagare"). Con "+ Aggiungi riga" metti altre spese a mano.</p>`:''}
    ${l.length?`<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Descrizione</th><th>Quantità</th><th>Importo €</th><th>Da pagare</th><th>Fornitore</th><th>Animale</th><th>Note</th><th></th></tr></thead><tbody>${l.map(r=>r.auto?`<tr style="background:#fbf7f0">
     <td style="white-space:nowrap">🔒 ${r.data?dataIt(r.data):'—'}</td><td style="min-width:180px">${esc(r.descr)}</td><td>${esc(r.qta||'')}</td>
     <td style="white-space:nowrap"><b>${eur(r.importo)}</b>${r.manca?' ⚠':''}</td><td style="white-space:nowrap;${r.daPag?'color:#b3261e;font-weight:600':''}">${r.daPag?eur(r.daPag):'—'}</td><td>${esc(r.fornitore||'—')}</td><td>${esc(r.anTxt||'')}</td><td style="font-size:13px">${esc(r.note||'')}</td>
@@ -1447,9 +1447,9 @@ function vAnimali(){
 }
 const ayn=(k,v)=>`<div class="yn" data-ayn="${k}"><button type="button" data-v="1" class="${v===true?'on':''}">Sì</button><button type="button" data-v="0" class="${v===false?'on':''}">No</button></div>`;
 /* costo di vaccini, trattamenti ecc.: "uno" = costo di un trattamento solo (per un animale), "tot" = costo totale (conta una volta sola) */
-const campoCosto=(k,i,r)=>`<input type="number" min="0" step="0.01" data-al="${k}:${i}:costo" value="${esc(vuoto(r.costo)?'':r.costo)}" style="width:125px;display:block" placeholder="€"><select data-al="${k}:${i}:costoTipo" style="width:125px;margin-top:3px;font-size:12.5px;padding:3px 4px"><option value="uno" ${r.costoTipo!=='tot'?'selected':''}>di 1 trattamento</option><option value="tot" ${r.costoTipo==='tot'?'selected':''}>totale</option></select>`;
+const campoCosto=(k,i,r)=>`<input type="number" min="0" step="0.01" data-al="${k}:${i}:costo" value="${esc(vuoto(r.costo)?'':r.costo)}" style="width:125px;display:block" placeholder="€"><select data-al="${k}:${i}:costoTipo" style="width:125px;margin-top:3px;font-size:12.5px;padding:3px 4px"><option value="uno" ${r.costoTipo!=='tot'?'selected':''}>di 1 trattamento</option><option value="tot" ${r.costoTipo==='tot'?'selected':''}>totale</option></select><label class="chk" style="margin:3px 0 0;font-size:12.5px;white-space:nowrap" title="Spunta se questa spesa non è ancora pagata"><input type="checkbox" data-al="${k}:${i}:daPagare" ${r.daPagare?'checked':''}> da pagare</label>`;
 const NOTA_COSTO=`<p class="muted" style="margin:6px 0 0;font-size:12.5px">Costo “di 1 trattamento” = per un animale: nei Costi si moltiplica per gli animali che hanno questa riga (e per il numero, nelle schede di gruppo). “Totale” = la spesa intera, conta una volta sola. Va da solo in Costi → Spese veterinarie.</p>`;
-const costoTxt=r=>vuoto(r.costo)?'':eur(num(r.costo))+(r.costoTipo==='tot'?' (totale)':'');
+const costoTxt=r=>vuoto(r.costo)?'':eur(num(r.costo))+(r.costoTipo==='tot'?' (totale)':'')+(r.daPagare?' · da pagare':'');
 function tabLista(k,tit,col){ // col: [campo, etichetta, tipo]
   const rows=bozzaA[k];
   return `<div class="card"><h3 style="margin-top:0">${tit}</h3>
@@ -1504,7 +1504,7 @@ function vAnimale(){
   ${tabLista('terapie','Terapie',[['dal','Terapia dal','date'],['terapia','Terapia fatta','text'],['al','Sino al','date'],['vet','Veterinario','text'],['costo','Costo €','costo']])}
   ${tabLista('altro','Altro',[['data','Data','date'],['cosa','Cosa è stato fatto','text'],['vet','Veterinario','text'],['prossimo','Prossimo previsto','date'],['costo','Costo €','costo'],['note','Note','text']])}
   <div class="card"><h3 style="margin-top:0">Castrazione / sterilizzazione</h3>${ayn('castrato',a.castrato)}
-   ${a.castrato===true?`<div class="row" style="margin-top:10px"><label>Data<input type="date" data-a="castr.data" value="${esc(a.castr.data)}"></label><label>Veterinario<input type="text" list="veterinari" data-a="castr.vet" value="${esc(a.castr.vet)}"></label><div><label style="margin-bottom:3px">Costo €</label><div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" step="0.01" data-a="castr.costo" value="${esc(vuoto(a.castr.costo)?'':a.castr.costo)}" style="width:110px"><select data-a="castr.costoTipo" style="width:auto"><option value="uno" ${a.castr.costoTipo!=='tot'?'selected':''}>di 1 animale</option><option value="tot" ${a.castr.costoTipo==='tot'?'selected':''}>totale</option></select></div></div></div>
+   ${a.castrato===true?`<div class="row" style="margin-top:10px"><label>Data<input type="date" data-a="castr.data" value="${esc(a.castr.data)}"></label><label>Veterinario<input type="text" list="veterinari" data-a="castr.vet" value="${esc(a.castr.vet)}"></label><div><label style="margin-bottom:3px">Costo €</label><div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" step="0.01" data-a="castr.costo" value="${esc(vuoto(a.castr.costo)?'':a.castr.costo)}" style="width:110px"><select data-a="castr.costoTipo" style="width:auto"><option value="uno" ${a.castr.costoTipo!=='tot'?'selected':''}>di 1 animale</option><option value="tot" ${a.castr.costoTipo==='tot'?'selected':''}>totale</option></select><label class="chk" style="margin:0;white-space:nowrap" title="Spunta se questa spesa non è ancora pagata"><input type="checkbox" data-a="castr.daPagare" ${a.castr.daPagare?'checked':''}> da pagare</label></div></div></div>
    <label>Note<textarea data-a="castr.note">${esc(a.castr.note)}</textarea></label>`:''}</div>
   <div class="card"><h3 style="margin-top:0">Decesso</h3><label class="chk" style="margin:0"><input type="checkbox" data-amorto ${a.morto||a.morte?'checked':''}> Deceduto</label>
    ${a.morto||a.morte?`<div class="row" style="margin-top:10px"><label style="max-width:220px">Data di morte (se nota)<input type="date" data-a="morte" value="${esc(a.morte)}"></label><label style="flex:3 1 300px">Note<textarea data-a="noteMorte" style="min-height:40px">${esc(a.noteMorte||'')}</textarea></label></div>`:''}</div>
@@ -1531,7 +1531,8 @@ function boxGruppo(a){
 /* se cambia il costo di una riga copiata ad altri animali, lo cambia anche lì: sempre se è "totale", altrimenti solo dove era uguale a prima */
 function propagaCosti(a,prima){let np=0;
   Object.keys(CAMPO_T).forEach(k=>(a[k]||[]).forEach(r=>{if(!r.gid)return;
-    const old=prima&&(prima[k]||[]).find(y=>y.gid===r.gid),oc=old?String(old.costo??''):'',ot=old?(old.costoTipo||'uno'):'uno',nc=String(r.costo??''),nt=r.costoTipo||'uno';
+    const old=prima&&(prima[k]||[]).find(y=>y.gid===r.gid),oc=old?String(old.costo??''):'',ot=old?(old.costoTipo||'uno'):'uno',nc=String(r.costo??''),nt=r.costoTipo||'uno',od=old?!!old.daPagare:false,nd=!!r.daPagare;
+    if(od!==nd)A().schede.forEach(x=>{if(x.id!==a.id)(x[k]||[]).forEach(y=>{if(y.gid===r.gid&&!!y.daPagare!==nd&&(!old||!!y.daPagare===od||nt==='tot')){y.daPagare=nd;np++}})});
     if(old&&oc===nc&&ot===nt)return;
     A().schede.forEach(x=>{if(x.id===a.id)return;(x[k]||[]).forEach(y=>{if(y.gid!==r.gid)return;const yc=String(y.costo??''),yt=y.costoTipo||'uno';
       if(yc===nc&&yt===nt)return;if(nt==='tot'||ot==='tot'||yt==='tot'||(yc===oc&&yt===ot)){y.costo=r.costo;y.costoTipo=nt;np++}})})}));
@@ -1607,8 +1608,8 @@ const NOME_T={vaccini:'il vaccino',antiparassitari:'il trattamento',prelievi:'il
 /* le righe copiate condividono un gid: serve per contare una volta sola il costo "totale" e per aggiornare il costo su tutte */
 function copiaRiga(k,r,altri){const campo=CAMPO_T[k];if(!r.gid)r.gid=uid();let n=0;
   altri.forEach(x=>{x[k]=x[k]||[];const y=x[k].find(y=>y.data===r.data&&norm(y[campo])===norm(r[campo]));
-    if(y){if(!y.gid||y.gid===r.gid){y.gid=r.gid;if(vuoto(y.costo)&&!vuoto(r.costo)){y.costo=r.costo;y.costoTipo=r.costoTipo||'uno'}}return}
-    x[k].unshift({data:r.data,[campo]:r[campo],vet:r.vet||'',prossimo:r.prossimo||'',costo:r.costo??'',costoTipo:r.costoTipo||'uno',gid:r.gid,note:r.note||''});x[k].sort((p,q)=>(q.data||'').localeCompare(p.data||''));n++});return n}
+    if(y){if(!y.gid||y.gid===r.gid){y.gid=r.gid;if(vuoto(y.costo)&&!vuoto(r.costo)){y.costo=r.costo;y.costoTipo=r.costoTipo||'uno';y.daPagare=!!r.daPagare}}return}
+    x[k].unshift({data:r.data,[campo]:r[campo],vet:r.vet||'',prossimo:r.prossimo||'',costo:r.costo??'',costoTipo:r.costoTipo||'uno',daPagare:!!r.daPagare,gid:r.gid,note:r.note||''});x[k].sort((p,q)=>(q.data||'').localeCompare(p.data||''));n++});return n}
 /* "ad altri…": scelta libera degli animali a cui copiare una riga di vaccini, antiparassitari o prelievi */
 let multi=null; // {k,i,ids:Set}
 function boxMulti(){
@@ -1848,8 +1849,8 @@ app.addEventListener('input',e=>{
     return}
   if(t.id==='cercaAn'){cercaAn=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaAn');n.focus();n.setSelectionRange(pos,pos);return}
   if(vista==='animale'&&bozzaA){
-    if(t.dataset.a&&t.tagName!=='SELECT'){setA(t.dataset.a,t.value);if(t.dataset.a==='nome'){const d=document.getElementById('nomeDup');if(d)d.innerHTML=avvisoOmonimi(bozzaA)}if(['arrivo','etaAnni','etaMesi','morte'].includes(t.dataset.a)){const e=document.getElementById('etaCalc');if(e)e.textContent=etaAttuale(bozzaA)||'—';const l=document.getElementById('etaLbl');if(l)l.textContent=morto(bozzaA)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}}
-    if(t.dataset.al){const[k,i,f]=t.dataset.al.split(':');bozzaA[k][+i][f]=t.value}
+    if(t.dataset.a&&t.tagName!=='SELECT'){setA(t.dataset.a,t.type==='checkbox'?t.checked:t.value);if(t.dataset.a==='nome'){const d=document.getElementById('nomeDup');if(d)d.innerHTML=avvisoOmonimi(bozzaA)}if(['arrivo','etaAnni','etaMesi','morte'].includes(t.dataset.a)){const e=document.getElementById('etaCalc');if(e)e.textContent=etaAttuale(bozzaA)||'—';const l=document.getElementById('etaLbl');if(l)l.textContent=morto(bozzaA)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}}
+    if(t.dataset.al){const[k,i,f]=t.dataset.al.split(':');bozzaA[k][+i][f]=t.type==='checkbox'?t.checked:t.value}
     return}
   if(t.id==='cercaA'){cercaA=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaA');n.focus();n.setSelectionRange(pos,pos);return}
   if(vista!=='ordine'||!bozza)return;
