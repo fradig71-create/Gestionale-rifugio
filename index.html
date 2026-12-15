@@ -1075,30 +1075,34 @@ function costiGadgetAuto(){const l=[];
   const pagTxt=(ok,il)=>ok?'pagat'+(il?'o il '+dataIt(il):'o'):'da pagare';
   ordiniAiFornitori().forEach(x=>{const per=x.k==='o'?'per '+x.per:'per il magazzino',pezzi=x.items.reduce((n,[q])=>n+q,0),apri=x.k==='o'?'open':'ordmag';
     const ft=x.ft.filter(f=>!vuoto(f.importo)&&num(f.importo)>0);
-    if(ft.length)ft.forEach((f,i)=>l.push({auto:true,id:'a-'+x.id+'-'+i,cat:'gadget',data:f.data||x.data||'',descr:'Fattura'+(f.numero?' n. '+f.numero:'')+' · '+per+(x.cose?': '+x.cose:''),qta:'',importo:num(f.importo),fornitore:x.fornitore,note:(f.pagataIl?'pagata il '+dataIt(f.pagataIl):'da pagare')+(f.note?' · '+f.note:''),apri,apriId:x.id}));
-    else l.push({auto:true,id:'a-'+x.id,cat:'gadget',data:x.data||'',descr:'Ordine '+per+(x.cose?': '+x.cose:''),qta:pezzi?pezzi+' pz':'',importo:x.dov,manca:x.manca,fornitore:x.fornitore,note:pagTxt(x.pagato,x.pag.il)+(x.pag.note?' · '+x.pag.note:''),apri,apriId:x.id})});
+    if(ft.length)ft.forEach((f,i)=>l.push({auto:true,id:'a-'+x.id+'-'+i,cat:'gadget',data:f.data||x.data||'',descr:'Fattura'+(f.numero?' n. '+f.numero:'')+' · '+per+(x.cose?': '+x.cose:''),qta:'',importo:num(f.importo),fornitore:x.fornitore,daPag:f.pagataIl?0:num(f.importo),note:(f.pagataIl?'pagata il '+dataIt(f.pagataIl):'da pagare')+(f.note?' · '+f.note:''),apri,apriId:x.id}));
+    else l.push({auto:true,id:'a-'+x.id,cat:'gadget',data:x.data||'',descr:'Ordine '+per+(x.cose?': '+x.cose:''),qta:pezzi?pezzi+' pz':'',importo:x.dov,daPag:Math.max(0,x.dov-x.pagImp),manca:x.manca,fornitore:x.fornitore,note:pagTxt(x.pagato,x.pag.il)+(x.pag.note?' · '+x.pag.note:''),apri,apriId:x.id})});
   FF().forEach(f=>{if(vuoto(f.importo)||!(num(f.importo)>0))return;const rr=(f.righe||[]).map(r=>r.descr).filter(Boolean);
-    l.push({auto:true,id:'a-f-'+f.id,cat:'gadget',data:f.data||'',descr:'Fattura'+(f.numero?' n. '+f.numero:'')+' senza ordine'+(rr.length?': '+rr.join(', '):''),qta:'',importo:num(f.importo),fornitore:f.fornitore||'',note:(f.pagataIl?'pagata il '+dataIt(f.pagataIl):'da pagare')+(f.note?' · '+f.note:''),apri:'nav2',apriId:'fornpag'})});
+    l.push({auto:true,id:'a-f-'+f.id,cat:'gadget',data:f.data||'',descr:'Fattura'+(f.numero?' n. '+f.numero:'')+' senza ordine'+(rr.length?': '+rr.join(', '):''),qta:'',importo:num(f.importo),daPag:f.pagataIl?0:num(f.importo),fornitore:f.fornitore||'',note:(f.pagataIl?'pagata il '+dataIt(f.pagataIl):'da pagare')+(f.note?' · '+f.note:''),apri:'nav2',apriId:'fornpag'})});
   return l}
 /* le vecchie righe "prese da una fattura" (fattId) non contano più: quelle spese ora arrivano da sole */
 const tutteRigheCosti=cat=>[...C().righe.filter(r=>!r.fattId&&(!cat||r.cat===cat)),...(!cat||cat==='gadget'?costiGadgetAuto():[])];
 const costiFiltrati=cat=>tutteRigheCosti(cat).filter(r=>(!cDal||!r.data||r.data>=cDal)&&(!cAl||!r.data||r.data<=cAl));
 const totCosti=l=>l.reduce((t,r)=>t+importoCosto(r),0);
+/* quanto resta da pagare: righe automatiche dal fornitore; righe a mano solo se spuntate "da pagare" */
+const daPagCosto=r=>r.auto?(r.daPag||0):r.daPagare?importoCosto(r):0;
+const totDaPag=l=>l.reduce((t,r)=>t+daPagCosto(r),0);
 function vCosti(){
   const forn=[...new Set([...G().fornitori,...C().righe.map(r=>r.fornitore)].filter(Boolean))].sort();
   const an=[...A().schede].sort((a,b)=>nomeAnimale(a).localeCompare(nomeAnimale(b)));
   const tutte=costiFiltrati('');
   const box=([k,t,ic])=>{const l=costiFiltrati(k).sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||''));
-   return `<div class="card"><h3 style="margin-top:0">${t} <span class="muted" style="font-weight:400;font-size:14px">· ${eur(totCosti(l))}</span></h3>
+   return `<div class="card"><h3 style="margin-top:0">${t} <span class="muted" style="font-weight:400;font-size:14px">· ${eur(totCosti(l))}${totDaPag(l)?` · <span style="color:#b3261e">da pagare ${eur(totDaPag(l))}</span>`:''}</span></h3>
    ${k==='gadget'?`<p class="muted" style="margin:0 0 8px;font-size:12.5px">Le spese dei gadget arrivano da sole da <button class="btn link" data-nav2="fornpag">Fornitori e pagamenti</button>: per ogni ordine al fornitore vale la fattura (se c'è l'importo), altrimenti il costo per noi dei gadget; ci sono anche le fatture senza ordine. Le righe 🔒 si cambiano lì. Con "+ Aggiungi riga" metti altre spese a mano.</p>${l.some(r=>r.manca)?`<div class="warnbar">Alcuni ordini hanno gadget senza costo per noi: la spesa dei gadget è più bassa del vero.</div>`:''}`:''}
-   ${l.length?`<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Descrizione</th><th>Quantità</th><th>Importo €</th><th>Fornitore</th><th>Animale</th><th>Note</th><th></th></tr></thead><tbody>${l.map(r=>r.auto?`<tr style="background:#fbf7f0">
+   ${l.length?`<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Descrizione</th><th>Quantità</th><th>Importo €</th><th>Da pagare</th><th>Fornitore</th><th>Animale</th><th>Note</th><th></th></tr></thead><tbody>${l.map(r=>r.auto?`<tr style="background:#fbf7f0">
     <td style="white-space:nowrap">🔒 ${r.data?dataIt(r.data):'—'}</td><td style="min-width:180px">${esc(r.descr)}</td><td>${esc(r.qta||'')}</td>
-    <td style="white-space:nowrap"><b>${eur(r.importo)}</b>${r.manca?' ⚠':''}</td><td>${esc(r.fornitore||'—')}</td><td></td><td style="font-size:13px">${esc(r.note||'')}</td>
+    <td style="white-space:nowrap"><b>${eur(r.importo)}</b>${r.manca?' ⚠':''}</td><td style="white-space:nowrap;${r.daPag?'color:#b3261e;font-weight:600':''}">${r.daPag?eur(r.daPag):'—'}</td><td>${esc(r.fornitore||'—')}</td><td></td><td style="font-size:13px">${esc(r.note||'')}</td>
     <td><button class="btn sm" data-${r.apri}="${esc(r.apriId)}" title="Apri">→</button></td></tr>`:`<tr>
     <td><input type="date" data-co="${r.id}:data" value="${esc(r.data||'')}"></td>
     <td style="min-width:180px"><input type="text" data-co="${r.id}:descr" value="${esc(r.descr||'')}" placeholder="es. fieno, 20 balle"></td>
     <td><input type="text" data-co="${r.id}:qta" value="${esc(r.qta??'')}" style="width:80px" placeholder="—"></td>
     <td>${r.fattId?(x=>x?`<span style="white-space:nowrap"><b>${eur(importoCosto(r))}</b></span><div class="muted" style="font-size:11.5px">dalla fattura${x.f.numero?' n. '+esc(x.f.numero):''}</div>`:'<span class="badge b-bad">fattura eliminata</span>')(fattById(r.fattId)):`<input type="number" min="0" step="0.01" data-co="${r.id}:importo" value="${esc(vuoto(r.importo)?'':r.importo)}" style="width:100px">`}</td>
+    <td><label class="chk" style="margin:0;white-space:nowrap" title="Spunta se questa spesa non è ancora pagata"><input type="checkbox" data-codp="${r.id}" ${r.daPagare?'checked':''}> da pagare</label></td>
     <td style="min-width:140px"><input type="text" list="costiForn" data-co="${r.id}:fornitore" value="${esc(r.fornitore||'')}"></td>
     <td style="min-width:150px"><select data-co="${r.id}:animaleId"><option value="">—</option>${an.map(a=>`<option value="${a.id}" ${a.id===r.animaleId?'selected':''}>${esc(nomeAnimale(a))}${a.specie?' ('+esc(a.specie)+')':''}</option>`).join('')}</select></td>
     <td style="min-width:140px"><input type="text" data-co="${r.id}:note" value="${esc(r.note||'')}"></td>
@@ -1108,7 +1112,8 @@ function vCosti(){
   <datalist id="costiForn">${forn.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
   <div class="card"><div class="row" style="align-items:flex-end"><label>Dal<input type="date" id="cDal" value="${esc(cDal)}"></label><label>Al<input type="date" id="cAl" value="${esc(cAl)}"></label>
    <label>Voce<select id="cCat"><option value="">Tutte</option>${CAT_COSTI.map(([k,t])=>`<option value="${k}" ${k===cCat?'selected':''}>${t}</option>`).join('')}</select></label></div>
-   <div style="display:flex;flex-wrap:wrap;gap:8px">${CAT_COSTI.map(([k,t,ic])=>`<div class="stat" style="cursor:default;flex:1 1 140px"><b>${eur(totCosti(costiFiltrati(k)))}</b><span>${ic} ${t}</span></div>`).join('')}<div class="stat" style="cursor:default;flex:1 1 140px"><b>${eur(totCosti(tutte))}</b><span>Totale</span></div></div></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px">${[...CAT_COSTI,['','Totale','']].map(([k,t,ic])=>{const l=k?costiFiltrati(k):tutte,dp=totDaPag(l),on=cCat===k;return `<div class="stat" data-ccat="${k}" role="button" title="${k?'Mostra solo '+t:'Mostra tutte le voci'}" style="flex:1 1 140px;${on?'background:var(--soft);box-shadow:0 0 0 2px var(--pgc,#d0453a)':''}"><b>${eur(totCosti(l))}</b><span>${ic} ${t}</span><span style="display:block;margin-top:4px;font-size:12.5px;${dp?'color:#b3261e;font-weight:600':''}">${dp?'da pagare '+eur(dp):'niente da pagare'}</span></div>`}).join('')}</div>
+   <p class="muted" style="font-size:12.5px;margin:6px 0 0">Tocca una voce per vedere solo quella; tocca Totale per vederle tutte.</p></div>
   ${CAT_COSTI.filter(([k])=>!cCat||k===cCat).map(box).join('')}`;
 }
 function boxPickFatt(){
@@ -1119,7 +1124,7 @@ function boxPickFatt(){
 function pdfCosti(){
   const cats=CAT_COSTI.filter(([k])=>!cCat||k===cCat);const per=(cDal?'dal '+dataIt(cDal):'')+(cAl?' al '+dataIt(cAl):'');
   stampa('Costi '+(per||'tutti'),`<h1>Costi del rifugio</h1><p class="sub">L'Arca di Natalia${per?' · '+per:''}</p>
-  <h2>Riepilogo</h2>${kv([...cats.map(([k,t])=>[t,eur(totCosti(costiFiltrati(k)))]),['Totale',eur(cats.reduce((s,[k])=>s+totCosti(costiFiltrati(k)),0))]])}
+  <h2>Riepilogo</h2>${kv([...cats.map(([k,t])=>{const l=costiFiltrati(k),dp=totDaPag(l);return [t,eur(totCosti(l))+(dp?' (da pagare '+eur(dp)+')':'')]}),(()=>{const l=cats.flatMap(([k])=>costiFiltrati(k)),dp=totDaPag(l);return ['Totale',eur(totCosti(l))+(dp?' (da pagare '+eur(dp)+')':'')]})()])}
   ${cats.map(([k,t])=>{const l=costiFiltrati(k).sort((a,b)=>(a.data||'').localeCompare(b.data||''));return l.length?`<h2>${t}</h2><table><thead><tr><th>Data</th><th>Descrizione</th><th>Quantità</th><th style="text-align:right">Importo</th><th>Fornitore</th><th>Animale</th><th>Note</th></tr></thead><tbody>${l.map(r=>{const a=r.animaleId&&A().schede.find(x=>x.id===r.animaleId);return `<tr><td>${dataIt(r.data)}</td><td>${esc(r.descr||'')}</td><td>${esc(r.qta??'')}</td><td style="text-align:right">${r.auto||r.fattId?eur(importoCosto(r)):vuoto(r.importo)?'—':eur(num(r.importo))}</td><td>${esc(r.fornitore||'')}</td><td>${a?esc(nomeAnimale(a)):''}</td><td>${esc(r.note||'')}</td></tr>`}).join('')}<tr><td colspan="3"><b>Totale</b></td><td style="text-align:right"><b>${eur(totCosti(l))}</b></td><td colspan="3"></td></tr></tbody></table>`:''}).join('')}`,true);
 }
 
@@ -1831,6 +1836,7 @@ function aggiornaPrep(){ // aggiorna le etichette della lista "cose da preparare
 }
 app.addEventListener('change',e=>{
   {const t=e.target;
+   if(t.dataset.codp){const r=C().righe.find(x=>x.id===t.dataset.codp);if(r){r.daPagare=t.checked;salva(t.checked?'Segnata da pagare':'Segnata pagata');render()}return}
    if(t.dataset.co){const[id,f]=t.dataset.co.split(':');const r=C().righe.find(x=>x.id===id);if(r){r[f]=f==='importo'?(t.value===''?'':num(t.value)):t.value;salva('Costo salvato');if(f==='importo'||f==='data')render()}return}
    if(t.id==='cDal'||t.id==='cAl'||t.id==='cCat'){({cDal:v=>cDal=v,cAl:v=>cAl=v,cCat:v=>cCat=v})[t.id](t.value);render();return}
    if(t.dataset.fr){const[key,j,fl]=t.dataset.fr.split('|');const f=fattByKey(key);if(f&&f.righe&&f.righe[+j]){const r=f.righe[+j];r[fl]=['unit','iva','qta'].includes(fl)?(t.value===''?'':num(t.value)):t.value;
@@ -2199,6 +2205,7 @@ app.addEventListener('change',e=>{const t=e.target;
     if(v==='__nuovo'){v=aggiungiAElenco(f==='durata'?DN().durate:DN().grafiche,f==='durata'?'Nuova durata dell\'adozione:':'Nuova grafica:')||bozzaD[f]}
     bozzaD[f]=v;dirty=true;if(f==='durata'&&ricorr(bozzaD)&&!bozzaD.inizio)bozzaD.inizio=bozzaD.data;if(t.value==='__nuovo'||f==='durata')render();return}
   if(t.dataset.d){bozzaD[t.dataset.d]=t.value;dirty=true}});
+app.addEventListener('click',e=>{const cc=e.target.closest('.stat[data-ccat]');if(cc){cCat=cc.dataset.ccat;render();return}});
 app.addEventListener('click',e=>{const st=e.target.closest('.stat[data-nav2]');if(st){if(esciOrdine())go(st.dataset.nav2);return}
   const t=e.target.closest('[data-adoz],[data-dact],[data-dnadd],[data-dndel],[data-dandel]');if(!t)return;
   if(t.dataset.adoz){if(esciOrdine())go('adozione',t.dataset.adoz);return}
