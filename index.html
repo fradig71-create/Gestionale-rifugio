@@ -2368,7 +2368,7 @@ app.addEventListener('click',e=>{const r=e.target.closest('tr[data-nav2]');if(r&
 let bDal=oggi().slice(0,4)+'-01-01',bAl='',bCassa=false;
 const bAlE=()=>bAl||oggi();
 Object.assign(COLORI_PAG,{entrate:['#2f9a5c','📈'],raffronto:['#5b6fd1','⚖️']});
-const GR_ENT=[['gadget','Gadget venduti','🛍️','vendite'],['adozioni','Adozioni a distanza','🐾','adozioni'],['donorbox','Donorbox','💳','dbox'],['teaming','Teaming','🤝','teaming'],['altro','Altre donazioni','💝','donaltro']];
+const GR_ENT=[['gadget','Gadget venduti','🛍️','vendite'],['adozioni','Adozioni a distanza','🐾','adozioni'],['donorbox','Donorbox','💳','dbox'],['teaming','Teaming','🤝','teaming'],['altro','Altre donazioni','💝','donaltro'],['eventi','Eventi','🍽️','eventi']];
 function movimenti(){const m=[];const add=o=>{if(o.imp)m.push(o)};
   G().ordini.forEach(o=>{const d=o.data||(o.creato||'').slice(0,10);const da=o.pagato?0:1;
     add({tipo:'e',gr:'gadget',sub:'Ordini (gadget)',data:d,imp:totGadget(o),daInc:da*totGadget(o)});
@@ -2380,6 +2380,10 @@ function movimenti(){const m=[];const add=o=>{if(o.imp)m.push(o)};
   (DN().donorbox||[]).forEach(r=>add({tipo:'e',gr:'donorbox',sub:ePeriodo(r)?'Riepiloghi':'Donazioni singole',data:rifD(r)||'',imp:impD(r),daInc:0}));
   if(TEAM_MENSILE)mesiTeaming().forEach(x=>add({tipo:'e',gr:'teaming',sub:'Teamer attivi (1 € al mese ciascuno)',data:x.m+'-01',imp:x.n,daInc:0}));
   else{const z=TZ();if(z.data)add({tipo:'e',gr:'teaming',sub:'Punto zero',data:z.data,imp:Math.round(num(z.numero)),daInc:0});(DN().teaming||[]).filter(dopoZero).forEach(r=>add({tipo:'e',gr:'teaming',sub:'Nuovi teamer',data:rifD(r)||'',imp:nTeamRiga(r),daInc:0}))}
+  /* eventi: incasso effettivo scritto nell'evento (cifra raccolta; se manca, somma dei metodi), diviso per metodo di pagamento */
+  E().elenco.forEach(ev=>{if(ev.kind==='workday')return;const ha=k=>ev[k]!==''&&ev[k]!=null;const sm=sommaMetodi(ev),tot=ha('raccolto')?num(ev.raccolto):sm;if(!tot)return;
+    [['pos','POS'],['paypal','PayPal'],['bonifico','Bonifico'],['contanti','Contanti']].forEach(([k,t])=>add({tipo:'e',gr:'eventi',sub:t,data:ev.data||'',imp:num(ev[k]),daInc:0}));
+    if(Math.abs(tot-sm)>0.004)add({tipo:'e',gr:'eventi',sub:'Senza metodo indicato',data:ev.data||'',imp:tot-sm,daInc:0})});
   (DN().altro||[]).forEach(r=>add({tipo:'e',gr:'altro',sub:r.canale||'Canale non indicato',data:rifD(r)||'',imp:impD(r),daInc:0}));
   tutteRigheCosti('').forEach(r=>add({tipo:'u',gr:r.cat||'altro',sub:'',data:r.data||'',imp:importoCosto(r),daPag:daPagCosto(r)}));
   return m}
@@ -2416,11 +2420,11 @@ function tabGruppi(gr,tot,col,daTxt,th='Origine'){const max=Math.max(0,...gr.map
   ${gr.map(g=>`<tr class="click" data-nav2="${g.nav}"><td><b>${g.ic} ${g.t}</b>${!bCassa&&g.da?`<div style="font-size:12px;color:#b3261e">${daTxt} ${eur(g.da)}</div>`:''}</td><td style="text-align:right;white-space:nowrap"><b>${eur(g.tot)}</b></td><td style="text-align:right">${tot>0?Math.round(g.tot/tot*100)+'%':'—'}</td><td>${barra(g.tot,max,col)}</td></tr>
    ${g.sub.length>1||g.sub.length===1&&g.sub[0][0]!==g.t?g.sub.map(([s,v])=>`<tr><td style="padding-left:28px;font-size:13px" class="muted">${esc(s)}</td><td style="text-align:right;font-size:13px">${eur(v)}</td><td></td><td></td></tr>`).join(''):''}`).join('')}
   <tr><td><b>Totale</b></td><td style="text-align:right"><b>${eur(tot)}</b></td><td></td><td></td></tr></tbody></table>`}
-const notaB=(c,n=c.senzaData)=>`<p class="muted" style="font-size:12.5px;margin:8px 0 0">I numeri arrivano da Vendite, Donazioni e Costi, con le stesse regole: ordini in base alla data dell'ordine, adozioni pagate con Donorbox solo nel totale Donorbox, teaming 1 € al mese per teamer attivo.${n?` ${n} riga${n===1?'':'he'} senza data conta${n===1?'':'no'} in qualsiasi periodo.`:''}</p>`;
+const notaB=(c,n=c.senzaData)=>`<p class="muted" style="font-size:12.5px;margin:8px 0 0">I numeri arrivano da Vendite, Donazioni e Costi, con le stesse regole: ordini in base alla data dell'ordine, adozioni pagate con Donorbox solo nel totale Donorbox, teaming 1 € al mese per teamer attivo, eventi con l'incasso effettivo scritto nell'evento.${(n=>n?` ⚠ ${n} event${n===1?'o passato non ha':'i passati non hanno'} ancora l'incasso scritto.`:'')(E().elenco.filter(ev=>ev.kind!=='workday'&&ev.data&&ev.data<oggi()&&inPerD(ev.data,bDal,bAlE())&&!(ev.raccolto!==''&&ev.raccolto!=null)&&!sommaMetodi(ev)).length)}${n?` ${n} riga${n===1?'':'he'} senza data conta${n===1?'':'no'} in qualsiasi periodo.`:''}</p>`;
 function vEntrate(){const c=bCalc();const don=c.ge.filter(g=>g.k!=='gadget').reduce((t,g)=>t+g.tot,0);
   const card=(t,v,sub,st)=>`<div class="stat" style="cursor:default"><b style="${st||''}">${v}</b><span>${t}</span>${sub?`<div class="muted" style="font-size:12px">${sub}</div>`:''}</div>`;
   return bTesta('entrate','Entrate','Tutti i soldi entrati nel periodo, divisi per origine.','pdf-entrate')+
-  `<div class="stats">${card('totale entrate',eur(c.te),perTxt())}${card('gadget venduti',eur(c.ge[0].tot),'ordini e vendita diretta')}${card('donazioni',eur(don),'adozioni, Donorbox, Teaming, altre')}${bCassa?'':card('di cui ancora da incassare',eur(c.daInc),'ordini non pagati',c.daInc?'color:#b3261e':'')}</div>
+  `<div class="stats">${card('totale entrate',eur(c.te),perTxt())}${card('gadget venduti',eur(c.ge[0].tot),'ordini e vendita diretta')}${card('donazioni',eur(don-c.ge.find(g=>g.k==='eventi').tot),'adozioni, Donorbox, Teaming, altre')}${card('eventi',eur(c.ge.find(g=>g.k==='eventi').tot),'incasso effettivo')}${bCassa?'':card('di cui ancora da incassare',eur(c.daInc),'ordini non pagati',c.daInc?'color:#b3261e':'')}</div>
   <div class="card"><h3 style="margin-top:0">Da dove arrivano le entrate</h3>${tabGruppi(c.ge,c.te,'#2f9a5c','da incassare')}${notaB(c,c.e.filter(x=>!x.data).length)}</div>`}
 function vRaffronto(){const c=bCalc(),s=c.te-c.tu,ms=bMesi();const max=Math.max(c.te,c.tu);const mx=Math.max(0,...ms.map(x=>Math.max(x.e,x.u)));
   const sm=ms.reduce((t,x)=>t+x.e-x.u,0),resto=s-sm;
