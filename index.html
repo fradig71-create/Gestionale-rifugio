@@ -1356,15 +1356,16 @@ function pdfInventario(){
 }
 
 /* ====== VENDITE ====== */
-let vDal=oggi().slice(0,4)+'-01-01',vAl=oggi(),vPagati=false;
+let vDal=oggi().slice(0,4)+'-01-01',vAl='',vPagati=false; // vAl vuoto = fino a oggi (si aggiorna da solo anche se la pagina resta aperta per giorni)
+const vAlE=()=>vAl||oggi(),dataOrd=o=>o.data||(o.creato||'').slice(0,10);
 function calcVendite(){
-  const os=G().ordini.filter(o=>o.data&&o.data>=vDal&&o.data<=vAl&&(!vPagati||o.pagato)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  const os=G().ordini.filter(o=>{const d=dataOrd(o);return d&&d>=vDal&&d<=vAlE()&&(!vPagati||o.pagato)}).sort((a,b)=>dataOrd(a).localeCompare(dataOrd(b)));
   const per={};let pezzi=0;
   let costo=0,senzaCosto=0;const art={};
   os.forEach(o=>o.righe.filter(rigaValida).forEach(r=>{const k=descRiga(Object.assign({},r,{taglia:'',qta:1}));const q=+r.qta||1;const x=per[k]=per[k]||{pezzi:0,imp:0,costo:0,manca:0};x.pezzi+=q;x.imp+=q*num(r.prezzo);pezzi+=q;
     const c=costoRiga(r);if(c===null){x.manca+=q;senzaCosto+=q}else{x.costo+=q*c;costo+=q*c}if(r.gadgetId&&gadgetById(r.gadgetId))art[r.gadgetId]=1}));
   const gad=os.reduce((t,o)=>t+totGadget(o),0),sp=os.reduce((t,o)=>t+totSped(o),0),eff=os.reduce((t,o)=>t+(o.daSpedire?num(o.spesaEffSped):0),0);
-  const vd=(G().venditeDir||[]).filter(v=>v.data&&v.data>=vDal&&v.data<=vAl).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  const vd=(G().venditeDir||[]).filter(v=>v.data&&v.data>=vDal&&v.data<=vAlE()).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   vd.forEach(v=>{const q=+v.qta||1;const k=v.gadgetId?nomeGadget(gadgetById(v.gadgetId)):'(articolo non indicato)';const x=per[k]=per[k]||{pezzi:0,imp:0,costo:0,manca:0};x.pezzi+=q;x.imp+=num(v.importo);pezzi+=q;
     const c=costoDi(v.gadgetId&&gadgetById(v.gadgetId));if(c===null){x.manca+=q;senzaCosto+=q}else{x.costo+=q*c;costo+=q*c}if(v.gadgetId&&gadgetById(v.gadgetId))art[v.gadgetId]=1});
   const dir=vd.reduce((t,v)=>t+num(v.importo),0),pzDir=vd.reduce((t,v)=>t+(+v.qta||1),0);const perPag={};vd.forEach(v=>{const k=v.pagamento||'(non indicato)';perPag[k]=(perPag[k]||0)+num(v.importo)});
@@ -1376,7 +1377,7 @@ function vVendite(){
   const card=(t,v,sub)=>`<div class="stat" style="cursor:default"><b>${v}</b><span>${t}</span>${sub?`<div class="muted" style="font-size:12px">${sub}</div>`:''}</div>`;
   return `<div class="bar"><div><h2>Vendite</h2><p class="lead" style="margin:0">Quanto abbiamo venduto in un periodo: ordini (in base alla data dell'ordine) e vendita diretta.</p></div><button class="btn" data-act="pdf-vendite">PDF vendite</button></div>
   <div class="card"><div class="row">
-   <label>Dal<input type="date" id="vDal" value="${vDal}"></label><label>Al<input type="date" id="vAl" value="${vAl}"></label>
+   <label>Dal<input type="date" id="vDal" value="${vDal}"></label><label>Al<input type="date" id="vAl" value="${vAlE()}"></label>
    <div><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="vPagati" ${vPagati?'checked':''}> Solo ordini pagati</label></div></div></div>
   ${c.senzaPrezzo?`<div class="warnbar">Attenzione: ${c.senzaPrezzo} ordin${c.senzaPrezzo===1?'e ha':'i hanno'} gadget senza prezzo, quindi il totale è più basso del reale.</div>`:''}
   <div class="stats">
@@ -1396,11 +1397,11 @@ function vVendite(){
   ${c.vd.length?`<div class="card"><h3 style="margin-top:0">Vendita diretta del periodo (${c.vd.length})</h3><table><thead><tr><th>Data</th><th>Evento</th><th>Articolo</th><th>Pagamento</th><th style="text-align:right">Importo</th></tr></thead><tbody>
    ${c.vd.map(v=>`<tr class="click" data-nav2="vdirette"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${esc(vdEvTesto(v)||'—')}</td><td>${esc(descRiga(v))}</td><td>${esc(v.pagamento||'—')}</td><td style="text-align:right"><b>${eur(num(v.importo))}</b></td></tr>`).join('')}</tbody></table></div>`:''}
   <div class="card"><h3 style="margin-top:0">Ordini del periodo (${c.os.length})</h3>${c.os.length?`<table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa</th><th style="text-align:right">Gadget</th><th style="text-align:right">Spedizione</th><th style="text-align:right">Totale</th><th>Pagato</th></tr></thead><tbody>
-   ${c.os.map(o=>`<tr class="click" data-open="${o.id}"><td style="white-space:nowrap">${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right">${eur(totGadget(o))}</td><td style="text-align:right">${o.daSpedire?eur(totSped(o)):'—'}</td><td style="text-align:right"><b>${eur(totOrdine(o))}</b></td><td>${o.pagato?'Sì':'<span class="badge b-bad">No</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun ordine in questo periodo.</div>'}</div>`;
+   ${c.os.map(o=>`<tr class="click" data-open="${o.id}"><td style="white-space:nowrap">${dataIt(dataOrd(o))}${o.data?'':' <span class="badge b-bad" title="Ordine senza data: uso il giorno in cui è stato inserito">senza data</span>'}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right">${eur(totGadget(o))}</td><td style="text-align:right">${o.daSpedire?eur(totSped(o)):'—'}</td><td style="text-align:right"><b>${eur(totOrdine(o))}</b></td><td>${o.pagato?'Sì':'<span class="badge b-bad">No</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun ordine in questo periodo.</div>'}</div>`;
 }
 function pdfVendite(){
   const c=calcVendite();
-  stampa('Vendite '+dataIt(vDal).replace(/\//g,'-')+' '+dataIt(vAl).replace(/\//g,'-'),`<h1>Vendite gadget solidali</h1><p class="sub">L'Arca di Natalia · dal ${dataIt(vDal)} al ${dataIt(vAl)}${vPagati?' · solo ordini pagati':''}</p>
+  stampa('Vendite '+dataIt(vDal).replace(/\//g,'-')+' '+dataIt(vAlE()).replace(/\//g,'-'),`<h1>Vendite gadget solidali</h1><p class="sub">L'Arca di Natalia · dal ${dataIt(vDal)} al ${dataIt(vAlE())}${vPagati?' · solo ordini pagati':''}</p>
   <h2>Riepilogo</h2>${kv([['Ordini',String(c.os.length)],['Pezzi venduti',String(c.pezzi)+(c.pzDir?' (di cui '+c.pzDir+' in vendita diretta)':'')],['Gadget (ordini)',eur(c.gad)],['Spese di spedizione incassate',eur(c.sp)],['Vendita diretta',eur(c.dir)+(c.vd.length?' ('+Object.entries(c.perPag).map(([k,v])=>k+' '+eur(v)).join(', ')+')':'')],['Totale venduto',eur(c.tot)],['Di cui già incassato',eur(c.pag)],['Spesa effettiva di spedizione',eur(c.eff)],['Costo dei gadget per noi',eur(c.costo)+(c.senzaCosto?' ('+c.senzaCosto+' pezzi senza costo)':'')],['Guadagno reale',eur(c.guad)]])}
   <h2>Per articolo</h2><table><thead><tr><th>Articolo</th><th>Pezzi</th><th style="text-align:right">Importo</th><th style="text-align:right">Costo</th><th style="text-align:right">Guadagno</th></tr></thead><tbody>${Object.entries(c.per).sort((a,b)=>b[1].imp-a[1].imp).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.pezzi}</td><td style="text-align:right">${eur(x.imp)}</td><td style="text-align:right">${x.manca===x.pezzi?'—':eur(x.costo)}</td><td style="text-align:right">${x.manca===x.pezzi?'—':eur(x.imp-x.costo)}</td></tr>`).join('')}</tbody></table>
   <h2>Ordini</h2><table><thead><tr><th>Data</th><th>Acquirente</th><th>Cosa</th><th style="text-align:right">Totale</th><th>Pagato</th></tr></thead><tbody>${c.os.map(o=>`<tr><td>${dataIt(o.data)}</td><td>${esc(nomeAcq(acqById(o.acqId)))}</td><td>${esc(descOrdine(o))}</td><td style="text-align:right">${eur(totOrdine(o))}</td><td>${o.pagato?'Sì':'No'}</td></tr>`).join('')}</tbody></table>
@@ -1912,7 +1913,7 @@ app.addEventListener('change',e=>{
   if(vista==='animale'&&bozzaA&&t.hasAttribute('data-amorto')){bozzaA.morto=t.checked;if(!t.checked){bozzaA.morte='';bozzaA.noteMorte=''}render();return}
   if(vista==='animale'&&bozzaA&&t.dataset.a&&t.tagName==='SELECT'){if(t.value==='__nuova'){const f=t.dataset.a;const v=f==='provenienza'?aggiungiAElenco(A().provenienze,'Nuova provenienza:'):aggiungiAElenco(A().specie,'Quale animale vuoi aggiungere?');bozzaA[f]=v||bozzaA[f]}else setA(t.dataset.a,t.value);render();return}
   if(['fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl'].includes(t.id)){({tDal:v=>tDal=v,tAl:v=>tAl=v,fProv:v=>fProv=v,fCastr:v=>fCastr=v,fVita:v=>fVita=v,fAnno:v=>fAnno=v,fCodice:v=>fCodice=v,fChip:v=>fChip=v})[t.id](t.value);render();return}
-  if(t.id==='vDal'||t.id==='vAl'){if(t.value){if(t.id==='vDal')vDal=t.value;else vAl=t.value;render()}return}
+  if(t.id==='vDal'||t.id==='vAl'){if(t.value){if(t.id==='vDal')vDal=t.value;else vAl=t.value===oggi()?'':t.value;render()}return}
   if(t.id==='vPagati'){vPagati=t.checked;render();return}
   if(t.id==='fpForn'){fpForn=t.value;render();return}
   if(t.id==='fpCosto'){fpCosto=t.checked;return}
