@@ -93,7 +93,7 @@ tr.click:hover td{background:var(--soft)}
 .hero{text-align:center;margin-bottom:16px}
 .hero h1{font-size:30px;margin:0;color:#5a2a05;letter-spacing:.01em}
 .hero p{margin:2px 0 0;color:#6b3510;font-size:15px}
-.porte{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;width:100%;max-width:1100px}
+.porte{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;width:100%;max-width:1100px}
 .porta{all:unset;box-sizing:border-box;cursor:pointer;background:#fff7ef;border:2px solid #f39a4c;border-radius:16px;padding:14px 16px;text-align:center;box-shadow:0 6px 18px rgba(190,110,40,.12);transition:transform .12s,box-shadow .12s}
 .porta:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(190,110,40,.2);border-color:#f0a66a}
 .porta:focus-visible{outline:3px solid #e8893c;outline-offset:3px}
@@ -166,6 +166,9 @@ body.lettura #app input:disabled,body.lettura #app select:disabled,body.lettura 
   <button data-nav="donaltro">Altre donazioni</button>
   <div class="grp">💶 Costi</div>
   <button data-nav="costi">Costi</button>
+  <div class="grp">📊 Bilancio</div>
+  <button data-nav="entrate">Entrate</button>
+  <button data-nav="raffronto">Entrate e uscite</button>
   <div class="grp">⚙️ Sistema</div>
   <button data-nav="impostazioni">Elenchi e impostazioni</button>
   <button data-nav="dati">Salvataggio e backup</button>
@@ -557,7 +560,7 @@ function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false
 function render(){
   document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='ordmag'&&b.dataset.nav==='magazzino')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='adozione'&&b.dataset.nav==='adozioni')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
   document.body.classList.toggle('home',vista==='home');
-  const V={vendite:vVendite,vdirette:vVendDir,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,magazzino:vMagazzino,costi:vCosti,donazioni:vDonazioni,adozioni:vAdozioni,adozione:vAdozione,dbox:()=>vRigheDon('donorbox'),teaming:()=>vRigheDon('teaming'),donaltro:()=>vRigheDon('altro'),fornpag:vFornPag,ordmag:vOrdMag,impostazioni:vImpostazioni,dati:vDati}[vista];
+  const V={vendite:vVendite,vdirette:vVendDir,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,magazzino:vMagazzino,costi:vCosti,donazioni:vDonazioni,adozioni:vAdozioni,adozione:vAdozione,dbox:()=>vRigheDon('donorbox'),teaming:()=>vRigheDon('teaming'),donaltro:()=>vRigheDon('altro'),fornpag:vFornPag,ordmag:vOrdMag,entrate:vEntrate,raffronto:vRaffronto,impostazioni:vImpostazioni,dati:vDati}[vista];
   document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
   if(vista==='ordine')dopoOrdine();
   coloraSezioni();
@@ -643,6 +646,7 @@ function vHome(){
    <button class="porta" data-nav2="fornpag"><div class="ico">🧾</div><b>Fornitori</b><span>Ordini, arrivi e pagamenti</span><br><span class="tag">${(()=>{const n=daArrivare().reduce((s,x)=>s+x.m,0);const dp=ordiniAiFornitori().reduce((s,x)=>s+Math.max(0,x.dov-x.pagImp),0)+FF().filter(f=>!f.pagataIl).reduce((s,f)=>s+(vuoto(f.importo)?0:num(f.importo)),0);return (n?n+' da arrivare':'niente da arrivare')+(dp?' · '+eur(dp)+' da pagare':'')})()}</span></button>
    <button class="porta" data-nav2="costi"><div class="ico">💶</div><b>Costi</b><span>Gadget, cibo, acqua, veterinario, manutenzione</span><br><span class="tag">${(()=>{const m=oggi().slice(0,7);const t=totCosti(tutteRigheCosti('').filter(r=>(r.data||'').startsWith(m)));return eur(t)+' questo mese'})()}</span></button>
    <button class="porta" data-nav2="donazioni"><div class="ico">💝</div><b>Donazioni</b><span>Adozioni a distanza, Donorbox, Teaming</span><br><span class="tag">${(()=>{const m=oggi().slice(0,7);return eur(totDon(m+'-01',fineMese(m)))+' questo mese'})()}</span></button>
+   <button class="porta" data-nav2="raffronto"><div class="ico">⚖️</div><b>Entrate e uscite</b><span>Totale entrate per origine e raffronto con le spese</span><br><span class="tag">${(()=>{const m=oggi().slice(0,7),l=movPer(m+'-01',fineMese(m));const s=l.reduce((t,x)=>t+(x.tipo==='e'?x.imp:-x.imp),0);return (s>=0?'+':'')+eur(s)+' questo mese'})()}</span></button>
    <button class="porta" data-nav2="eventi"><div class="ico">🍽️</div><b>Eventi</b><span>Eventi standard e workday</span><br><span class="tag">${(n=>n+' event'+(n===1?'o':'i')+' in programma')(D.eventi.elenco.filter(e=>e.data>=oggi()).length)}</span></button>
   </div>
   <div class="infogrid">${avvisi()}
@@ -2357,6 +2361,99 @@ app.addEventListener('click',e=>{if(vista!=='vdirette')return;const t=e.target.c
 
 
 app.addEventListener('click',e=>{const r=e.target.closest('tr[data-nav2]');if(r&&esciOrdine())go(r.dataset.nav2)});
+
+/* ====== ENTRATE E USCITE (bilancio) ======
+   Un unico elenco di movimenti {data, imp, tipo e|u, gr, sub, apri, daInc/daPag} costruito dai dati delle altre sezioni.
+   Le regole sono le stesse delle pagine di origine (Vendite, Donazioni, Costi). Le righe senza data contano in ogni periodo, come nelle altre pagine. */
+let bDal=oggi().slice(0,4)+'-01-01',bAl='',bCassa=false;
+const bAlE=()=>bAl||oggi();
+Object.assign(COLORI_PAG,{entrate:['#2f9a5c','📈'],raffronto:['#5b6fd1','⚖️']});
+const GR_ENT=[['gadget','Gadget venduti','🛍️','vendite'],['adozioni','Adozioni a distanza','🐾','adozioni'],['donorbox','Donorbox','💳','dbox'],['teaming','Teaming','🤝','teaming'],['altro','Altre donazioni','💝','donaltro'],['eventi','Eventi','🍽️','eventi']];
+function movimenti(){const m=[];const add=o=>{if(o.imp)m.push(o)};
+  G().ordini.forEach(o=>{const d=o.data||(o.creato||'').slice(0,10);const da=o.pagato?0:1;
+    add({tipo:'e',gr:'gadget',sub:'Ordini (gadget)',data:d,imp:totGadget(o),daInc:da*totGadget(o)});
+    add({tipo:'e',gr:'gadget',sub:'Spese di spedizione incassate',data:d,imp:totSped(o),daInc:da*totSped(o)});
+    if(o.daSpedire)add({tipo:'u',gr:'sped',sub:'Spedizioni pagate da noi',data:d,imp:num(o.spesaEffSped),daPag:0})});
+  (G().venditeDir||[]).forEach(v=>add({tipo:'e',gr:'gadget',sub:'Vendita diretta'+(v.pagamento?' · '+v.pagamento:''),data:v.data||'',imp:num(v.importo),daInc:0}));
+  (DN().adozioni||[]).forEach(r=>{if(!r.donato||adozInDbox(r))return;const sub=r.metodo||'Pagamento non indicato';
+    if(ricorr(r))quoteAdoz(r).forEach(d=>add({tipo:'e',gr:'adozioni',sub,data:d,imp:impD(r),daInc:0}));else add({tipo:'e',gr:'adozioni',sub,data:r.data||'',imp:impD(r),daInc:0})});
+  (DN().donorbox||[]).forEach(r=>add({tipo:'e',gr:'donorbox',sub:ePeriodo(r)?'Riepiloghi':'Donazioni singole',data:rifD(r)||'',imp:impD(r),daInc:0}));
+  if(TEAM_MENSILE)mesiTeaming().forEach(x=>add({tipo:'e',gr:'teaming',sub:'Teamer attivi (1 € al mese ciascuno)',data:x.m+'-01',imp:x.n,daInc:0}));
+  else{const z=TZ();if(z.data)add({tipo:'e',gr:'teaming',sub:'Punto zero',data:z.data,imp:Math.round(num(z.numero)),daInc:0});(DN().teaming||[]).filter(dopoZero).forEach(r=>add({tipo:'e',gr:'teaming',sub:'Nuovi teamer',data:rifD(r)||'',imp:nTeamRiga(r),daInc:0}))}
+  /* eventi: incasso effettivo scritto nell'evento (cifra raccolta; se manca, somma dei metodi), diviso per metodo di pagamento */
+  E().elenco.forEach(ev=>{if(ev.kind==='workday')return;const ha=k=>ev[k]!==''&&ev[k]!=null;const sm=sommaMetodi(ev),tot=ha('raccolto')?num(ev.raccolto):sm;if(!tot)return;
+    [['pos','POS'],['paypal','PayPal'],['bonifico','Bonifico'],['contanti','Contanti']].forEach(([k,t])=>add({tipo:'e',gr:'eventi',sub:t,data:ev.data||'',imp:num(ev[k]),daInc:0}));
+    if(Math.abs(tot-sm)>0.004)add({tipo:'e',gr:'eventi',sub:'Senza metodo indicato',data:ev.data||'',imp:tot-sm,daInc:0})});
+  (DN().altro||[]).forEach(r=>add({tipo:'e',gr:'altro',sub:r.canale||'Canale non indicato',data:rifD(r)||'',imp:impD(r),daInc:0}));
+  tutteRigheCosti('').forEach(r=>add({tipo:'u',gr:r.cat||'altro',sub:'',data:r.data||'',imp:importoCosto(r),daPag:daPagCosto(r)}));
+  return m}
+/* con "solo soldi già entrati e già usciti" si tolgono le parti da incassare e da pagare */
+const valM=x=>bCassa?x.imp-(x.tipo==='e'?(x.daInc||0):(x.daPag||0)):x.imp;
+const movPer=(dal,al)=>movimenti().filter(x=>inPerD(x.data,dal,al));
+const somma=l=>l.reduce((t,x)=>t+valM(x),0);
+const GR_USC=()=>[...CAT_COSTI.map(([k,t,ic])=>[k,t,ic,'costi']),['sped','Spedizioni pagate da noi','📮','vendite']];
+function bRaggruppa(l,grs){return grs.map(([k,t,ic,nav])=>{const r=l.filter(x=>x.gr===k);const sub={};r.forEach(x=>{if(x.sub)sub[x.sub]=(sub[x.sub]||0)+valM(x)});
+  return{k,t,ic,nav,tot:somma(r),da:r.reduce((s,x)=>s+(x.daInc||x.daPag||0),0),sub:Object.entries(sub).filter(e=>e[1]).sort((a,b)=>b[1]-a[1])}})}
+function bCalc(){const l=movPer(bDal,bAlE()),e=l.filter(x=>x.tipo==='e'),u=l.filter(x=>x.tipo==='u');
+  return{e,u,te:somma(e),tu:somma(u),daInc:e.reduce((s,x)=>s+(x.daInc||0),0),daPag:u.reduce((s,x)=>s+(x.daPag||0),0),senzaData:l.filter(x=>!x.data).length,
+    ge:bRaggruppa(e,GR_ENT),gu:bRaggruppa(u,GR_USC())}}
+/* mesi del periodo (con "dall'inizio": dal primo movimento con data) */
+function bMesi(){let dal=bDal;if(!dal){const ds=movimenti().map(x=>x.data).filter(Boolean).sort();dal=ds[0]||oggi()}
+  const al=bAlE(),out=[];let[y,m]=dal.slice(0,7).split('-').map(Number);
+  for(let i=0;i<240;i++){const mm=y+'-'+String(m).padStart(2,'0');if(mm>al.slice(0,7))break;const d1=mm+'-01'<dal?dal:mm+'-01',f=fineMese(mm),d2=f>al?al:f;
+    const l=movimenti().filter(x=>x.data&&x.data>=d1&&x.data<=d2);out.push({m:mm,e:somma(l.filter(x=>x.tipo==='e')),u:somma(l.filter(x=>x.tipo==='u'))});m++;if(m>12){m=1;y++}}
+  return out}
+const perTxt=()=>(bDal?'dal '+dataIt(bDal):"dall'inizio")+' al '+dataIt(bAlE());
+const PRESET_B=[['mese','Questo mese'],['mesep','Mese scorso'],['anno','Quest\'anno'],['annop','Anno scorso'],['tutto','Dall\'inizio']];
+function bPreset(k){const t=oggi(),y=+t.slice(0,4),m=+t.slice(5,7);const mm=(yy,mo)=>yy+'-'+String(mo).padStart(2,'0');
+  if(k==='mese'){bDal=t.slice(0,7)+'-01';bAl=''}else if(k==='mesep'){const p=m===1?mm(y-1,12):mm(y,m-1);bDal=p+'-01';bAl=fineMese(p)}
+  else if(k==='anno'){bDal=y+'-01-01';bAl=''}else if(k==='annop'){bDal=(y-1)+'-01-01';bAl=(y-1)+'-12-31'}else{bDal='';bAl=''}}
+function bTesta(att,tit,lead,pdf){
+  return `<div class="bar"><div><h2>${tit}</h2><p class="lead" style="margin:0">${lead}</p></div><button class="btn" data-bact="${pdf}">PDF</button></div>
+  <div class="tabs"><button data-nav2="entrate" class="${att==='entrate'?'on':''}">Entrate</button><button data-nav2="raffronto" class="${att==='raffronto'?'on':''}">Entrate e uscite a confronto</button></div>
+  <div class="card"><div class="row" style="align-items:flex-end"><label>Dal<input type="date" id="bDal" value="${esc(bDal)}"></label><label>Al<input type="date" id="bAl" value="${esc(bAlE())}"></label>
+   <div style="flex:2 1 300px;margin-bottom:12px">${PRESET_B.map(([k,t])=>`<button class="btn sm" data-bper="${k}" style="margin:0 4px 4px 0">${t}</button>`).join('')}</div></div>
+   <label class="chk" style="margin:0"><input type="checkbox" id="bCassa" ${bCassa?'checked':''}> Conta solo i soldi già entrati e già usciti (togli ordini non pagati e spese da pagare)</label></div>`}
+const barra=(v,max,col)=>`<div style="background:#f1ece4;border-radius:6px;height:10px;min-width:60px"><div style="width:${max>0?Math.max(0,Math.min(100,v/max*100)):0}%;height:10px;border-radius:6px;background:${col}"></div></div>`;
+function tabGruppi(gr,tot,col,daTxt,th='Origine'){const max=Math.max(0,...gr.map(g=>g.tot));
+  return `<table><thead><tr><th>${th}</th><th style="text-align:right">Importo</th><th style="text-align:right">%</th><th style="width:30%"></th></tr></thead><tbody>
+  ${gr.map(g=>`<tr class="click" data-nav2="${g.nav}"><td><b>${g.ic} ${g.t}</b>${!bCassa&&g.da?`<div style="font-size:12px;color:#b3261e">${daTxt} ${eur(g.da)}</div>`:''}</td><td style="text-align:right;white-space:nowrap"><b>${eur(g.tot)}</b></td><td style="text-align:right">${tot>0?Math.round(g.tot/tot*100)+'%':'—'}</td><td>${barra(g.tot,max,col)}</td></tr>
+   ${g.sub.length>1||g.sub.length===1&&g.sub[0][0]!==g.t?g.sub.map(([s,v])=>`<tr><td style="padding-left:28px;font-size:13px" class="muted">${esc(s)}</td><td style="text-align:right;font-size:13px">${eur(v)}</td><td></td><td></td></tr>`).join(''):''}`).join('')}
+  <tr><td><b>Totale</b></td><td style="text-align:right"><b>${eur(tot)}</b></td><td></td><td></td></tr></tbody></table>`}
+const notaB=(c,n=c.senzaData)=>`<p class="muted" style="font-size:12.5px;margin:8px 0 0">I numeri arrivano da Vendite, Donazioni e Costi, con le stesse regole: ordini in base alla data dell'ordine, adozioni pagate con Donorbox solo nel totale Donorbox, teaming 1 € al mese per teamer attivo, eventi con l'incasso effettivo scritto nell'evento.${(n=>n?` ⚠ ${n} event${n===1?'o passato non ha':'i passati non hanno'} ancora l'incasso scritto.`:'')(E().elenco.filter(ev=>ev.kind!=='workday'&&ev.data&&ev.data<oggi()&&inPerD(ev.data,bDal,bAlE())&&!(ev.raccolto!==''&&ev.raccolto!=null)&&!sommaMetodi(ev)).length)}${n?` ${n} riga${n===1?'':'he'} senza data conta${n===1?'':'no'} in qualsiasi periodo.`:''}</p>`;
+function vEntrate(){const c=bCalc();const don=c.ge.filter(g=>g.k!=='gadget').reduce((t,g)=>t+g.tot,0);
+  const card=(t,v,sub,st)=>`<div class="stat" style="cursor:default"><b style="${st||''}">${v}</b><span>${t}</span>${sub?`<div class="muted" style="font-size:12px">${sub}</div>`:''}</div>`;
+  return bTesta('entrate','Entrate','Tutti i soldi entrati nel periodo, divisi per origine.','pdf-entrate')+
+  `<div class="stats">${card('totale entrate',eur(c.te),perTxt())}${card('gadget venduti',eur(c.ge[0].tot),'ordini e vendita diretta')}${card('donazioni',eur(don-c.ge.find(g=>g.k==='eventi').tot),'adozioni, Donorbox, Teaming, altre')}${card('eventi',eur(c.ge.find(g=>g.k==='eventi').tot),'incasso effettivo')}${bCassa?'':card('di cui ancora da incassare',eur(c.daInc),'ordini non pagati',c.daInc?'color:#b3261e':'')}</div>
+  <div class="card"><h3 style="margin-top:0">Da dove arrivano le entrate</h3>${tabGruppi(c.ge,c.te,'#2f9a5c','da incassare')}${notaB(c,c.e.filter(x=>!x.data).length)}</div>`}
+function vRaffronto(){const c=bCalc(),s=c.te-c.tu,ms=bMesi();const max=Math.max(c.te,c.tu);const mx=Math.max(0,...ms.map(x=>Math.max(x.e,x.u)));
+  const sm=ms.reduce((t,x)=>t+x.e-x.u,0),resto=s-sm;
+  const card=(t,v,sub,st)=>`<div class="stat" style="cursor:default"><b style="${st||''}">${v}</b><span>${t}</span>${sub?`<div class="muted" style="font-size:12px">${sub}</div>`:''}</div>`;
+  return bTesta('raffronto','Entrate e uscite a confronto','Quanto è entrato e quanto è uscito nello stesso periodo.','pdf-raffronto')+
+  `<div class="stats">${card('entrate',eur(c.te),bCassa?'':(c.daInc?'di cui da incassare '+eur(c.daInc):''),'color:#2f7a4f')}${card('uscite',eur(c.tu),bCassa?'':(c.daPag?'di cui da pagare '+eur(c.daPag):''),'color:#b3261e')}${card(s>=0?'avanzo (entrate − uscite)':'disavanzo (entrate − uscite)',eur(s),perTxt(),s>=0?'color:#2f7a4f':'color:#b3261e')}</div>
+  <div class="card"><h3 style="margin-top:0">Raffronto del periodo</h3>
+   <div style="display:grid;grid-template-columns:90px 1fr 110px;gap:8px 12px;align-items:center;max-width:720px">
+    <span>Entrate</span>${barra(c.te,max,'#2f9a5c')}<b style="text-align:right">${eur(c.te)}</b>
+    <span>Uscite</span>${barra(c.tu,max,'#d0453a')}<b style="text-align:right">${eur(c.tu)}</b></div>
+   <p style="margin:12px 0 0">${c.te||c.tu?(s>=0?`Nel periodo è entrato <b>${eur(s)}</b> più di quanto è uscito.`:`Nel periodo è uscito <b>${eur(-s)}</b> più di quanto è entrato.`)+(c.tu>0?` Le entrate coprono il <b>${Math.round(c.te/c.tu*100)}%</b> delle uscite.`:''):'Nessun movimento nel periodo.'}</p></div>
+  <div class="row" style="align-items:flex-start;gap:16px">
+   <div class="card" style="flex:1 1 380px"><h3 style="margin-top:0">Entrate per origine</h3>${tabGruppi(c.ge,c.te,'#2f9a5c','da incassare')}</div>
+   <div class="card" style="flex:1 1 380px"><h3 style="margin-top:0">Uscite per voce</h3>${tabGruppi(c.gu,c.tu,'#d0453a','da pagare','Voce')}</div></div>
+  ${ms.length>1?`<div class="card"><h3 style="margin-top:0">Mese per mese</h3><div style="overflow-x:auto"><table><thead><tr><th>Mese</th><th style="text-align:right">Entrate</th><th style="text-align:right">Uscite</th><th style="text-align:right">Differenza</th><th style="width:30%"></th></tr></thead><tbody>
+   ${ms.map(x=>`<tr><td style="white-space:nowrap">${meseTxt(x.m)}</td><td style="text-align:right">${eur(x.e)}</td><td style="text-align:right">${eur(x.u)}</td><td style="text-align:right;color:${x.e-x.u>=0?'#2f7a4f':'#b3261e'}"><b>${eur(x.e-x.u)}</b></td><td>${barra(x.e,mx,'#2f9a5c')}<div style="height:3px"></div>${barra(x.u,mx,'#d0453a')}</td></tr>`).join('')}
+   ${Math.abs(resto)>0.004?`<tr><td class="muted">Righe senza data</td><td colspan="2"></td><td style="text-align:right">${eur(resto)}</td><td></td></tr>`:''}</tbody></table></div></div>`:''}
+  ${notaB(c)}`}
+function pdfBil(conUscite){const c=bCalc(),s=c.te-c.tu;
+  const tab=(gr,tot)=>`<table><thead><tr><th>Origine</th><th style="text-align:right">Importo</th><th style="text-align:right">%</th></tr></thead><tbody>${gr.map(g=>`<tr><td><b>${esc(g.t)}</b></td><td style="text-align:right"><b>${eur(g.tot)}</b></td><td style="text-align:right">${tot>0?Math.round(g.tot/tot*100)+'%':'—'}</td></tr>${g.sub.length>1||g.sub.length===1&&g.sub[0][0]!==g.t?g.sub.map(([k,v])=>`<tr><td style="padding-left:18px;color:#555">${esc(k)}</td><td style="text-align:right;color:#555">${eur(v)}</td><td></td></tr>`).join(''):''}`).join('')}<tr><td><b>Totale</b></td><td style="text-align:right"><b>${eur(tot)}</b></td><td></td></tr></tbody></table>`;
+  let h=`<h1>${conUscite?'Entrate e uscite':'Entrate'}</h1><p class="sub">L'Arca di Natalia · ${perTxt()}${bCassa?' · solo soldi già entrati e già usciti':''}</p>`;
+  h+='<h2>Riepilogo</h2>'+kv([['Totale entrate',eur(c.te)+(!bCassa&&c.daInc?' (di cui da incassare '+eur(c.daInc)+')':'')],conUscite&&['Totale uscite',eur(c.tu)+(!bCassa&&c.daPag?' (di cui da pagare '+eur(c.daPag)+')':'')],conUscite&&[s>=0?'Avanzo':'Disavanzo',eur(s)]]);
+  h+='<h2>Entrate per origine</h2>'+tab(c.ge,c.te);
+  if(conUscite){h+='<h2>Uscite per voce</h2>'+tab(c.gu,c.tu);const ms=bMesi();if(ms.length>1)h+=`<h2>Mese per mese</h2><table><thead><tr><th>Mese</th><th style="text-align:right">Entrate</th><th style="text-align:right">Uscite</th><th style="text-align:right">Differenza</th></tr></thead><tbody>${ms.map(x=>`<tr><td>${meseTxt(x.m)}</td><td style="text-align:right">${eur(x.e)}</td><td style="text-align:right">${eur(x.u)}</td><td style="text-align:right">${eur(x.e-x.u)}</td></tr>`).join('')}</tbody></table>`}
+  stampa((conUscite?'Entrate e uscite ':'Entrate ')+perTxt().replace(/\//g,'-'),h)}
+app.addEventListener('change',e=>{if(vista!=='entrate'&&vista!=='raffronto')return;const t=e.target;
+  if(t.id==='bDal'){bDal=t.value;render()}else if(t.id==='bAl'){bAl=!t.value||t.value===oggi()?'':t.value;render()}else if(t.id==='bCassa'){bCassa=t.checked;render()}});
+app.addEventListener('click',e=>{if(vista!=='entrate'&&vista!=='raffronto')return;const t=e.target.closest('[data-bper],[data-bact]');if(!t)return;
+  if(t.dataset.bper){bPreset(t.dataset.bper);render();return}if(t.dataset.bact==='pdf-entrate')pdfBil(false);else if(t.dataset.bact==='pdf-raffronto')pdfBil(true)});
 
 /* ====== AVVIO ====== */
 (async()=>{
