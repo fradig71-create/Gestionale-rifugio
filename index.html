@@ -255,7 +255,7 @@ function fdb(){return new Promise((ok,ko)=>{const r=indexedDB.open('arca-natalia
 async function fotoCarica(){try{const db=await fdb();await new Promise(ok=>{const st=db.transaction('foto').objectStore('foto');const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){FOTO[c.key]=c.value;c.continue()}else ok()};rq.onerror=()=>ok()})}catch(e){}}
 async function fotoMetti(id,dataUrl,daDropbox){FOTO[id]=dataUrl;if(!daDropbox)fotoDaCaricare(id);try{const db=await fdb();await new Promise(ok=>{const t=db.transaction('foto','readwrite');t.objectStore('foto').put(dataUrl,id);t.oncomplete=ok;t.onerror=ok})}catch(e){alert('Non riesco a salvare la foto nel browser.')}}
 async function fotoTogli(id){delete FOTO[id];try{const db=await fdb();db.transaction('foto','readwrite').objectStore('foto').delete(id)}catch(e){}}
-function fotoUsate(){const u=new Set();G().catalogo.forEach(x=>{if(x.fotoId)u.add(x.fotoId)});A().schede.forEach(a=>(a.foto||[]).forEach(f=>u.add(f.id)));certPagine().forEach(id=>u.add(id));if(bozzaA)(bozzaA.foto||[]).forEach(f=>u.add(f.id));return u}
+function fotoUsate(){const u=new Set();G().catalogo.forEach(x=>{if(x.fotoId)u.add(x.fotoId)});A().schede.forEach(a=>(a.foto||[]).forEach(f=>u.add(f.id)));certPagine().forEach(id=>u.add(id));certInCarico.forEach(id=>u.add(id));if(bozzaA)(bozzaA.foto||[]).forEach(f=>u.add(f.id));return u}
 function fotoPulisci(){const u=fotoUsate();Object.keys(FOTO).forEach(id=>{if(!u.has(id))fotoTogli(id)})}
 function conFoto(){const u=fotoUsate(),f={};u.forEach(id=>{if(FOTO[id])f[id]=FOTO[id]});return Object.assign({},D,{foto:f})}
 async function prendiFoto(x){const f=x&&x.foto;if(x)delete x.foto;if(f&&typeof f==='object'){for(const[id,v] of Object.entries(f))await fotoMetti(id,v);render()}}
@@ -1769,7 +1769,7 @@ function boxCert(a){
    <div class="bar"><h3 style="margin:0">Certificato di adozione di ${esc(nomeAnimale(a))}</h3><button class="btn sm" data-cact="chiudi">Chiudi</button></div>
    <h4>1. Chi adotta</h4>
    ${ad.length?`<label>Riprendi il nome da un'adozione già registrata<select data-cx="adoz"><option value="">— scrivo io —</option>${ad.map(r=>`<option value="${r.id}" ${r.id===c.adoz?'selected':''}>${esc(r.richiedente)}${r.data?' · '+dataIt(r.data):''}</option>`).join('')}</select></label>`:''}
-   <div class="row"><label style="flex:2 1 240px">Nome e cognome di chi adotta<input type="text" data-cx="chi" value="${esc(c.chi)}"></label><label style="max-width:200px">Data di emissione<input type="date" data-cx="data" value="${esc(c.data)}"></label></div>
+   <div class="row"><label style="flex:2 1 240px">Nome e cognome di chi adotta<input type="text" data-cx="chi" value="${esc(c.chi)}"></label><label style="max-width:200px">Data di emissione<input type="date" data-cx="data" value="${esc(c.data)}"></label><label style="max-width:220px">Durata dell'adozione<select data-cx="durata"><option value="">— non scriverla —</option>${[...new Set([...DN().durate,c.durata])].filter(Boolean).map(x=>`<option ${x===c.durata?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
    <label class="chk"><input type="checkbox" data-cx="regalo" ${c.regalo?'checked':''}> È un regalo</label>
    ${c.regalo?`<label style="max-width:460px">Nome e cognome di chi fa il regalo<input type="text" data-cx="da" value="${esc(c.da)}"></label>`:''}
    ${daAdoz?`<label>Storia per certificato di adozione <span class="muted">(si salva nella scheda di ${esc(nomeAnimale(a))})</span><textarea data-cx="storia" style="min-height:120px">${esc(a.storiaCert)}</textarea></label>`:''}
@@ -1887,7 +1887,7 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   else if(natale){ // filo di lucine
     const p=filo(4,1.5,6);disegnaFilo(x,u,p,'#153a29',.5);for(let i=0;i<26;i++){const[a,b,g]=p((i+.5)/26);lucina(x,u,a,b,1.75,LUCI[i%6],g*.5)}
   }else if(festa){x.save();x.translate(mm(37),mm(5.3));x.scale(.657,.657);festone(x,u);x.restore();palloncino(x,u,172,27,6.3,'#5fe3ee','#009fb8',22);palloncino(x,u,198,36,5.6,'#ff7cc0','#e0157f',18);palloncino(x,u,188,28.5,10.5,'#ff7a7a','#e3122b',26)}
-  else[['zoccolo',170,23,6,-.25],['zampa',185.5,21.5,6.6,.2],['uccello',198,31,4.6,.45],['palmata',188,137.6,3.5,-.2],['cavallo',197.5,137.4,3.5,.25]].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),ORMA,k));
+  else[['zoccolo',170,23,6,-.25],['zampa',185.5,21.5,6.6,.2],['uccello',198,31,4.6,.45],...(d.durata?[]:[['palmata',188,137.6,3.5,-.2],['cavallo',197.5,137.4,3.5,.25]])].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),ORMA,k));
   const aDestra=sfondo&&natale; // logo a destra quando l'angolo a sinistra è occupato dal rametto
   if(logo)x.drawImage(logo,mm(aDestra?176:8),mm(aDestra?9:8),mm(26),mm(26));
   const ct=mm(aDestra?112:sfondo?104:natale?105:99),yt0=sfondo?33:festa?30.5:24;
@@ -1917,7 +1917,11 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   /* storia: centrata se breve, a sinistra se lunga */
   const yt=y+fisso+3,sx=righe.length>9;x.font=fontCert('tondo',mm(s));x.fillStyle=T.testo;x.textAlign=sx?'left':'center';
   x.save();x.beginPath();x.rect(0,0,mm(210),mm(giu-1));x.clip();righe.forEach((r,i)=>x.fillText(r,mm(sx?l+4:cx),mm(yt+s*(.9+i*1.3))));x.restore();
-  rigaCert(x,'L\'Arca di Natalia'+(d.data?', '+d.data:''),mm(cx),mm(138.7),'tondo',mm(4.3),L,T.piede);
+  /* piede: nome e data; la durata dell'adozione, se c'è, segue più in piccolo sulla stessa riga */
+  {const f='L\'Arca di Natalia'+(d.data?', '+d.data:''),y=mm(138.7);
+   if(!d.durata)rigaCert(x,f,mm(cx),y,'tondo',mm(4.3),L,T.piede);
+   else{const g=mm(3.5),lar=(t,s)=>{x.font=fontCert('tondo',s);return x.measureText(t).width};let k=1;const a=lar(f,mm(4.3)),b=lar(d.durata,mm(3.5));k=Math.min(1,(mm(w-5)-g)/(a+b));
+     const x0=mm(cx)-(a*k+g+b*k)/2;x.textAlign='left';x.fillStyle=T.piede;x.font=fontCert('tondo',mm(4.3)*k);x.fillText(f,x0,y);x.font=fontCert('tondo',mm(3.5)*k);x.fillText(d.durata,x0+a*k+g,y);x.textAlign='center'}}
   return ok;
 }
 /* colore più comune lungo il bordo del riquadro da coprire */
@@ -1937,7 +1941,7 @@ function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit){
     if(edit&&k===cert.campo)sel=[cx-w/2,cy-h/2,w,h]});
   if(sel){x.save();x.strokeStyle='#2b5d9a';x.lineWidth=u*.5;x.setLineDash([u*2,u*1.4]);x.strokeRect(...sel);x.restore()}
 }
-const certDati=()=>({chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data),specie:String(bozzaA.specie||'').trim(),eta:morto(bozzaA)?'':etaAttuale(bozzaA)});
+const certDati=()=>({chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data),durata:cert.durata?'Durata dell\'adozione: '+cert.durata[0].toLowerCase()+cert.durata.slice(1):'',specie:String(bozzaA.specie||'').trim(),eta:morto(bozzaA)?'':etaAttuale(bozzaA)});
 /* disegna la prima pagina su un canvas, u = pixel per mm */
 async function certPrima(cv,u,edit){
   const m=certMod(),d=certDati(),[foto,sfondo,logo]=await Promise.all([Promise.all(cert.foto.map(certImg)).then(l=>l.filter(Boolean)),m?certImg(m.img):null,m?null:logoCert()]),disegni=m?null:await certImg(certSfondo());
@@ -1970,17 +1974,18 @@ async function leggiPagina(file,pagina){
     return{img:certJpeg(c,c.width,c.height),pdf,n}}
   finally{doc.destroy()}
 }
+const certInCarico=new Set(); // immagini non ancora agganciate: se se ne caricano due insieme, la pulizia della prima non deve togliere la seconda
 async function certCarica(file,dove){
-  const tema=cert&&cert.mod;
+  const tema=cert&&cert.mod,miei=[],prendi=p=>{const id=p+uid();miei.push(id);certInCarico.add(id);return id};
   try{toast('Carico la pagina…');const j=await leggiPagina(file,dove==='pag2'?2:1);if(!j)return;
     let nome='';if(dove==='mod'){nome=(prompt('Che nome diamo a questo fac simile?',file.name.replace(/\.[^.]+$/,''))||'').trim();if(!nome)return}
-    const id='f'+uid();await fotoMetti(id,j.img);
+    const id=prendi('f');await fotoMetti(id,j.img);
     if(dove==='sfondo'){const c=CT();c.sfondi=Object.assign({},c.sfondi,{[tema]:id})}
-    else if(dove==='pag2'){let idp='';if(j.pdf&&file.size<8e6){idp='pdf'+uid();await fotoMetti(idp,j.pdf)}
+    else if(dove==='pag2'){let idp='';if(j.pdf&&file.size<8e6){idp=prendi('pdf');await fotoMetti(idp,j.pdf)}
       Object.assign(CT(),{pag2:id,pag2pdf:idp,pag2n:j.n||1});}
     else{const im=await certImg(id),m={id:uid(),nome,img:id,campi:campiBase(im&&im.naturalWidth>im.naturalHeight)};CT().modelli.push(m);if(cert){cert.mod=m.id;cert.edit=true;cert.campo='chi'}}
-    fotoPulisci();salva({pag2:'Seconda pagina caricata',sfondo:'Sfondo caricato'}[dove]||'Fac simile caricato');render();
-  }catch(e){alert('Non riesco a caricare '+file.name+': '+e.message+'.')}
+    miei.forEach(k=>certInCarico.delete(k));fotoPulisci();salva({pag2:'Seconda pagina caricata',sfondo:'Sfondo caricato'}[dove]||'Fac simile caricato');render();
+  }catch(e){alert('Non riesco a caricare '+file.name+': '+e.message+'.')}finally{miei.forEach(k=>certInCarico.delete(k))}
 }
 
 /* --- PDF (pdf-lib): la prima pagina è un'immagine a 300 punti per pollice, la seconda è il PDF originale oppure l'immagine --- */
@@ -2021,8 +2026,9 @@ el.addEventListener('change',e=>{const t=e.target;if(!certVista()||!cert)return;
   if(t.dataset.cfile){const f=t.files[0];t.value='';if(f)certCarica(f,t.dataset.cfile);return}
   if(t.dataset.cx==='regalo'){cert.regalo=t.checked;const r=certAdoz(); // chi ha fatto la richiesta, se è un regalo, di solito è chi regala
     if(r&&t.checked&&cert.chi===r.richiedente&&!cert.da){cert.da=cert.chi;cert.chi=''}render();return}
-  if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;const m=certModDa(r.grafica);if(m!==null){cert.mod=m;cert.edit=false}}render();return}
+  if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;cert.durata=r.durata||'';const m=certModDa(r.grafica);if(m!==null){cert.mod=m;cert.edit=false}}render();return}
   if(t.dataset.cx==='storia'){const an=animaleById(bozzaA.id);if(an){an.storiaCert=t.value;salva('Storia salvata nella scheda di '+nomeAnimale(an))}return}
+  if(t.dataset.cx==='durata'){cert.durata=t.value;certRidisegna();return}
   if(t.dataset.cx==='mod'){cert.mod=t.value;cert.edit=false;render();return}
   if(t.dataset.cf&&certMod()){if(t.type==='checkbox')certMod().campi[cert.campo][t.dataset.cf]=t.checked;salva();if(t.dataset.cf==='on')render();else certRidisegna()}});
 el.addEventListener('click',e=>{if(!certVista()||vista==='animale'&&!bozzaA)return;
@@ -2030,7 +2036,7 @@ el.addEventListener('click',e=>{if(!certVista()||vista==='animale'&&!bozzaA)retu
   const t=e.target.closest('[data-cact],[data-cfoto],[data-ccampo],[data-cmuovi]');if(!t)return;
   if(t.dataset.cact==='apri'){const id=t.dataset.can;if(id){const an=animaleById(id);if(!an)return;bozzaA=Object.assign(schedaVuota(),JSON.parse(JSON.stringify(an)))}
     const f=(bozzaA.foto||[]).find(x=>FOTO[x.id]),m=CT().modelli,gm=id?certModDa(bozzaD.grafica):null;
-    cert={adoz:id?bozzaD.id:'',chi:id?bozzaD.richiedente.trim():'',regalo:false,da:'',data:oggi(),foto:f?[f.id]:[],mod:gm!==null?gm:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};
+    cert={durata:id?bozzaD.durata||'':'',adoz:id?bozzaD.id:'',chi:id?bozzaD.richiedente.trim():'',regalo:false,da:'',data:oggi(),foto:f?[f.id]:[],mod:gm!==null?gm:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};
     render();document.getElementById('certBox').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(!cert)return;
   if(t.dataset.cfoto){const f=t.dataset.cfoto,l=cert.foto;if(l.includes(f))cert.foto=l.filter(k=>k!==f);else if(l.length<MAX_FOTO_CERT)l.push(f);else{alert('Puoi mettere al massimo '+MAX_FOTO_CERT+' foto: tocca una di quelle scelte per toglierla.');return}render();return}
@@ -2538,7 +2544,7 @@ function vAdozione(){
    ${d.pdfRichiesto?`<label class="chk"><input type="checkbox" data-dchk="pdfInviato" ${d.pdfInviato?'checked':''}> PDF inviato</label>`:''}
    ${d.pdfRichiesto&&d.pdfInviato?`<div class="row" style="margin-top:8px"><label style="max-width:220px">Inviato il<input type="date" data-d="pdfIl" value="${esc(d.pdfIl)}"></label></div>`:''}</div>
   <div class="card"><h3 style="margin-top:0">Certificato di adozione</h3>
-   ${!sel.length?'<p class="muted" style="margin:0">Scegli prima l\'animale da adottare.</p>':cert?boxCert(bozzaA):`<p class="muted" style="margin:0 0 8px">Nome${d.grafica?', grafica':''} e animale vengono da questa adozione; storia e foto dalla scheda dell'animale.</p>
+   ${!sel.length?'<p class="muted" style="margin:0">Scegli prima l\'animale da adottare.</p>':cert?boxCert(bozzaA):`<p class="muted" style="margin:0 0 8px">Nome, animale${d.grafica?', grafica':''} e durata vengono da questa adozione; storia e foto dalla scheda dell'animale.</p>
    <div style="display:flex;flex-wrap:wrap;gap:8px">${sel.map(a=>`<button class="btn pri" data-cact="apri" data-can="${a.id}">Crea certificato${sel.length>1?' di '+esc(nomeAnimale(a)):''}</button>`).join('')}</div>`}</div>
   <div class="sticky">${esiste?`<button class="btn bad" data-dact="del-adozione" style="margin-right:auto">Elimina</button>`:''}
    <button class="btn" data-dact="pdf-adozione">PDF scheda</button><button class="btn" data-nav2="adozioni">Annulla</button><button class="btn pri" data-dact="salva-adozione">Salva</button></div>`;
