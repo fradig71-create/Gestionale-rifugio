@@ -1892,7 +1892,7 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   {const alta=sfondo||natale,q=foto?foto.naturalWidth/foto.naturalHeight:1,r=Math.min(2.2,Math.max(.5,q)),vert=foto&&r<.95,sotto=sfondo?95:natale?91:giu,
    did=festa?[]:[[d.specie,d.eta].filter(Boolean).join(' · '),d.arrivo].filter(Boolean),hd=did.length?did.length*6.4+3:0;
    let mw=lf-10,mh=sotto-su-(alta?5:10)-hd,fx=7+lf/2,fy=(su+sotto-hd)/2;
-   if(alta&&vert){if(natale)fy-=1;else{mh+=6;fy+=1;fx+=6}} // foto verticale: più alta, senza coprire i disegni (la punta dell'albero, la stella)
+   if(alta&&vert){if(natale&&sfondo){mh+=11;fy+=3.5;fx+=9}else if(natale)fy-=1;else{mh+=6;fy+=1;fx+=6}} // foto verticale: più alta e più a destra, senza coprire i disegni (la punta dell'albero, la stella)
    let fw=mw,fh=fw/r;if(fh>mh){fh=mh;fw=fh*r}
    x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);
    if(foto){
