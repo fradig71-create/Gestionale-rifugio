@@ -1817,6 +1817,10 @@ function orma(x,tipo,cx,cy,r,col,ang){if(tipo==='zampa')return impronta(x,cx,cy,
   else{ // zoccolo intero: bordo a ferro di cavallo e fettone al centro
     x.lineWidth=.3;x.moveTo(-.5,.82);x.bezierCurveTo(-.95,.1,-.72,-.82,0,-.82);x.bezierCurveTo(.72,-.82,.95,.1,.5,.82);x.stroke();x.beginPath();x.moveTo(0,-.3);x.lineTo(.24,.72);x.lineTo(0,.5);x.lineTo(-.24,.72);x.closePath();x.fill()}
   x.restore()}
+/* fila di orme lungo una curva: [x0,y0, x1,y1, x2,y2, x3,y3] in mm, n orme alternate a destra e a sinistra del cammino */
+const ORME=['zoccolo','zampa','uccello','cavallo','palmata'];
+function filaOrme(x,u,[a,b,c,d,e,f,g,h],n,r,col,da=0){for(let i=0;i<n;i++){const t=n>1?i/(n-1):.5,q=1-t,px=q*q*q*a+3*q*q*t*c+3*q*t*t*e+t*t*t*g,py=q*q*q*b+3*q*q*t*d+3*q*t*t*f+t*t*t*h,
+  an=Math.atan2(3*(q*q*(d-b)+2*q*t*(f-d)+t*t*(h-f)),3*(q*q*(c-a)+2*q*t*(e-c)+t*t*(g-e))),l=(i%2?1:-1)*r*.42;orma(x,ORME[(i+da)%5],(px-Math.sin(an)*l)*u,(py+Math.cos(an)*l)*u,r*u,col,an+Math.PI/2)}}
 /* modelli pronti, 210 x 148 mm (A5 orizzontale, come il retro), u = pixel per mm: '' = classico, '@compleanno' e '@natale' per i regali */
 const MODELLI_PRONTI=[['','Classico dell\'Arca'],['@compleanno','Regalo di compleanno'],['@natale','Regalo di Natale']];
 const TEMI_CERT={
@@ -1865,14 +1869,14 @@ function albero(x,u,cx,base,h){
 /* scritte, foto e storia sui modelli pronti. Restituisce true se la storia ci sta tutta.
    sfondo = immagine A5 orizzontale con i disegni: lascia liberi in alto il titolo, a sinistra la foto (sopra i disegni) e a destra il testo */
 function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
-  const T=TEMI_CERT[sfondo?tipo+'+':tipo]||TEMI_CERT[''],festa=!!T.titolo,natale=tipo==='@natale',mm=n=>n*u,regalo=d.regalo&&d.da;
+  const T=TEMI_CERT[sfondo?tipo+'+':tipo]||TEMI_CERT[''],festa=!!T.titolo,natale=tipo==='@natale',mm=n=>n*u,regalo=d.regalo&&d.da,ORMA='rgba(206,62,8,.5)';
   {const g=x.createLinearGradient(0,0,mm(210),mm(148));T.sf.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,mm(210),mm(148))}
   if(sfondo)x.drawImage(sfondo,0,0,mm(210),mm(148));
   else if(natale){ // neve a terra e filo di lucine
     x.fillStyle='#fff';x.beginPath();x.moveTo(0,mm(148));x.lineTo(0,mm(134));x.bezierCurveTo(mm(30),mm(128),mm(62),mm(131),mm(92),mm(148));x.closePath();x.fill();
     const p=filo(4,1.5,6);disegnaFilo(x,u,p,'#153a29',.5);for(let i=0;i<26;i++){const[a,b,g]=p((i+.5)/26);lucina(x,u,a,b,1.75,LUCI[i%6],g*.5)}
   }else if(festa){festone(x,u);palloncino(x,u,172,27,6.3,'#5fe3ee','#009fb8',22);palloncino(x,u,203,36,5.6,'#ff7cc0','#e0157f',18);palloncino(x,u,188,28.5,10.5,'#ff7a7a','#e3122b',26)}
-  else[['zampa',190,16,6,.35],['zoccolo',173,14,4.8,-.25],['uccello',201.5,31,4.6,.5],['cavallo',183.5,32,4.8,.2],['palmata',166.5,30.5,4.8,-.3],['zoccolo',13,131,4.8,.3],['uccello',25.5,129,4.4,-.3],['zampa',16,142.5,3.6,-.3],['cavallo',200,142.8,3.5,.25],['palmata',187,142.8,3.6,-.2]].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),'rgba(255,255,255,.5)',k));
+  else{filaOrme(x,u,[40,7,95,3,165,3,203,9],15,3.3,ORMA);[['zoccolo',171,24,6,-.25],['zampa',187,24.5,6.6,.2],['uccello',201,32,5,.45],['palmata',191.5,143,3.6,-.2],['cavallo',201.5,142.8,3.6,.25],['zampa',77.5,143,3.4,.3]].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),ORMA,k))}
   const aDestra=sfondo&&natale; // logo a destra quando l'angolo a sinistra è occupato dal rametto
   if(logo)x.drawImage(logo,mm(aDestra?177:8),mm(aDestra?9:sfondo?17:festa?15:8),mm(26),mm(26));
   const ct=mm(aDestra?112:sfondo?104:natale?105:99),yt0=sfondo?33:festa?30.5:24;
@@ -1883,11 +1887,20 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   for(;;){lt=210-lf-14-13;x.font=fontCert('tondo',mm(s));righe=d.storia?aCapo(x,d.storia,mm(lt)):[];if(righe.length*s*1.3<=alto){ok=true;break}if(s>3.8)s-=.1;else if(lf>62)lf-=2;else if(s>2.6)s-=.05;else break}
   const l=lf+10,w=lt+8,cx=l+w/2,resto=Math.max(0,alto-righe.length*s*1.3),y=su+Math.min(12,resto*.4);
   x.fillStyle=T.riq||(festa?'#fff6e8':'rgba(255,250,240,.9)');rettTondo(x,mm(l),mm(su),mm(w),mm(giu-su),mm(4));x.fill();if(T.bordo){x.strokeStyle=T.bordo;x.lineWidth=mm(.5);x.stroke()}
-  /* foto leggermente inclinata, con cornice bianca; se sotto ci sono i disegni sta più in alto */
-  {const mw=lf-10,alta=sfondo||natale,sotto=sfondo?95:natale?91:giu,mh=sotto-su-(alta?5:10),fx=7+lf/2,fy=(su+sotto)/2;x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);
-   if(foto){const r=Math.min(1.4,Math.max(.75,foto.naturalWidth/foto.naturalHeight));let fw=mw,fh=fw/r;if(fh>mh){fh=mh;fw=fh*r}
+  /* foto leggermente inclinata, con cornice bianca e le proporzioni della foto caricata; se sotto ci sono i disegni sta più in alto.
+     Nel classico, sotto la foto ci sono specie, età e arrivo, e le orme riempiono lo spazio che resta */
+  {const alta=sfondo||natale,q=foto?foto.naturalWidth/foto.naturalHeight:1,r=Math.min(2.2,Math.max(.5,q)),vert=foto&&r<.95,sotto=sfondo?95:natale?91:giu,
+   did=festa?[]:[[d.specie,d.eta].filter(Boolean).join(' · '),d.arrivo].filter(Boolean),hd=did.length?did.length*6.4+3:0;
+   let mw=lf-10,mh=sotto-su-(alta?5:10)-hd,fx=7+lf/2,fy=(su+sotto-hd)/2;
+   if(alta&&vert){if(natale)fy-=1;else{mh+=6;fy+=1;fx+=6}} // foto verticale: più alta, senza coprire i disegni (la punta dell'albero, la stella)
+   let fw=mw,fh=fw/r;if(fh>mh){fh=mh;fw=fh*r}
+   x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);
+   if(foto){
      x.fillStyle='rgba(60,20,5,.28)';x.fillRect(mm(-fw/2-1.4),mm(-fh/2-1.2),mm(fw+4.6),mm(fh+4.6));x.fillStyle='#fff';x.fillRect(mm(-fw/2-2.2),mm(-fh/2-2.2),mm(fw+4.4),mm(fh+4.4));fotoCert(x,foto,mm(-fw/2),mm(-fh/2),mm(fw),mm(fh),mm(.4))}
-   else impronta(x,0,0,mm(alta?18:26),'rgba(255,255,255,.55)');x.restore()}
+   else{fh=mm(alta?18:26)/u*2;impronta(x,0,0,mm(alta?18:26),'rgba(255,255,255,.55)')}x.restore();
+   const base=fy+fh/2+5;did.forEach((t,i)=>rigaCert(x,t,mm(fx),mm(base+5+i*6.4),i?'tondo':'titolo',mm(i?4.4:6.2),mm(lf),i?T.testo:T.nomi));
+   if(!festa){const v=fy-fh/2-5-su;if(v>9){const n=Math.floor(lf/12),a=9,b=lf+3;for(let i=0,m=v>24?2:1;i<m;i++){const y1=su+v*(i+.5)/m,y2=base+hd+(giu-base-hd)*(i+.5)/m;
+     filaOrme(x,u,[a,y1+1.5,a+20,y1-3,b-20,y1+3,b,y1-1.5],n,3.6,ORMA,i*2+1);filaOrme(x,u,[a,y2-1.5,a+20,y2+3,b-20,y2-3,b,y2+1.5],n,3.6,ORMA,i*2+3)}}}}
   if(natale&&!sfondo){pacco(x,u,44,127,14,13,'#1f8fd0','#ffd23f');pacco(x,u,60,130.5,12,10,'#ffb100','#c4232f');albero(x,u,24,141,45);pacco(x,u,35,132.5,12,9.5,'#8a3fc4','#fff6e3')}
   const L=mm(lt);
   rigaCert(x,'Questo certificato è dedicato a',mm(cx),mm(y+7),'tondo',mm(4),L,T.testo);
@@ -1920,7 +1933,11 @@ function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit){
     if(edit&&k===cert.campo)sel=[cx-w/2,cy-h/2,w,h]});
   if(sel){x.save();x.strokeStyle='#2b5d9a';x.lineWidth=u*.5;x.setLineDash([u*2,u*1.4]);x.strokeRect(...sel);x.restore()}
 }
-const certDati=()=>({chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data)});
+/* "Con noi da Pasqua 2024", "Con noi dal 2023", "Con noi dall'8 marzo 2024" */
+function conNoiDa(a){if(!haArrivo(a))return '';const y=annoArrivo(a);
+  if(a.arrivoCirca){const p=arrivoTxt(a);return 'Con noi '+(p===y?'dal ':'da ')+(/^(pasqu|natal|carnev|ferrag)/i.test(p)?p:p[0].toLowerCase()+p.slice(1))}
+  const g=dataLunga(a.arrivo);return 'Con noi '+(/^(8|11) /.test(g)?'dall\'':'dal ')+g}
+const certDati=()=>({chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data),specie:String(bozzaA.specie||'').trim(),eta:morto(bozzaA)?'':etaAttuale(bozzaA),arrivo:morto(bozzaA)?'':conNoiDa(bozzaA)});
 /* disegna la prima pagina su un canvas, u = pixel per mm */
 async function certPrima(cv,u,edit){
   const m=certMod(),d=certDati(),idFoto=cert.foto,[foto,sfondo,logo]=await Promise.all([certImg(idFoto),m?certImg(m.img):null,m?null:logoCert()]),disegni=m?null:await certImg(certSfondo());
