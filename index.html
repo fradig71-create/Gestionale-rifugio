@@ -1873,34 +1873,35 @@ function gruppoFoto(x,u,foto,cx,cy,w,h,bordo){
     fotoCert(x,i,mm(-w/2),mm(-h/2),mm(w),mm(h),mm(.4));x.restore()});
   return best.lh}
 /* scritte, foto e storia sui modelli pronti. Restituisce true se la storia ci sta tutta.
-   sfondo = immagine A5 orizzontale con i disegni: lascia liberi in alto il titolo, a sinistra le foto e a destra il testo */
+   sfondo = immagine A5 orizzontale con i disegni: lascia liberi in alto il titolo, a sinistra le foto e a destra il testo.
+   Margini di stampa: testi, logo e foto ad almeno 8 mm dal bordo, orme e disegni ad almeno 6; solo sfondo, festone e lucine arrivano al bordo */
 function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   const T=TEMI_CERT[sfondo?tipo+'+':tipo]||TEMI_CERT[''],festa=!!T.titolo,natale=tipo==='@natale',mm=n=>n*u,regalo=d.regalo&&d.da,ORMA='rgba(206,62,8,.5)';
   {const g=x.createLinearGradient(0,0,mm(210),mm(148));T.sf.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,mm(210),mm(148))}
   if(sfondo)x.drawImage(sfondo,0,0,mm(210),mm(148));
   else if(natale){ // filo di lucine
     const p=filo(4,1.5,6);disegnaFilo(x,u,p,'#153a29',.5);for(let i=0;i<26;i++){const[a,b,g]=p((i+.5)/26);lucina(x,u,a,b,1.75,LUCI[i%6],g*.5)}
-  }else if(festa){festone(x,u);palloncino(x,u,172,27,6.3,'#5fe3ee','#009fb8',22);palloncino(x,u,203,36,5.6,'#ff7cc0','#e0157f',18);palloncino(x,u,188,28.5,10.5,'#ff7a7a','#e3122b',26)}
-  else[['zoccolo',171,24,6,-.25],['zampa',187,24.5,6.6,.2],['uccello',201,32,5,.45],['palmata',191.5,143,3.6,-.2],['cavallo',201.5,142.8,3.6,.25]].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),ORMA,k));
+  }else if(festa){festone(x,u);palloncino(x,u,172,27,6.3,'#5fe3ee','#009fb8',22);palloncino(x,u,198,36,5.6,'#ff7cc0','#e0157f',18);palloncino(x,u,188,28.5,10.5,'#ff7a7a','#e3122b',26)}
+  else[['zoccolo',170,23,6,-.25],['zampa',185.5,21.5,6.6,.2],['uccello',198,31,4.6,.45],['palmata',188,137.6,3.5,-.2],['cavallo',197.5,137.4,3.5,.25]].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),ORMA,k));
   const aDestra=sfondo&&natale; // logo a destra quando l'angolo a sinistra è occupato dal rametto
-  if(logo)x.drawImage(logo,mm(aDestra?177:8),mm(aDestra?9:sfondo?16:festa?15:8),mm(26),mm(26));
+  if(logo)x.drawImage(logo,mm(aDestra?176:8),mm(aDestra?9:sfondo?16:festa?15:8),mm(26),mm(26));
   const ct=mm(aDestra?112:sfondo?104:natale?105:99),yt0=sfondo?33:festa?30.5:24;
   rigaCert(x,T.titolo||'CERTIFICATO DI ADOZIONE',ct,mm(yt0),'titolo',mm(15.5),mm(festa?124:120),T.tit);
   rigaCert(x,festa?'Certificato di adozione a distanza':'a distanza',ct,mm(yt0+(festa?7.5:9)),festa?'tondo':'titolo',mm(festa?5.4:9),mm(120),T.sub);
   /* riquadro del testo a destra, foto a sinistra: se la storia è lunga si rimpicciolisce il carattere, poi si stringe la foto */
-  const su=sfondo?46:42,giu=sfondo?139:138,fisso=regalo?38.5:32,alto=giu-su-fisso-6;let lf=74,s=5,righe=[],ok=false,lt;
+  const su=festa?44:40,giu=133.5,fisso=regalo?38.5:32,alto=giu-su-fisso-5;let lf=74,s=5,righe=[],ok=false,lt;
   for(;;){lt=210-lf-14-13;x.font=fontCert('tondo',mm(s));righe=d.storia?aCapo(x,d.storia,mm(lt)):[];if(righe.length*s*1.3<=alto){ok=true;break}if(s>3.8)s-=.1;else if(lf>62)lf-=2;else if(s>2.6)s-=.05;else break}
   const l=lf+10,w=lt+8,cx=l+w/2,resto=Math.max(0,alto-righe.length*s*1.3),y=su+Math.min(12,resto*.4);
   x.fillStyle=T.riq||(festa?'#fff6e8':'rgba(255,250,240,.9)');rettTondo(x,mm(l),mm(su),mm(w),mm(giu-su),mm(4));x.fill();if(T.bordo){x.strokeStyle=T.bordo;x.lineWidth=mm(.5);x.stroke()}
   /* foto inclinate appena, con cornice bianca e le proporzioni originali: sono la cosa più importante, i disegni stanno solo in alto.
      Nel classico, sotto le foto ci sono specie ed età */
-  {const sopra=festa&&!natale?44:natale?42:39,sotto=146,did=festa?'':[d.specie,d.eta].filter(Boolean).join(' · '),hd=did?7:0;
-   const mw=lf-6,mh=sotto-sopra-6-hd,fx=(l+2)/2,fy=(sopra+sotto-hd)/2;let fh=mh;
+  {const sopra=festa&&!natale?43.5:sfondo?41:natale?42:35.5,sotto=139.6,did=festa?'':[d.specie,d.eta].filter(Boolean).join(' · '),hd=did?7.5:0;
+   const mw=lf-8,mh=sotto-sopra-7-hd,fx=(l+6)/2,fy=(sopra+sotto-hd)/2;let fh=mh;
    if(foto.length)fh=gruppoFoto(x,u,foto,fx,fy,mw,mh,foto.length>1?1.5:2.2);
    else{const k=26;fh=k*2;x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);impronta(x,0,0,mm(k),'rgba(255,255,255,.55)');x.restore()}
-   if(did)rigaCert(x,did,mm(fx),mm(fy+fh/2+9.5),'titolo',mm(6.2),mm(lf),T.nomi);
+   if(did)rigaCert(x,did,mm(fx),mm(foto.length&&fh>mh-8?138.4:fy+fh/2+9.5),'titolo',mm(6.2),mm(lf),T.nomi);
    /* una sola foto orizzontale nel classico: due file di orme riempiono lo spazio sopra e sotto */
-   if(!festa&&foto.length<2){const v=fy-fh/2-5-sopra;if(v>9){const n=Math.floor(lf/12),a=9,b=lf+3;for(let i=0,m=v>24?2:1;i<m;i++){const y1=sopra+v*(i+.5)/m,g=fy+fh/2+5+hd,y2=g+(sotto-g)*(i+.5)/m;
+   if(!festa&&foto.length<2){const v=fy-fh/2-5-sopra;if(v>9){const n=Math.floor(lf/12),a=11,b=lf+3;for(let i=0,m=v>24?2:1;i<m;i++){const y1=sopra+v*(i+.5)/m,g=fy+fh/2+5+hd,y2=g+(sotto-g)*(i+.5)/m;
      filaOrme(x,u,[a,y1+1.5,a+20,y1-3,b-20,y1+3,b,y1-1.5],n,3.6,ORMA,i*2+1);filaOrme(x,u,[a,y2-1.5,a+20,y2+3,b-20,y2-3,b,y2+1.5],n,3.6,ORMA,i*2+3)}}}}
   const L=mm(lt);
   rigaCert(x,'Questo certificato è dedicato a',mm(cx),mm(y+7),'tondo',mm(4),L,T.testo);
@@ -1911,7 +1912,7 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   /* storia: centrata se breve, a sinistra se lunga */
   const yt=y+fisso+3,sx=righe.length>9;x.font=fontCert('tondo',mm(s));x.fillStyle=T.testo;x.textAlign=sx?'left':'center';
   x.save();x.beginPath();x.rect(0,0,mm(210),mm(giu-1));x.clip();righe.forEach((r,i)=>x.fillText(r,mm(sx?l+4:cx),mm(yt+s*(.9+i*1.3))));x.restore();
-  rigaCert(x,'L\'Arca di Natalia'+(d.data?', '+d.data:''),mm(cx),mm(144.5),'tondo',mm(4.3),L,T.piede);
+  rigaCert(x,'L\'Arca di Natalia'+(d.data?', '+d.data:''),mm(cx),mm(138.7),'tondo',mm(4.3),L,T.piede);
   return ok;
 }
 /* colore più comune lungo il bordo del riquadro da coprire */
