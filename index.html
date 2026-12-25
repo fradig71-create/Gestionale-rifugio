@@ -22,7 +22,8 @@
 .certpag canvas.sposta{cursor:crosshair}
 .certfoto{display:flex;gap:8px;flex-wrap:wrap}
 .certfoto button{padding:0;border:3px solid transparent;border-radius:10px;background:none;cursor:pointer}
-.certfoto button.on{border-color:var(--pri)}
+.certfoto button.on{border-color:var(--pri);position:relative}
+.certfoto button.on::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;font-size:13px;line-height:22px;text-align:center}
 .certfoto img{width:64px;height:64px;object-fit:cover;border-radius:7px;display:block}
 :root{--bg:#faf7f2;--card:#fff;--ink:#2b2a26;--mut:#6f6a60;--line:#e4ddd0;--soft:#f3eee5;--pri:#2f6b4f;--pri2:#24553e;--side:#ffb26b;--sideink:#4a2508;--bad:#b3261e;--warn:#9a6200;--ok:#2f6b4f;--info:#2b5d9a}
 *{box-sizing:border-box}
@@ -1767,7 +1768,7 @@ function boxCert(a){
    <div class="row"><label style="flex:2 1 240px">Nome e cognome di chi adotta<input type="text" data-cx="chi" value="${esc(c.chi)}"></label><label style="max-width:200px">Data di emissione<input type="date" data-cx="data" value="${esc(c.data)}"></label></div>
    <label class="chk"><input type="checkbox" data-cx="regalo" ${c.regalo?'checked':''}> È un regalo</label>
    ${c.regalo?`<label style="max-width:460px">Nome e cognome di chi fa il regalo<input type="text" data-cx="da" value="${esc(c.da)}"></label>`:''}
-   ${fv.length?`<h4>2. Foto</h4><div class="certfoto">${fv.map(f=>`<button type="button" class="${f.id===c.foto?'on':''}" data-cfoto="${f.id}" title="${esc(f.didascalia||'Usa questa foto')}"><img src="${FOTO[f.id]}" alt="${esc(f.didascalia||'Foto')}"></button>`).join('')}</div>`:'<h4>2. Foto</h4><p class="muted" style="margin:0">Questa scheda non ha foto: al suo posto metto un\'impronta.</p>'}
+   ${fv.length?`<h4>2. Foto</h4><p class="muted" style="margin:0 0 6px">Tocca le foto da mettere nel certificato, fino a ${MAX_FOTO_CERT}. La numero 1 è la principale; tocca di nuovo una foto per toglierla.</p><div class="certfoto">${fv.map(f=>`<button type="button" class="${c.foto.includes(f.id)?'on':''}" aria-pressed="${c.foto.includes(f.id)}" data-n="${c.foto.indexOf(f.id)+1||''}" data-cfoto="${f.id}" title="${esc(f.didascalia||'Usa questa foto')}"><img src="${FOTO[f.id]}" alt="${esc(f.didascalia||'Foto')}"></button>`).join('')}</div>`:'<h4>2. Foto</h4><p class="muted" style="margin:0">Questa scheda non ha foto: al suo posto metto un\'impronta.</p>'}
    <h4>3. Prima pagina</h4>
    <div class="row"><label>Modello<select data-cx="mod">${MODELLI_PRONTI.map(([v,t])=>`<option value="${v}" ${v===c.mod?'selected':''}>${esc(t)}</option>`).join('')}${CT().modelli.map(x=>`<option value="${x.id}" ${x.id===c.mod?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
     <div><label class="btn" style="display:inline-block;color:var(--ink);font-size:15px">+ Carica un mio fac simile<input type="file" accept="application/pdf,image/*" data-cfile="mod" hidden></label></div></div>
@@ -1866,6 +1867,26 @@ function albero(x,u,cx,base,h){
   const sy=base-h*.955,R=h*.075;const g=x.createRadialGradient(mm(cx),mm(sy),0,mm(cx),mm(sy),mm(R*2.6));g.addColorStop(0,'rgba(255,225,120,.75)');g.addColorStop(1,'rgba(255,225,120,0)');x.fillStyle=g;x.fillRect(mm(cx-R*3),mm(sy-R*3),mm(R*6),mm(R*6));
   x.fillStyle='#ffd23f';x.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=-Math.PI/2+i*Math.PI/5;x[i?'lineTo':'moveTo'](mm(cx+r*Math.cos(a)),mm(sy+r*Math.sin(a)))}x.closePath();x.fill();
 }
+/* da 1 a 3 foto in un riquadro w x h (mm) centrato in cx,cy: prova le disposizioni possibili e tiene quella con le foto più grandi, senza tagliarle.
+   Per ogni gruppo vale larghezza = a * altezza + b. Restituisce l'altezza usata */
+const MAX_FOTO_CERT=3;
+function gruppoFoto(x,u,foto,cx,cy,w,h,bordo){
+  const g=bordo?bordo*2+2:1.5,mm=n=>n*u,f=foto.map(i=>({i,a:Math.min(2.2,Math.max(.5,i.naturalWidth/i.naturalHeight)),b:0}));
+  const riga=(...n)=>({riga:n,a:n.reduce((t,k)=>t+k.a,0),b:n.reduce((t,k)=>t+k.b,0)+g*(n.length-1)});
+  const col=(...n)=>{const S=n.reduce((t,k)=>t+1/k.a,0),B=n.reduce((t,k)=>t+k.b/k.a,0);return{col:n,a:1/S,b:(B-g*(n.length-1))/S}};
+  const[p,q,z]=f,modi=f.length===1?[p]:f.length===2?[riga(p,q),col(p,q)]:[col(p,riga(q,z)),riga(p,col(q,z)),col(riga(p,q),z),riga(p,q,z),col(p,q,z)];
+  const metti=(n,l,t,w,h,o)=>{if(n.i)o.push([n.i,l,t,w,h]);else if(n.riga)n.riga.forEach(k=>{const kw=k.a*h+k.b;metti(k,l,t,kw,h,o);l+=kw+g});else n.col.forEach(k=>{const kh=(w-k.b)/k.a;metti(k,l,t,w,kh,o);t+=kh+g});return o};
+  let best=null;modi.forEach(n=>{const lw=Math.min(w,n.a*h+n.b),lh=(lw-n.b)/n.a,o=metti(n,-lw/2,-lh/2,lw,lh,[]);if(o.some(k=>k[3]<4||k[4]<4))return;
+    const v=o.reduce((t,k)=>t+Math.sqrt(k[3]*k[4])*(k[0]===foto[0]?1.4:1),0);if(!best||v>best.v)best={v,o,lh}});
+  /* due foto: la prima grande in alto a sinistra, la seconda più piccola in basso a destra che ne copre appena un angolo, se così rendono di più */
+  if(f.length===2&&bordo){const B=bordo;for(let k=.6;k<=1;k+=.02)for(let j=.3;j<=.75;j+=.03){const h1=h*k,w1=h1*p.a,h2=h*j,w2=h2*q.a,ox=w1+w2+B-w,oy=h1+h2+B-h;
+    if(w1>w||w2>w||w2*h2>w1*h1*.6||(ox>0&&oy>0?ox*oy>w1*h1*.08:Math.max(-ox,-oy)<B+1))continue;
+    const v=(Math.sqrt(w1*h1)*1.4+Math.sqrt(w2*h2))*.95;if(!best||v>best.v)best={v,o:[[p.i,-w/2,-h/2,w1,h1],[q.i,w/2-w2,h/2-h2,w2,h2]],lh:h}}}
+  if(!best)return h;
+  best.o.forEach(([i,l,t,w,h],n)=>{x.save();x.translate(mm(cx+l+w/2),mm(cy+t+h/2));
+    if(bordo){x.rotate(foto.length===1?-.035:n%2?.014:-.018);x.fillStyle='rgba(60,20,5,.28)';x.fillRect(mm(-w/2-bordo+.8),mm(-h/2-bordo+1),mm(w+bordo*2+.2),mm(h+bordo*2+.2));x.fillStyle='#fff';x.fillRect(mm(-w/2-bordo),mm(-h/2-bordo),mm(w+bordo*2),mm(h+bordo*2))}
+    fotoCert(x,i,mm(-w/2),mm(-h/2),mm(w),mm(h),mm(.4));x.restore()});
+  return best.lh}
 /* scritte, foto e storia sui modelli pronti. Restituisce true se la storia ci sta tutta.
    sfondo = immagine A5 orizzontale con i disegni: lascia liberi in alto il titolo, a sinistra la foto (sopra i disegni) e a destra il testo */
 function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
@@ -1876,9 +1897,9 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
     x.fillStyle='#fff';x.beginPath();x.moveTo(0,mm(148));x.lineTo(0,mm(134));x.bezierCurveTo(mm(30),mm(128),mm(62),mm(131),mm(92),mm(148));x.closePath();x.fill();
     const p=filo(4,1.5,6);disegnaFilo(x,u,p,'#153a29',.5);for(let i=0;i<26;i++){const[a,b,g]=p((i+.5)/26);lucina(x,u,a,b,1.75,LUCI[i%6],g*.5)}
   }else if(festa){festone(x,u);palloncino(x,u,172,27,6.3,'#5fe3ee','#009fb8',22);palloncino(x,u,203,36,5.6,'#ff7cc0','#e0157f',18);palloncino(x,u,188,28.5,10.5,'#ff7a7a','#e3122b',26)}
-  else{filaOrme(x,u,[40,7,95,3,165,3,203,9],15,3.3,ORMA);[['zoccolo',171,24,6,-.25],['zampa',187,24.5,6.6,.2],['uccello',201,32,5,.45],['palmata',191.5,143,3.6,-.2],['cavallo',201.5,142.8,3.6,.25],['zampa',77.5,143,3.4,.3]].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),ORMA,k))}
+  else[['zoccolo',171,24,6,-.25],['zampa',187,24.5,6.6,.2],['uccello',201,32,5,.45],['palmata',191.5,143,3.6,-.2],['cavallo',201.5,142.8,3.6,.25],['zampa',77.5,143,3.4,.3]].forEach(([t,a,b,r,k])=>orma(x,t,mm(a),mm(b),mm(r),ORMA,k));
   const aDestra=sfondo&&natale; // logo a destra quando l'angolo a sinistra è occupato dal rametto
-  if(logo)x.drawImage(logo,mm(aDestra?177:8),mm(aDestra?9:sfondo?17:festa?15:8),mm(26),mm(26));
+  if(logo)x.drawImage(logo,mm(aDestra?177:8),mm(aDestra?9:sfondo?16:festa?15:8),mm(26),mm(26));
   const ct=mm(aDestra?112:sfondo?104:natale?105:99),yt0=sfondo?33:festa?30.5:24;
   rigaCert(x,T.titolo||'CERTIFICATO DI ADOZIONE',ct,mm(yt0),'titolo',mm(15.5),mm(festa?124:120),T.tit);
   rigaCert(x,festa?'Certificato di adozione a distanza':'a distanza',ct,mm(yt0+(festa?7.5:9)),festa?'tondo':'titolo',mm(festa?5.4:9),mm(120),T.sub);
@@ -1887,21 +1908,17 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   for(;;){lt=210-lf-14-13;x.font=fontCert('tondo',mm(s));righe=d.storia?aCapo(x,d.storia,mm(lt)):[];if(righe.length*s*1.3<=alto){ok=true;break}if(s>3.8)s-=.1;else if(lf>62)lf-=2;else if(s>2.6)s-=.05;else break}
   const l=lf+10,w=lt+8,cx=l+w/2,resto=Math.max(0,alto-righe.length*s*1.3),y=su+Math.min(12,resto*.4);
   x.fillStyle=T.riq||(festa?'#fff6e8':'rgba(255,250,240,.9)');rettTondo(x,mm(l),mm(su),mm(w),mm(giu-su),mm(4));x.fill();if(T.bordo){x.strokeStyle=T.bordo;x.lineWidth=mm(.5);x.stroke()}
-  /* foto leggermente inclinata, con cornice bianca e le proporzioni della foto caricata; se sotto ci sono i disegni sta più in alto.
-     Nel classico, sotto la foto ci sono specie, età e arrivo, e le orme riempiono lo spazio che resta */
-  {const alta=sfondo||natale,q=foto?foto.naturalWidth/foto.naturalHeight:1,r=Math.min(2.2,Math.max(.5,q)),vert=foto&&r<.95,sotto=sfondo?95:natale?91:giu,
+  /* foto inclinate appena, con cornice bianca e le proporzioni originali: sono la cosa più importante, i disegni restano piccoli in basso.
+     Nel classico, sotto le foto ci sono specie, età e arrivo, e le orme riempiono lo spazio che resta */
+  {const alta=sfondo||natale,sopra=sfondo?44:su,sotto=sfondo?113:natale?108:giu,
    did=festa?[]:[[d.specie,d.eta].filter(Boolean).join(' · '),d.arrivo].filter(Boolean),hd=did.length?did.length*6.4+3:0;
-   let mw=lf-10,mh=sotto-su-(alta?5:10)-hd,fx=7+lf/2,fy=(su+sotto-hd)/2;
-   if(alta&&vert){if(natale&&sfondo){mh+=11;fy+=3.5;fx+=9}else if(natale)fy-=1;else{mh+=6;fy+=1;fx+=6}} // foto verticale: più alta e più a destra, senza coprire i disegni (la punta dell'albero, la stella)
-   let fw=mw,fh=fw/r;if(fh>mh){fh=mh;fw=fh*r}
-   x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);
-   if(foto){
-     x.fillStyle='rgba(60,20,5,.28)';x.fillRect(mm(-fw/2-1.4),mm(-fh/2-1.2),mm(fw+4.6),mm(fh+4.6));x.fillStyle='#fff';x.fillRect(mm(-fw/2-2.2),mm(-fh/2-2.2),mm(fw+4.4),mm(fh+4.4));fotoCert(x,foto,mm(-fw/2),mm(-fh/2),mm(fw),mm(fh),mm(.4))}
-   else{fh=mm(alta?18:26)/u*2;impronta(x,0,0,mm(alta?18:26),'rgba(255,255,255,.55)')}x.restore();
+   const mw=lf-10,mh=sotto-sopra-(alta?5:10)-hd,fx=7+lf/2,fy=(sopra+sotto-hd)/2;let fh=mh;
+   if(foto.length)fh=gruppoFoto(x,u,foto,fx,fy,mw,mh,foto.length>1?1.5:2.2);
+   else{const k=alta?18:26;fh=k*2;x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);impronta(x,0,0,mm(k),'rgba(255,255,255,.55)');x.restore()}
    const base=fy+fh/2+5;did.forEach((t,i)=>rigaCert(x,t,mm(fx),mm(base+5+i*6.4),i?'tondo':'titolo',mm(i?4.4:6.2),mm(lf),i?T.testo:T.nomi));
    if(!festa){const v=fy-fh/2-5-su;if(v>9){const n=Math.floor(lf/12),a=9,b=lf+3;for(let i=0,m=v>24?2:1;i<m;i++){const y1=su+v*(i+.5)/m,y2=base+hd+(giu-base-hd)*(i+.5)/m;
      filaOrme(x,u,[a,y1+1.5,a+20,y1-3,b-20,y1+3,b,y1-1.5],n,3.6,ORMA,i*2+1);filaOrme(x,u,[a,y2-1.5,a+20,y2+3,b-20,y2-3,b,y2+1.5],n,3.6,ORMA,i*2+3)}}}}
-  if(natale&&!sfondo){pacco(x,u,44,127,14,13,'#1f8fd0','#ffd23f');pacco(x,u,60,130.5,12,10,'#ffb100','#c4232f');albero(x,u,24,141,45);pacco(x,u,35,132.5,12,9.5,'#8a3fc4','#fff6e3')}
+  if(natale&&!sfondo){pacco(x,u,37,131,10.5,9.5,'#1f8fd0','#ffd23f');pacco(x,u,49.5,133.5,9,7.5,'#ffb100','#c4232f');albero(x,u,21,141.5,30);pacco(x,u,29.5,135,9,7,'#8a3fc4','#fff6e3')}
   const L=mm(lt);
   rigaCert(x,'Questo certificato è dedicato a',mm(cx),mm(y+7),'tondo',mm(4),L,T.testo);
   rigaCert(x,d.chi||'Nome e cognome',mm(cx),mm(y+16),'titolo',mm(10),L,d.chi?T.nomi:'#d9b9a2');
@@ -1911,7 +1928,7 @@ function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   /* storia: centrata se breve, a sinistra se lunga */
   const yt=y+fisso+3,sx=righe.length>9;x.font=fontCert('tondo',mm(s));x.fillStyle=T.testo;x.textAlign=sx?'left':'center';
   x.save();x.beginPath();x.rect(0,0,mm(210),mm(giu-1));x.clip();righe.forEach((r,i)=>x.fillText(r,mm(sx?l+4:cx),mm(yt+s*(.9+i*1.3))));x.restore();
-  if(sfondo)['L\'Arca','di Natalia',natale&&d.data?'Natale '+d.data.slice(-4):''].forEach((t,i)=>t&&rigaCert(x,t,mm((47+l)/2),mm((natale?113:117)+i*8.5),'titolo',mm(7.5),mm(l-51),T.firma));
+  if(sfondo)['L\'Arca','di Natalia',natale&&d.data?'Natale '+d.data.slice(-4):''].forEach((t,i)=>t&&rigaCert(x,t,mm((38+l)/2),mm((natale?123:127)+i*8),'titolo',mm(7),mm(l-42),T.firma));
   else if(!natale)rigaCert(x,'L\'ARCA DI NATALIA',mm(7+lf/2),mm(144),'titolo',mm(5.4),mm(lf),T.firma);
   const pie=[natale&&!sfondo?'L\'Arca di Natalia':'',d.data?'Rilasciato il '+d.data:''].filter(Boolean).join(' · ');if(pie)rigaCert(x,pie,mm(cx),mm(144.5),'tondo',mm(3.9),L,T.piede);
   return ok;
@@ -1924,7 +1941,7 @@ function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit){
   x.fillStyle='#fff';x.fillRect(0,0,W,H);if(sfondo)x.drawImage(sfondo,...incastra(sfondo.naturalWidth,sfondo.naturalHeight,W,H));
   let sel=null;
   CAMPI_CERT.forEach(([k,nome])=>{const c=m.campi[k];if(!c||!c.on)return;const cx=c.x*W,cy=c.y*H,w=c.w*W;let h;
-    if(k==='foto'){h=w*.75;if(foto){const r=Math.min(1.4,Math.max(.75,foto.naturalWidth/foto.naturalHeight));h=w/r;fotoCert(x,foto,cx-w/2,cy-h/2,w,h,u)}else if(edit){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(cx-w/2,cy-h/2,w,h)}}
+    if(k==='foto'){h=w*.75;if(foto.length){h=foto.length>1?w:w/Math.min(2.2,Math.max(.5,foto[0].naturalWidth/foto[0].naturalHeight));gruppoFoto(x,u,foto,cx/u,cy/u,w/u,h/u,0)}else if(edit){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(cx-w/2,cy-h/2,w,h)}}
     else{const v=k==='da'&&!d.regalo?'':d[k],t=v?(c.pre?c.pre.replace(/\s*$/,' '):'')+v:(edit?nome:'');const px=c.s*u;x.font=fontCert(c.f,px);
       const righe=k==='storia'&&t?aCapo(x,t,w):[t];h=k==='storia'?Math.max(1,righe.length)*px*1.22:px*1.35;
       if(c.copri){x.fillStyle=coloreSfondo(x,cx-w/2,cy-h/2,w,h,W,H);x.fillRect(cx-w/2,cy-h/2,w,h)}
@@ -1940,7 +1957,7 @@ function conNoiDa(a){if(!haArrivo(a))return '';const y=annoArrivo(a);
 const certDati=()=>({chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data),specie:String(bozzaA.specie||'').trim(),eta:morto(bozzaA)?'':etaAttuale(bozzaA),arrivo:morto(bozzaA)?'':conNoiDa(bozzaA)});
 /* disegna la prima pagina su un canvas, u = pixel per mm */
 async function certPrima(cv,u,edit){
-  const m=certMod(),d=certDati(),idFoto=cert.foto,[foto,sfondo,logo]=await Promise.all([certImg(idFoto),m?certImg(m.img):null,m?null:logoCert()]),disegni=m?null:await certImg(certSfondo());
+  const m=certMod(),d=certDati(),[foto,sfondo,logo]=await Promise.all([Promise.all(cert.foto.map(certImg)).then(l=>l.filter(Boolean)),m?certImg(m.img):null,m?null:logoCert()]),disegni=m?null:await certImg(certSfondo());
   await certFont(Object.values(d).join('')+'Certificato');
   const[mw,mh]=misureA5(sfondo),W=Math.round(mw*u),H=Math.round(mh*u);
   const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d',{willReadFrequently:!!m});
@@ -2026,9 +2043,9 @@ el.addEventListener('change',e=>{const t=e.target;if(vista!=='animale'||!cert)re
 el.addEventListener('click',e=>{if(vista!=='animale'||!bozzaA)return;
   if(cert&&cert.edit&&e.target.id==='certCanvas'&&certMod()){const r=e.target.getBoundingClientRect(),c=certMod().campi[cert.campo];c.x=(e.clientX-r.left)/r.width;c.y=(e.clientY-r.top)/r.height;const era=c.on;c.on=true;salva();if(era)certRidisegna();else render();return}
   const t=e.target.closest('[data-cact],[data-cfoto],[data-ccampo],[data-cmuovi]');if(!t)return;
-  if(t.dataset.cact==='apri'){const f=(bozzaA.foto||[]).find(x=>FOTO[x.id]),m=CT().modelli;cert={adoz:'',chi:'',regalo:false,da:'',data:oggi(),foto:f?f.id:'',mod:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};render();document.getElementById('certBox').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.dataset.cact==='apri'){const f=(bozzaA.foto||[]).find(x=>FOTO[x.id]),m=CT().modelli;cert={adoz:'',chi:'',regalo:false,da:'',data:oggi(),foto:f?[f.id]:[],mod:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};render();document.getElementById('certBox').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(!cert)return;
-  if(t.dataset.cfoto){cert.foto=t.dataset.cfoto;render();return}
+  if(t.dataset.cfoto){const f=t.dataset.cfoto,l=cert.foto;if(l.includes(f))cert.foto=l.filter(k=>k!==f);else if(l.length<MAX_FOTO_CERT)l.push(f);else{alert('Puoi mettere al massimo '+MAX_FOTO_CERT+' foto: tocca una di quelle scelte per toglierla.');return}render();return}
   if(t.dataset.ccampo){cert.campo=t.dataset.ccampo;render();return}
   if(t.dataset.cmuovi){const c=certMod().campi[cert.campo],[x,y]=t.dataset.cmuovi.split(':').map(Number);c.x+=x*.005;c.y+=y*.005;salva();certRidisegna();return}
   ({chiudi:()=>{cert=null;render()},pdf:certPdf,campi:()=>{cert.edit=!cert.edit;render()},
