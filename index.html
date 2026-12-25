@@ -575,14 +575,14 @@ function aggiungiAElenco(lista,label){
 
 /* ====== NAVIGAZIONE ====== */
 let vista='home',param=null,filtro='aperti',cerca='',oDal='',oAl='',oAcq='',oGad='';
-function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;cert=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}if(v==='ordmag'){bozzaM=null;dirty=false}if(v==='adozione'){bozzaD=null;dirty=false}if(v==='vdirette')vdF=null;render();window.scrollTo(0,0)}
+function go(v,p){if(vista==='adozione'){cert=null;bozzaA=null}vista=v;param=p??null;if(v==='animale'){bozzaA=null;cert=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}if(v==='ordmag'){bozzaM=null;dirty=false}if(v==='adozione'){bozzaD=null;dirty=false}if(v==='vdirette')vdF=null;render();window.scrollTo(0,0)}
 function render(){
   document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='ordmag'&&b.dataset.nav==='magazzino')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='adozione'&&b.dataset.nav==='adozioni')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
   document.body.classList.toggle('home',vista==='home');
   const V={vendite:vVendite,vdirette:vVendDir,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,magazzino:vMagazzino,costi:vCosti,donazioni:vDonazioni,adozioni:vAdozioni,adozione:vAdozione,dbox:()=>vRigheDon('donorbox'),teaming:()=>vRigheDon('teaming'),donaltro:()=>vRigheDon('altro'),fornpag:vFornPag,ordmag:vOrdMag,entrate:vEntrate,raffronto:vRaffronto,impostazioni:vImpostazioni,dati:vDati}[vista];
   document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
   if(vista==='ordine')dopoOrdine();
-  if(vista==='animale'&&cert)certDisegna();
+  if(certVista()&&cert)certDisegna();
   coloraSezioni();
   if(LETTURA)lettUI();
 }
@@ -1757,10 +1757,14 @@ const campiBase=oriz=>{const t=(y,s,f,col,w,on)=>({on:true,x:oriz?.7:.5,y,w:w||(
 const FONT_CERT={titolo:['A pennello','400','"Arca Pennello","Comic Sans MS",cursive'],tondo:['Tondo','600','"Arca Tondo","Trebuchet MS",sans-serif'],script:['Elegante a mano','400','"Arca Script","Segoe Script",cursive'],serif:['Classico','400','Georgia,serif'],semplice:['Semplice','400','"Segoe UI",Arial,sans-serif']};
 const fontCert=(f,px)=>{const x=FONT_CERT[f]||FONT_CERT.serif;return `${x[1]} ${px}px ${x[2]}`};
 const dataLunga=s=>{if(!s)return'';const[y,m,g]=s.split('-').map(Number);return (g===1?'1º':g)+' '+MESI[m-1]+' '+y};
+/* il certificato si prepara dalla scheda dell'animale oppure da un'adozione a distanza: lì bozzaA è una copia della scheda, solo da leggere */
+const certModDa=grafica=>{const g=norm(grafica),m=g&&[...CT().modelli].reverse().find(x=>norm(x.nome).includes(g));return m?m.id:g&&g.includes('compleanno')?'@compleanno':g&&g.includes('natale')?'@natale':null};
+const certVista=()=>vista==='animale'||vista==='adozione';
+const certAdoz=()=>vista==='adozione'?bozzaD:certAdozioni(bozzaA).find(x=>x.id===cert.adoz);
 const certAdozioni=a=>(DN().adozioni||[]).filter(r=>anIds(r).includes(a.id)&&r.richiedente).sort((x,y)=>(y.data||'').localeCompare(x.data||''));
 
 function boxCert(a){
-  const c=cert,m=certMod(),ad=certAdozioni(a),fv=(a.foto||[]).filter(f=>FOTO[f.id]),p2=CT().pag2,k=c.campo,cf=m&&m.campi[k];
+  const c=cert,m=certMod(),daAdoz=vista==='adozione',ad=daAdoz?[]:certAdozioni(a),fv=(a.foto||[]).filter(f=>FOTO[f.id]),p2=CT().pag2,k=c.campo,cf=m&&m.campi[k];
   return `<div class="certbox" id="certBox">
    <div class="bar"><h3 style="margin:0">Certificato di adozione di ${esc(nomeAnimale(a))}</h3><button class="btn sm" data-cact="chiudi">Chiudi</button></div>
    <h4>1. Chi adotta</h4>
@@ -1768,6 +1772,7 @@ function boxCert(a){
    <div class="row"><label style="flex:2 1 240px">Nome e cognome di chi adotta<input type="text" data-cx="chi" value="${esc(c.chi)}"></label><label style="max-width:200px">Data di emissione<input type="date" data-cx="data" value="${esc(c.data)}"></label></div>
    <label class="chk"><input type="checkbox" data-cx="regalo" ${c.regalo?'checked':''}> È un regalo</label>
    ${c.regalo?`<label style="max-width:460px">Nome e cognome di chi fa il regalo<input type="text" data-cx="da" value="${esc(c.da)}"></label>`:''}
+   ${daAdoz?`<label>Storia per certificato di adozione <span class="muted">(si salva nella scheda di ${esc(nomeAnimale(a))})</span><textarea data-cx="storia" style="min-height:120px">${esc(a.storiaCert)}</textarea></label>`:''}
    ${fv.length?`<h4>2. Foto</h4><p class="muted" style="margin:0 0 6px">Tocca le foto da mettere nel certificato, fino a ${MAX_FOTO_CERT}. La numero 1 è la principale; tocca di nuovo una foto per toglierla.</p><div class="certfoto">${fv.map(f=>`<button type="button" class="${c.foto.includes(f.id)?'on':''}" aria-pressed="${c.foto.includes(f.id)}" data-n="${c.foto.indexOf(f.id)+1||''}" data-cfoto="${f.id}" title="${esc(f.didascalia||'Usa questa foto')}"><img src="${FOTO[f.id]}" alt="${esc(f.didascalia||'Foto')}"></button>`).join('')}</div>`:'<h4>2. Foto</h4><p class="muted" style="margin:0">Questa scheda non ha foto: al suo posto metto un\'impronta.</p>'}
    <h4>3. Prima pagina</h4>
    <div class="row"><label>Modello<select data-cx="mod">${MODELLI_PRONTI.map(([v,t])=>`<option value="${v}" ${v===c.mod?'selected':''}>${esc(t)}</option>`).join('')}${CT().modelli.map(x=>`<option value="${x.id}" ${x.id===c.mod?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
@@ -2007,21 +2012,26 @@ async function certPdf(){
 
 /* --- comandi del riquadro certificato --- */
 {const el=document.getElementById('app');
-el.addEventListener('input',e=>{const t=e.target;if(vista!=='animale'||!cert)return;
+el.addEventListener('input',e=>{const t=e.target;if(!certVista()||!cert)return;
   if(t.dataset.a==='storiaCert'||t.dataset.a==='nome'||t.dataset.a==='codice'){certRidisegna();return}
+  if(t.dataset.cx==='storia'){bozzaA.storiaCert=t.value;certRidisegna();return}
   if(['chi','da','data'].includes(t.dataset.cx)){cert[t.dataset.cx]=t.value;certRidisegna();return}
   const m=certMod();if(t.dataset.cf&&m&&t.type!=='checkbox'){const c=m.campi[cert.campo],k=t.dataset.cf;if(k==='s'||k==='w'){const v=num(t.value);if(v>0)c[k]=k==='w'?Math.min(1,v/100):v}else c[k]=t.value;certRidisegna()}});
-el.addEventListener('change',e=>{const t=e.target;if(vista!=='animale'||!cert)return;
+el.addEventListener('change',e=>{const t=e.target;if(!certVista()||!cert)return;
   if(t.dataset.cfile){const f=t.files[0];t.value='';if(f)certCarica(f,t.dataset.cfile);return}
-  if(t.dataset.cx==='regalo'){cert.regalo=t.checked;const r=certAdozioni(bozzaA).find(x=>x.id===cert.adoz); // chi ha fatto la richiesta, se è un regalo, di solito è chi regala
+  if(t.dataset.cx==='regalo'){cert.regalo=t.checked;const r=certAdoz(); // chi ha fatto la richiesta, se è un regalo, di solito è chi regala
     if(r&&t.checked&&cert.chi===r.richiedente&&!cert.da){cert.da=cert.chi;cert.chi=''}render();return}
-  if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;const g=norm(r.grafica),m=g&&([...CT().modelli].reverse().find(x=>norm(x.nome).includes(g))||(g.includes('compleanno')?{id:'@compleanno'}:g.includes('natale')?{id:'@natale'}:null));if(m){cert.mod=m.id;cert.edit=false}}render();return}
+  if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;const m=certModDa(r.grafica);if(m!==null){cert.mod=m;cert.edit=false}}render();return}
+  if(t.dataset.cx==='storia'){const an=animaleById(bozzaA.id);if(an){an.storiaCert=t.value;salva('Storia salvata nella scheda di '+nomeAnimale(an))}return}
   if(t.dataset.cx==='mod'){cert.mod=t.value;cert.edit=false;render();return}
   if(t.dataset.cf&&certMod()){if(t.type==='checkbox')certMod().campi[cert.campo][t.dataset.cf]=t.checked;salva();if(t.dataset.cf==='on')render();else certRidisegna()}});
-el.addEventListener('click',e=>{if(vista!=='animale'||!bozzaA)return;
+el.addEventListener('click',e=>{if(!certVista()||vista==='animale'&&!bozzaA)return;
   if(cert&&cert.edit&&e.target.id==='certCanvas'&&certMod()){const r=e.target.getBoundingClientRect(),c=certMod().campi[cert.campo];c.x=(e.clientX-r.left)/r.width;c.y=(e.clientY-r.top)/r.height;const era=c.on;c.on=true;salva();if(era)certRidisegna();else render();return}
   const t=e.target.closest('[data-cact],[data-cfoto],[data-ccampo],[data-cmuovi]');if(!t)return;
-  if(t.dataset.cact==='apri'){const f=(bozzaA.foto||[]).find(x=>FOTO[x.id]),m=CT().modelli;cert={adoz:'',chi:'',regalo:false,da:'',data:oggi(),foto:f?[f.id]:[],mod:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};render();document.getElementById('certBox').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.dataset.cact==='apri'){const id=t.dataset.can;if(id){const an=animaleById(id);if(!an)return;bozzaA=Object.assign(schedaVuota(),JSON.parse(JSON.stringify(an)))}
+    const f=(bozzaA.foto||[]).find(x=>FOTO[x.id]),m=CT().modelli,gm=id?certModDa(bozzaD.grafica):null;
+    cert={adoz:id?bozzaD.id:'',chi:id?bozzaD.richiedente.trim():'',regalo:false,da:'',data:oggi(),foto:f?[f.id]:[],mod:gm!==null?gm:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};
+    render();document.getElementById('certBox').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(!cert)return;
   if(t.dataset.cfoto){const f=t.dataset.cfoto,l=cert.foto;if(l.includes(f))cert.foto=l.filter(k=>k!==f);else if(l.length<MAX_FOTO_CERT)l.push(f);else{alert('Puoi mettere al massimo '+MAX_FOTO_CERT+' foto: tocca una di quelle scelte per toglierla.');return}render();return}
   if(t.dataset.ccampo){cert.campo=t.dataset.ccampo;render();return}
@@ -2504,6 +2514,7 @@ function vAdozione(){
   if(!bozzaD){const x=param&&(DN().adozioni||[]).find(a=>a.id===param);bozzaD=x?Object.assign(adozVuota(),JSON.parse(JSON.stringify(x))):adozVuota()}
   const d=bozzaD,esiste=(DN().adozioni||[]).some(x=>x.id===d.id);
   const an=[...A().schede].sort((a,b)=>(morto(a)-morto(b))||nomeAnimale(a).localeCompare(nomeAnimale(b)));const sel=anList(d);
+  if(cert&&!sel.some(a=>a.id===bozzaA.id)){cert=null;bozzaA=null} // l'animale del certificato è stato tolto dall'adozione
   return `<button class="btn link" data-nav2="adozioni">← Torna alle adozioni</button>
   <div class="bar"><h2>${esiste?'Adozione a distanza'+(sel.length?' di '+esc(sel.map(nomeAnimale).join(', ')):''):'Nuova adozione a distanza'}</h2></div>
   <div class="card"><h3 style="margin-top:0">Richiesta</h3><div class="row">
@@ -2526,6 +2537,9 @@ function vAdozione(){
    <label class="chk"><input type="checkbox" data-dchk="pdfRichiesto" ${d.pdfRichiesto?'checked':''}> PDF richiesto</label>
    ${d.pdfRichiesto?`<label class="chk"><input type="checkbox" data-dchk="pdfInviato" ${d.pdfInviato?'checked':''}> PDF inviato</label>`:''}
    ${d.pdfRichiesto&&d.pdfInviato?`<div class="row" style="margin-top:8px"><label style="max-width:220px">Inviato il<input type="date" data-d="pdfIl" value="${esc(d.pdfIl)}"></label></div>`:''}</div>
+  <div class="card"><h3 style="margin-top:0">Certificato di adozione</h3>
+   ${!sel.length?'<p class="muted" style="margin:0">Scegli prima l\'animale da adottare.</p>':cert?boxCert(bozzaA):`<p class="muted" style="margin:0 0 8px">Nome${d.grafica?', grafica':''} e animale vengono da questa adozione; storia e foto dalla scheda dell'animale.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:8px">${sel.map(a=>`<button class="btn pri" data-cact="apri" data-can="${a.id}">Crea certificato${sel.length>1?' di '+esc(nomeAnimale(a)):''}</button>`).join('')}</div>`}</div>
   <div class="sticky">${esiste?`<button class="btn bad" data-dact="del-adozione" style="margin-right:auto">Elimina</button>`:''}
    <button class="btn" data-dact="pdf-adozione">PDF scheda</button><button class="btn" data-nav2="adozioni">Annulla</button><button class="btn pri" data-dact="salva-adozione">Salva</button></div>`;
 }
