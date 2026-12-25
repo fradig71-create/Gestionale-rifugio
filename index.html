@@ -6,6 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestionale L'Arca di Natalia</title>
 <style>
+@font-face{font-family:'Arca Script';font-weight:400;font-style:normal;src:url(font/great-vibes-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Arca Script';font-weight:400;font-style:normal;src:url(font/great-vibes-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Arca Pennello';font-weight:400;font-style:normal;src:url(font/caveat-brush-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Arca Pennello';font-weight:400;font-style:normal;src:url(font/caveat-brush-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Arca Tondo';font-weight:600;font-style:normal;src:url(font/nunito-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Arca Tondo';font-weight:600;font-style:normal;src:url(font/nunito-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+/* certificato di adozione */
+.certbox{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.certbox h4{margin:16px 0 6px;font-size:15px}
+.certpag{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.certpag figure{margin:0;flex:0 1 340px;min-width:0}
+.certpag figcaption{font-size:13px;color:var(--mut);margin-bottom:4px}
+.certpag canvas,.certpag img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;background:#fff}
+.certpag canvas.sposta{cursor:crosshair}
+.certfoto{display:flex;gap:8px;flex-wrap:wrap}
+.certfoto button{padding:0;border:3px solid transparent;border-radius:10px;background:none;cursor:pointer}
+.certfoto button.on{border-color:var(--pri)}
+.certfoto img{width:64px;height:64px;object-fit:cover;border-radius:7px;display:block}
 :root{--bg:#faf7f2;--card:#fff;--ink:#2b2a26;--mut:#6f6a60;--line:#e4ddd0;--soft:#f3eee5;--pri:#2f6b4f;--pri2:#24553e;--side:#ffb26b;--sideink:#4a2508;--bad:#b3261e;--warn:#9a6200;--ok:#2f6b4f;--info:#2b5d9a}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -236,7 +254,7 @@ function fdb(){return new Promise((ok,ko)=>{const r=indexedDB.open('arca-natalia
 async function fotoCarica(){try{const db=await fdb();await new Promise(ok=>{const st=db.transaction('foto').objectStore('foto');const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){FOTO[c.key]=c.value;c.continue()}else ok()};rq.onerror=()=>ok()})}catch(e){}}
 async function fotoMetti(id,dataUrl,daDropbox){FOTO[id]=dataUrl;if(!daDropbox)fotoDaCaricare(id);try{const db=await fdb();await new Promise(ok=>{const t=db.transaction('foto','readwrite');t.objectStore('foto').put(dataUrl,id);t.oncomplete=ok;t.onerror=ok})}catch(e){alert('Non riesco a salvare la foto nel browser.')}}
 async function fotoTogli(id){delete FOTO[id];try{const db=await fdb();db.transaction('foto','readwrite').objectStore('foto').delete(id)}catch(e){}}
-function fotoUsate(){const u=new Set();G().catalogo.forEach(x=>{if(x.fotoId)u.add(x.fotoId)});A().schede.forEach(a=>(a.foto||[]).forEach(f=>u.add(f.id)));if(bozzaA)(bozzaA.foto||[]).forEach(f=>u.add(f.id));return u}
+function fotoUsate(){const u=new Set();G().catalogo.forEach(x=>{if(x.fotoId)u.add(x.fotoId)});A().schede.forEach(a=>(a.foto||[]).forEach(f=>u.add(f.id)));certPagine().forEach(id=>u.add(id));if(bozzaA)(bozzaA.foto||[]).forEach(f=>u.add(f.id));return u}
 function fotoPulisci(){const u=fotoUsate();Object.keys(FOTO).forEach(id=>{if(!u.has(id))fotoTogli(id)})}
 function conFoto(){const u=fotoUsate(),f={};u.forEach(id=>{if(FOTO[id])f[id]=FOTO[id]});return Object.assign({},D,{foto:f})}
 async function prendiFoto(x){const f=x&&x.foto;if(x)delete x.foto;if(f&&typeof f==='object'){for(const[id,v] of Object.entries(f))await fotoMetti(id,v);render()}}
@@ -439,7 +457,7 @@ async function dbxTieniLocale(){
   catch(e){alert('Non riesco a scrivere su Dropbox: '+e.message)}
 }
 /* foto come file separati: foto/<id>.jpg nella stessa cartella del file dati */
-const fotoPath=id=>dbxDir()+'/foto/'+id+'.jpg';
+const fotoPath=id=>dbxDir()+'/foto/'+id+(id.startsWith('pdf')?'.pdf':'.jpg');
 function fotoDaCaricare(id){if(!dbxOn())return;if(!DBX.fotoPend.includes(id))DBX.fotoPend.push(id);dbxCfg()}
 async function dbxFotoSu(){
   for(const id of [...DBX.fotoPend]){
@@ -556,13 +574,14 @@ function aggiungiAElenco(lista,label){
 
 /* ====== NAVIGAZIONE ====== */
 let vista='home',param=null,filtro='aperti',cerca='',oDal='',oAl='',oAcq='',oGad='';
-function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}if(v==='ordmag'){bozzaM=null;dirty=false}if(v==='adozione'){bozzaD=null;dirty=false}if(v==='vdirette')vdF=null;render();window.scrollTo(0,0)}
+function go(v,p){vista=v;param=p??null;if(v==='animale'){bozzaA=null;cert=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}if(v==='ordmag'){bozzaM=null;dirty=false}if(v==='adozione'){bozzaD=null;dirty=false}if(v==='vdirette')vdF=null;render();window.scrollTo(0,0)}
 function render(){
   document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='ordmag'&&b.dataset.nav==='magazzino')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='adozione'&&b.dataset.nav==='adozioni')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
   document.body.classList.toggle('home',vista==='home');
   const V={vendite:vVendite,vdirette:vVendDir,home:vHome,animali:vAnimali,scadenze:vScadenze,animale:vAnimale,eventi:()=>vEventi('standard'),workday:()=>vEventi('workday'),evento:vEvento,inventario:vInventario,ordini:vOrdini,ordine:vOrdine,catalogo:vCatalogo,acquirenti:vAcquirenti,acquirente:vAcquirente,fornitori:vFornitori,magazzino:vMagazzino,costi:vCosti,donazioni:vDonazioni,adozioni:vAdozioni,adozione:vAdozione,dbox:()=>vRigheDon('donorbox'),teaming:()=>vRigheDon('teaming'),donaltro:()=>vRigheDon('altro'),fornpag:vFornPag,ordmag:vOrdMag,entrate:vEntrate,raffronto:vRaffronto,impostazioni:vImpostazioni,dati:vDati}[vista];
   document.getElementById('app').innerHTML=dbxAvviso()+(!dbxOn()&&fileHandle&&!filePermesso&&vista!=='home'?`<div class="warnbar noprint">Il file dati <b>${esc(fileHandle.name)}</b> va ricollegato per salvare anche su Dropbox. <button class="btn sm pri" data-act="ricollega">Ricollega ora</button></div>`:'')+V();
   if(vista==='ordine')dopoOrdine();
+  if(vista==='animale'&&cert)certDisegna();
   coloraSezioni();
   if(LETTURA)lettUI();
 }
@@ -1414,7 +1433,7 @@ let bozzaA=null,cercaAn='',filtroSpecie='',fAnno='',fCodice='',fChip='',fVita=''
 const haCodice=a=>!!String(a.codice||'').trim(),haChip=a=>!!String(a.microchip||'').trim();
 function animaliFiltrati(){let l=[...A().schede];
   if(filtroSpecie)l=l.filter(a=>a.specie===filtroSpecie);
-  if(fAnno)l=l.filter(a=>fAnno==='nd'?!a.arrivo:(a.arrivo||'').startsWith(fAnno));
+  if(fAnno)l=l.filter(a=>fAnno==='nd'?!haArrivo(a):annoArrivo(a)===fAnno);
   if(fCodice)l=l.filter(a=>fCodice==='si'?haCodice(a):!haCodice(a));
   if(fChip)l=l.filter(a=>fChip==='si'?haChip(a):!haChip(a));
   if(fVita)l=l.filter(a=>fVita==='vivi'?!morto(a):morto(a));
@@ -1423,14 +1442,35 @@ function animaliFiltrati(){let l=[...A().schede];
   if(cercaAn){const q=norm(cercaAn);l=l.filter(a=>norm([a.nome,a.specie,a.razza,a.codice,a.microchip,a.note].join(' ')).includes(q))}
   return l.sort((a,b)=>nomeAnimale(a).localeCompare(nomeAnimale(b)));}
 const LISTE_A={noteCar:['data','testo'],noteSal:['data','testo'],prelievi:['data','prelievo','vet','prossimo','costo','note'],vaccini:['data','vaccino','vet','prossimo','costo','note'],antiparassitari:['data','prodotto','vet','prossimo','costo','note'],terapie:['dal','terapia','al','vet','costo'],altro:['data','cosa','vet','prossimo','costo','note']};
-function schedaVuota(){return{id:uid(),creato:new Date().toISOString(),nome:'',specie:'',sesso:'',razza:'',codice:'',bolo:null,marca:null,microchip:'',arrivo:'',provenienza:'',noteProvenienza:'',morto:false,morte:'',noteMorte:'',etaAnni:'',etaMesi:'',
+function schedaVuota(){return{id:uid(),creato:new Date().toISOString(),nome:'',specie:'',sesso:'',razza:'',codice:'',bolo:null,marca:null,microchip:'',arrivo:'',provenienza:'',noteProvenienza:'',arrivoCirca:false,arrivoAnno:'',arrivoPeriodo:'',adozMensile:'',storiaCert:'',morto:false,morte:'',noteMorte:'',etaAnni:'',etaMesi:'',
   foto:[],noteCar:[],noteSal:[],prelievi:[],vaccini:[],antiparassitari:[],terapie:[],altro:[],castrato:null,castr:{data:'',vet:'',note:'',costo:'',costoTipo:'uno'},note:''}}
 function mesiTra(a,b){const x=new Date(a+'T00:00:00'),y=new Date(b+'T00:00:00');let m=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()<x.getDate())m--;return Math.max(0,m)}
+/* arrivo: giorno preciso (arrivo) oppure, se arrivoCirca, anno + periodo scritto a parole ("Pasqua", "fine estate"...) */
+const haArrivo=a=>a.arrivoCirca?!!String(a.arrivoAnno||'').trim():!!a.arrivo;
+const annoArrivo=a=>a.arrivoCirca?String(a.arrivoAnno||'').trim():(a.arrivo||'').slice(0,4);
+function arrivoTxt(a){if(!a.arrivoCirca)return dataIt(a.arrivo);const y=annoArrivo(a),p=String(a.arrivoPeriodo||'').trim();return p&&y&&p.includes(y)?p:[p,y].filter(Boolean).join(' ')}
+const copiaArrivo=(x,da)=>{['arrivo','arrivoCirca','arrivoAnno','arrivoPeriodo'].forEach(k=>x[k]=da[k]||(k==='arrivoCirca'?false:''))};
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const PERIODI=['Carnevale','Pasqua','Primavera','Estate','Ferragosto','Autunno','Natale','Inverno','Inizio anno','Fine anno',...MESI.map(m=>m[0].toUpperCase()+m.slice(1))];
+function pasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return [Math.floor(n/31),n%31+1]}
+/* giorno di riferimento per calcolare l'età quando l'arrivo è approssimativo; preciso=false se si conosce solo l'anno */
+function arrivoRif(a){
+  if(!a.arrivoCirca)return a.arrivo?{d:a.arrivo,preciso:true}:null;
+  const y=parseInt(annoArrivo(a),10);if(!(y>1900&&y<2200))return null;
+  const p=norm(a.arrivoPeriodo),iso=(m,g)=>y+'-'+String(m).padStart(2,'0')+'-'+String(g).padStart(2,'0');
+  const m=MESI.findIndex(x=>p.includes(x));if(m>=0)return{d:iso(m+1,/inizio|primi/.test(p)?3:/fine|ultimi/.test(p)?27:15),preciso:true};
+  if(/pasqu/.test(p))return{d:iso(...pasqua(y)),preciso:true};
+  if(/carnevale/.test(p)){const[pm,pg]=pasqua(y),d=new Date(Date.UTC(y,pm-1,pg-47));return{d:d.toISOString().slice(0,10),preciso:true}}
+  const f=[[/capodanno|befana|epifania/,1,3],[/ferragosto/,8,15],[/halloween|ognissanti|morti/,11,1],[/natale|natalizi/,12,25],[/fine (dell')?anno/,12,1],[/inizio (dell')?anno/,1,31],[/primavera/,5,5],[/estate|estiv/,8,5],[/autunno/,11,5],[/inverno/,1,31]].find(x=>x[0].test(p));
+  return f?{d:iso(f[1],f[2]),preciso:true}:{d:iso(7,1),preciso:false};
+}
 function etaAttuale(a){
-  if(!a.arrivo||(a.etaAnni===''&&a.etaMesi==='')||(a.morto&&!a.morte))return '';
-  const tot=(parseInt(a.etaAnni)||0)*12+(parseInt(a.etaMesi)||0)+mesiTra(a.arrivo,a.morte||oggi());
+  const rif=arrivoRif(a);
+  if(!rif||(a.etaAnni===''&&a.etaMesi==='')||(a.morto&&!a.morte))return '';
+  const tot=(parseInt(a.etaAnni)||0)*12+(parseInt(a.etaMesi)||0)+mesiTra(rif.d,a.morte||oggi());
+  if(!rif.preciso){const n=Math.round(tot/12);return tot<12?'meno di un anno, circa':'circa '+n+(n===1?' anno':' anni')}
   const y=Math.floor(tot/12),m=tot%12;
-  return [y?y+(y===1?' anno':' anni'):'',m?m+(m===1?' mese':' mesi'):''].filter(Boolean).join(' e ')||'meno di un mese';
+  return (a.arrivoCirca?'circa ':'')+([y?y+(y===1?' anno':' anni'):'',m?m+(m===1?' mese':' mesi'):''].filter(Boolean).join(' e ')||(a.arrivoCirca?'un mese':'meno di un mese'));
 }
 const morto=a=>!!(a.morto||a.morte);
 const nomeAnimale=a=>a.nome||a.codice||'(senza nome)';
@@ -1438,7 +1478,7 @@ const quanti=a=>a.gruppo?Math.max(0,parseInt(a.numero,10)||0):1; // una scheda d
 const contaAnimali=l=>l.reduce((t,a)=>t+quanti(a),0);
 function veterinari(){const v=new Set();A().schede.forEach(a=>{['prelievi','vaccini','antiparassitari','terapie','altro'].forEach(k=>(a[k]||[]).forEach(r=>r.vet&&v.add(r.vet)));a.castr&&a.castr.vet&&v.add(a.castr.vet)});return [...v].sort()}
 function vAnimali(){
-  const l=animaliFiltrati();const anni=[...new Set(A().schede.map(a=>(a.arrivo||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const l=animaliFiltrati();const anni=[...new Set(A().schede.map(annoArrivo).filter(Boolean))].sort().reverse();
   const sel=(id,v,opts)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select>`;
   const specieUsate=[...new Set(A().schede.map(a=>a.specie).filter(Boolean))].sort();
   return `<div class="bar"><div><h2>Animali</h2><p class="lead" style="margin:0">Le schede degli animali del rifugio.</p></div><div><button class="btn" data-act="pdf-animali" title="PDF degli animali mostrati qui sotto">PDF elenco</button> <button class="btn pri" data-act="nuovo-animale">+ Nuovo animale</button></div></div>
@@ -1453,8 +1493,8 @@ function vAnimali(){
    <label>Microchip${sel('fChip',fChip,[['','Tutti'],['si','Presente'],['no','Assente']])}</label>
    <div><p class="muted" style="margin:0 0 12px">${(n=>n+' animal'+(n===1?'e':'i')+' mostrat'+(n===1?'o':'i'))(contaAnimali(l))}</p></div></div>
    <input type="search" id="cercaAn" placeholder="Cerca per nome, razza, codice, microchip…" value="${esc(cercaAn)}" style="margin-bottom:8px">
-  ${l.length?`<table><thead><tr><th style="width:56px"></th><th>Nome</th><th>Specie</th><th>Sesso</th><th>Razza</th><th>Codice</th><th>Arrivato il</th><th>Età</th></tr></thead><tbody>
-  ${l.map(a=>`<tr class="click" data-animale="${a.id}"><td>${a.foto&&a.foto[0]&&FOTO[a.foto[0].id]?`<img class="thumb" src="${FOTO[a.foto[0].id]}" alt="">`:'<div class="thumb" style="background:var(--soft)"></div>'}</td><td>${pillA(a)}${morto(a)?` <span class="badge b-mut">✝ ${a.morte?dataIt(a.morte):'deceduto'}</span>`:''}</td><td>${esc(a.specie)}</td><td>${esc(a.sesso)}</td><td>${esc(a.razza)}</td><td>${esc(a.codice)}</td><td>${dataIt(a.arrivo)}</td><td>${esc(etaAttuale(a))}</td></tr>`).join('')}</tbody></table>`
+  ${l.length?`<table><thead><tr><th style="width:56px"></th><th>Nome</th><th>Specie</th><th>Sesso</th><th>Razza</th><th>Codice</th><th>Arrivo</th><th>Età</th></tr></thead><tbody>
+  ${l.map(a=>`<tr class="click" data-animale="${a.id}"><td>${a.foto&&a.foto[0]&&FOTO[a.foto[0].id]?`<img class="thumb" src="${FOTO[a.foto[0].id]}" alt="">`:'<div class="thumb" style="background:var(--soft)"></div>'}</td><td>${pillA(a)}${morto(a)?` <span class="badge b-mut">✝ ${a.morte?dataIt(a.morte):'deceduto'}</span>`:''}</td><td>${esc(a.specie)}</td><td>${esc(a.sesso)}</td><td>${esc(a.razza)}</td><td>${esc(a.codice)}</td><td>${esc(arrivoTxt(a))}</td><td>${esc(etaAttuale(a))}</td></tr>`).join('')}</tbody></table>`
   :`<div class="empty">${A().schede.length?'Nessun animale trovato.':'Nessuna scheda. Inizia con “+ Nuovo animale”.'}</div>`}</div>
   <div class="card"><h3 style="margin-top:0">Stampa trattamenti fatti</h3><p class="muted" style="margin-top:0">Vale per gli animali mostrati qui sopra (con i filtri che hai scelto). Le date sono facoltative.</p>
    <div class="row"><label>Dal<input type="date" id="tDal" value="${tDal}"></label><label>Al<input type="date" id="tAl" value="${tAl}"></label>
@@ -1496,14 +1536,14 @@ function vAnimale(){
     <label>Microchip n.<input type="text" data-a="microchip" value="${esc(a.microchip)}"></label>
    </div>
    <div class="row">
-    <label>Giorno di arrivo<input type="date" data-a="arrivo" value="${esc(a.arrivo)}"></label>
+    <div>${a.arrivoCirca?`<div style="display:flex;gap:8px"><label style="flex:0 0 90px;margin-bottom:0">Anno di arrivo<input type="number" min="1980" max="2100" data-a="arrivoAnno" value="${esc(a.arrivoAnno)}" placeholder="Es. 2023"></label><label style="flex:1;margin-bottom:0">Periodo<input type="text" list="periodi" data-a="arrivoPeriodo" value="${esc(a.arrivoPeriodo)}" placeholder="Es. Pasqua"></label></div><datalist id="periodi">${PERIODI.map(x=>`<option value="${x}">`).join('')}</datalist>`:`<label style="margin-bottom:0">Giorno di arrivo<input type="date" data-a="arrivo" value="${esc(a.arrivo)}"></label>`}<label class="chk" style="font-size:13px;margin:4px 0 10px"><input type="checkbox" id="arrivoCirca" ${a.arrivoCirca?'checked':''}> Non ricordo il giorno preciso</label></div>
     <label>Provenienza<select data-a="provenienza"><option value="">— scegli —</option>${A().provenienze.map(x=>`<option ${x===a.provenienza?'selected':''}>${esc(x)}</option>`).join('')}${a.provenienza&&!A().provenienze.includes(a.provenienza)?`<option selected>${esc(a.provenienza)}</option>`:''}<option value="__nuova">+ Aggiungi un'altra voce…</option></select></label>
    </div>
    <label>Note sulla provenienza<textarea data-a="noteProvenienza" style="min-height:40px">${esc(a.noteProvenienza||'')}</textarea></label>
    ${boxGruppo(a)}
    <div class="row">
     <div><label style="margin-bottom:3px">Età quando è arrivato</label><div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" data-a="etaAnni" value="${esc(a.etaAnni)}" style="width:80px"> anni <input type="number" min="0" max="11" data-a="etaMesi" value="${esc(a.etaMesi)}" style="width:80px"> mesi</div></div>
-    <div><label style="margin-bottom:3px" id="etaLbl">${morto(a)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}</label><div id="etaCalc" style="padding:8px 0;font-weight:600">${esc(eta)||'<span class="muted" style="font-weight:400">serve il giorno di arrivo e l&#39;età all&#39;arrivo</span>'}</div></div>
+    <div><label style="margin-bottom:3px" id="etaLbl">${morto(a)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}</label><div id="etaCalc" style="padding:8px 0;font-weight:600">${esc(eta)||'<span class="muted" style="font-weight:400">serve l&#39;arrivo (giorno o anno) e l&#39;età all&#39;arrivo</span>'}</div></div>
    </div>
   </div>
   <div class="card"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">Foto</h3><label class="btn sm pri" style="margin:0;color:#fff">+ Aggiungi foto<input type="file" accept="image/*" multiple id="fotoIn" hidden></label></div>
@@ -1524,13 +1564,18 @@ function vAnimale(){
   <div class="card"><h3 style="margin-top:0">Decesso</h3><label class="chk" style="margin:0"><input type="checkbox" data-amorto ${a.morto||a.morte?'checked':''}> Deceduto</label>
    ${a.morto||a.morte?`<div class="row" style="margin-top:10px"><label style="max-width:220px">Data di morte (se nota)<input type="date" data-a="morte" value="${esc(a.morte)}"></label><label style="flex:3 1 300px">Note<textarea data-a="noteMorte" style="min-height:40px">${esc(a.noteMorte||'')}</textarea></label></div>`:''}</div>
   <div class="card"><label style="margin:0">Note<textarea data-a="note">${esc(a.note)}</textarea></label></div>
+  <div class="card"><h3 style="margin-top:0">Adozione a distanza</h3>
+   <label style="max-width:260px">Adozione a distanza mensile €<input type="number" min="0" step="0.01" inputmode="decimal" data-a="adozMensile" value="${esc(vuoto(a.adozMensile)?'':a.adozMensile)}"></label>
+   <label>Storia per certificato di adozione<textarea data-a="storiaCert" style="min-height:140px">${esc(a.storiaCert)}</textarea></label>
+   ${cert?'':'<button class="btn pri" data-cact="apri">Crea certificato</button>'}
+   ${cert?boxCert(a):''}</div>
   <div class="sticky">${esiste?`<button class="btn bad" data-act="del-animale" style="margin-right:auto">Elimina scheda</button>`:''}
    <button class="btn" data-act="pdf-animale">PDF scheda</button><button class="btn" data-nav2="animali">Annulla</button><button class="btn pri" data-act="salva-animale">Salva scheda</button></div>`;
 }
 function setA(path,val){const p=path.split('.');let t=bozzaA;for(let i=0;i<p.length-1;i++)t=t[p[i]];t[p[p.length-1]]=val}
 /* nomi uguali */
 const omonimi=a=>{const n=norm(a.nome);return n?A().schede.filter(x=>x.id!==a.id&&norm(x.nome)===n):[]};
-function avvisoOmonimi(a){const o=omonimi(a);return o.length?'⚠ C\'è già '+(o.length===1?'un animale':o.length+' animali')+' con questo nome: '+o.map(x=>esc([x.specie,x.codice&&'codice '+x.codice,x.arrivo&&'arrivo '+dataIt(x.arrivo)].filter(Boolean).join(', ')||'senza altri dati')).join(' · '):''}
+function avvisoOmonimi(a){const o=omonimi(a);return o.length?'⚠ C\'è già '+(o.length===1?'un animale':o.length+' animali')+' con questo nome: '+o.map(x=>esc([x.specie,x.codice&&'codice '+x.codice,haArrivo(x)&&'arrivo '+arrivoTxt(x)].filter(Boolean).join(', ')||'senza altri dati')).join(' · '):''}
 /* arrivo di gruppo: la stessa data di arrivo (e se si vuole la provenienza) data anche ad altri animali, al salvataggio */
 let gruppoAperto=false,gruppoIds=new Set(),gruppoProv=true;
 function boxGruppo(a){
@@ -1538,9 +1583,9 @@ function boxGruppo(a){
   if(!gruppoAperto)return `<div style="margin:4px 0 6px"><button class="btn sm" data-act="gruppo-apri">Arrivo di gruppo: stessa data ad altri animali${n?' ('+n+' scelt'+(n===1?'o':'i')+')':''}</button></div>`;
   const altri=A().schede.filter(x=>x.id!==a.id).sort((x,y)=>(x.specie||'').localeCompare(y.specie||'','it')||nomeAnimale(x).localeCompare(nomeAnimale(y),'it'));
   return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px;background:var(--soft)">
-   <b>Arrivati insieme a questo animale</b><p class="muted" style="margin:2px 0 8px;font-size:13px">Spunta gli altri animali: quando salvi questa scheda, riceveranno lo stesso giorno di arrivo${a.arrivo?' ('+dataIt(a.arrivo)+')':'. Se qui non l\'hai scritto, uso quello degli animali scelti'}.</p>
+   <b>Arrivati insieme a questo animale</b><p class="muted" style="margin:2px 0 8px;font-size:13px">Spunta gli altri animali: quando salvi questa scheda, riceveranno lo stesso giorno di arrivo${haArrivo(a)?' ('+esc(arrivoTxt(a))+')':'. Se qui non l\'hai scritto, uso quello degli animali scelti'}.</p>
    <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="gruppoProv" ${gruppoProv?'checked':''}> copia anche la provenienza e le note sulla provenienza (se scritte qui)</label>
-   <div style="display:flex;flex-wrap:wrap;gap:2px 18px;max-height:260px;overflow:auto">${altri.map(x=>`<label class="chk" style="display:inline-flex;min-width:210px"><input type="checkbox" data-gruppo="${x.id}" ${gruppoIds.has(x.id)?'checked':''}> ${esc(nomeAnimale(x))} <span class="muted" style="font-size:12px">&nbsp;${esc(x.specie||'')}${x.arrivo?' · '+dataIt(x.arrivo):''}</span></label>`).join('')||'<span class="muted">Non ci sono altri animali.</span>'}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:2px 18px;max-height:260px;overflow:auto">${altri.map(x=>`<label class="chk" style="display:inline-flex;min-width:210px"><input type="checkbox" data-gruppo="${x.id}" ${gruppoIds.has(x.id)?'checked':''}> ${esc(nomeAnimale(x))} <span class="muted" style="font-size:12px">&nbsp;${esc(x.specie||'')}${haArrivo(x)?' · '+esc(arrivoTxt(x)):''}</span></label>`).join('')||'<span class="muted">Non ci sono altri animali.</span>'}</div>
    <button class="btn sm" data-act="gruppo-chiudi" style="margin-top:8px">Chiudi elenco</button>${n?` <span class="muted" style="font-size:13px">${n} animal${n===1?'e':'i'} scelt${n===1?'o':'i'}</span>`:''}</div>`;
 }
 /* se cambia il costo di una riga copiata ad altri animali, lo cambia anche lì: sempre se è "totale", altrimenti solo dove era uguale a prima */
@@ -1556,13 +1601,20 @@ function salvaAnimale(){
   const a=bozzaA;
   const o=omonimi(a),prima=A().schede.find(x=>x.id===a.id);
   if(o.length&&(!prima||norm(prima.nome)!==norm(a.nome))&&!confirm('C\'è già '+(o.length===1?'un animale':o.length+' animali')+' che si chiama “'+a.nome.trim()+'”.\n\nOK = salva lo stesso\nAnnulla = torno a correggere'))return;
-  if(gruppoIds.size&&!a.arrivo){ // data presa dagli animali scelti
-    const dd=[...new Set(A().schede.filter(x=>gruppoIds.has(x.id)&&x.arrivo).map(x=>x.arrivo))].sort();
-    if(!dd.length){alert('Hai scelto un arrivo di gruppo, ma né questa scheda né gli animali scelti hanno il giorno di arrivo. Scrivilo qui.');return}
-    if(dd.length===1)a.arrivo=dd[0];
-    else{const v=prompt('Gli animali scelti hanno giorni di arrivo diversi. Quale uso per tutti?\n\n'+dd.map((d,i)=>(i+1)+' = '+dataIt(d)+' ('+A().schede.filter(x=>gruppoIds.has(x.id)&&x.arrivo===d).map(nomeAnimale).join(', ')+')').join('\n')+'\n\nScrivi il numero:','1');
-      const n=parseInt(v,10);if(!n||n<1||n>dd.length){if(v!==null)alert('Numero non valido: non ho salvato.');return}a.arrivo=dd[n-1]}
+  if(a.arrivoCirca){a.arrivoAnno=String(a.arrivoAnno||'').trim();a.arrivoPeriodo=String(a.arrivoPeriodo||'').trim();
+    if(a.arrivoPeriodo&&!a.arrivoAnno){alert('Per l\'arrivo hai scritto il periodo ma non l\'anno. Aggiungi l\'anno, anche approssimativo.');return}
+    if(a.arrivoAnno&&!/^(19|20)\d\d$/.test(a.arrivoAnno)){alert('L\'anno di arrivo va scritto con quattro cifre, per esempio 2023.');return}
+    a.arrivo='';if(!a.arrivoAnno)a.arrivoCirca=false}
+  else{a.arrivoAnno='';a.arrivoPeriodo=''}
+  if(gruppoIds.size&&!haArrivo(a)){ // arrivo preso dagli animali scelti
+    const con=A().schede.filter(x=>gruppoIds.has(x.id)&&haArrivo(x)),dd=[...new Set(con.map(arrivoTxt))];
+    if(!dd.length){alert('Hai scelto un arrivo di gruppo, ma né questa scheda né gli animali scelti hanno il giorno o l\'anno di arrivo. Scrivilo qui.');return}
+    let n=1;
+    if(dd.length>1){const v=prompt('Gli animali scelti hanno arrivi diversi. Quale uso per tutti?\n\n'+dd.map((d,i)=>(i+1)+' = '+d+' ('+con.filter(x=>arrivoTxt(x)===d).map(nomeAnimale).join(', ')+')').join('\n')+'\n\nScrivi il numero:','1');
+      n=parseInt(v,10);if(!n||n<1||n>dd.length){if(v!==null)alert('Numero non valido: non ho salvato.');return}}
+    copiaArrivo(a,con.find(x=>arrivoTxt(x)===dd[n-1]));
   }
+  if(!vuoto(a.adozMensile))a.adozMensile=num(a.adozMensile);
   if(!a.nome.trim()&&!a.codice.trim()){alert('Scrivi almeno il nome o il codice identificativo.');return}
   if(!a.specie){alert('Scegli la specie.');return}
   if(a.gruppo&&!(parseInt(a.numero,10)>0)){alert('Scrivi quanti animali ci sono nel gruppo.');return}
@@ -1570,7 +1622,7 @@ function salvaAnimale(){
   const np=propagaCosti(a,prima);
   const l=A().schede,i=l.findIndex(x=>x.id===a.id),rec=JSON.parse(JSON.stringify(a));
   if(i>=0)l[i]=rec;else l.push(rec);
-  let ng=0;if(gruppoIds.size){l.forEach(x=>{if(gruppoIds.has(x.id)){x.arrivo=a.arrivo;if(gruppoProv){if(a.provenienza)x.provenienza=a.provenienza;if(String(a.noteProvenienza||'').trim())x.noteProvenienza=a.noteProvenienza}ng++}})}
+  let ng=0;if(gruppoIds.size){l.forEach(x=>{if(gruppoIds.has(x.id)){copiaArrivo(x,a);if(gruppoProv){if(a.provenienza)x.provenienza=a.provenienza;if(String(a.noteProvenienza||'').trim())x.noteProvenienza=a.noteProvenienza}ng++}})}
   gruppoIds=new Set();gruppoAperto=false;
   bozzaA=null;dirty=false;fotoPulisci();salva((ng?'Scheda salvata, arrivo aggiornato anche per '+ng+' animal'+(ng===1?'e':'i'):'Scheda salvata')+(np?'; costo aggiornato anche in '+np+' altr'+(np===1?'a scheda':'e schede'):''));go('animali');
 }
@@ -1666,8 +1718,8 @@ function pdfAnimali(){
 const COL_AN=[
   ['nome','Nome',a=>'<b>'+esc(nomeAnimale(a))+'</b>'+(a.gruppo?' (gruppo di '+quanti(a)+')':'')],['specie','Specie',a=>esc(a.specie)],['sesso','Sesso',a=>esc(a.sesso)],['razza','Razza',a=>esc(a.razza)],
   ['codice','Codice',a=>esc(a.codice||'—')],['microchip','Microchip',a=>esc(a.microchip||'—')],['bolo','Bolo',a=>sino(a.bolo)],['marca','Marca aur.',a=>sino(a.marca)],
-  ['arrivo','Arrivo',a=>dataIt(a.arrivo),1],['provenienza','Provenienza',a=>esc(a.provenienza||'—')],['eta','Età',a=>esc(etaAttuale(a))],
-  ['morte','Morte',a=>morto(a)?(dataIt(a.morte)||'sì'):'—',1],['castr','Castr./ster.',a=>sino(a.castrato)],['note','Note',a=>esc(a.note||'').replace(/\n/g,'<br>')]];
+  ['arrivo','Arrivo',a=>esc(arrivoTxt(a)),1],['provenienza','Provenienza',a=>esc(a.provenienza||'—')],['eta','Età',a=>esc(etaAttuale(a))],
+  ['morte','Morte',a=>morto(a)?(dataIt(a.morte)||'sì'):'—',1],['castr','Castr./ster.',a=>sino(a.castrato)],['adoz','Adozione mensile',a=>vuoto(a.adozMensile)?'—':eur(num(a.adozMensile)),1],['note','Note',a=>esc(a.note||'').replace(/\n/g,'<br>')]];
 const COL_AN_DEF=['nome','specie','sesso','razza','codice','microchip','bolo','marca','arrivo','eta','morte','castr'];
 let pdfColAperto=false;
 const colonneAnScelte=()=>{const s=A().colonnePdf||COL_AN_DEF;return COL_AN.filter(c=>s.includes(c[0]))};
@@ -1679,11 +1731,242 @@ function boxColonneAn(){if(!pdfColAperto)return'';const s=A().colonnePdf||COL_AN
 function pdfAnimale(){
   const a=bozzaA;const tab=(tit,rows,col)=>rows.filter(r=>col.some(c=>r[c[0]])).length?`<h2>${tit}</h2><table><thead><tr>${col.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.filter(r=>col.some(c=>r[c[0]])).map(r=>`<tr>${col.map(([f,,t])=>`<td>${t==='date'?dataIt(r[f]):t==='costo'?esc(costoTxt(r)):esc(r[f]).replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
   const fv=(a.foto||[]).filter(f=>FOTO[f.id]);
-  let h=`${fv[0]?`<img src="${FOTO[fv[0].id]}" style="float:right;width:200px;max-height:200px;object-fit:cover;border-radius:8px;margin:0 0 10px 14px">`:''}<h1>${esc(nomeAnimale(a))}</h1><p class="sub">L'Arca di Natalia · scheda animale</p><h2>Dati principali</h2>`+kv([...(a.gruppo?[['Scheda di gruppo','Sì, '+quanti(a)+' animali']]:[]),['Specie',a.specie],['Sesso',a.sesso],['Razza',a.razza],['Codice identificativo',a.codice],['Bolo',sino(a.bolo)],['Marca auricolare',sino(a.marca)],['Microchip n.',a.microchip],['Giorno di arrivo',dataIt(a.arrivo)],['Provenienza',a.provenienza],['Note sulla provenienza',a.noteProvenienza],['Età all\'arrivo',[a.etaAnni?a.etaAnni+' anni':'',a.etaMesi?a.etaMesi+' mesi':''].filter(Boolean).join(' e ')],[morto(a)?'Età al decesso':'Età attuale',etaAttuale(a)],...(morto(a)?[['Deceduto','Sì'+(a.morte?', il '+dataIt(a.morte):' (data non nota)')],['Note sul decesso',a.noteMorte]]:[]),['Castrazione / sterilizzazione',sino(a.castrato)+(a.castrato?[a.castr.data&&' il '+dataIt(a.castr.data),a.castr.vet&&' · '+a.castr.vet,a.castr.note&&' · '+a.castr.note,!vuoto(a.castr.costo)&&' · costo '+costoTxt(a.castr)].filter(Boolean).join(''):'')],['Note',a.note]]);
+  let h=`${fv[0]?`<img src="${FOTO[fv[0].id]}" style="float:right;width:200px;max-height:200px;object-fit:cover;border-radius:8px;margin:0 0 10px 14px">`:''}<h1>${esc(nomeAnimale(a))}</h1><p class="sub">L'Arca di Natalia · scheda animale</p><h2>Dati principali</h2>`+kv([...(a.gruppo?[['Scheda di gruppo','Sì, '+quanti(a)+' animali']]:[]),['Specie',a.specie],['Sesso',a.sesso],['Razza',a.razza],['Codice identificativo',a.codice],['Bolo',sino(a.bolo)],['Marca auricolare',sino(a.marca)],['Microchip n.',a.microchip],[a.arrivoCirca?'Arrivo (circa)':'Giorno di arrivo',arrivoTxt(a)],['Provenienza',a.provenienza],['Note sulla provenienza',a.noteProvenienza],['Età all\'arrivo',[a.etaAnni?a.etaAnni+' anni':'',a.etaMesi?a.etaMesi+' mesi':''].filter(Boolean).join(' e ')],[morto(a)?'Età al decesso':'Età attuale',etaAttuale(a)],...(morto(a)?[['Deceduto','Sì'+(a.morte?', il '+dataIt(a.morte):' (data non nota)')],['Note sul decesso',a.noteMorte]]:[]),['Castrazione / sterilizzazione',sino(a.castrato)+(a.castrato?[a.castr.data&&' il '+dataIt(a.castr.data),a.castr.vet&&' · '+a.castr.vet,a.castr.note&&' · '+a.castr.note,!vuoto(a.castr.costo)&&' · costo '+costoTxt(a.castr)].filter(Boolean).join(''):'')],['Note',a.note],...(vuoto(a.adozMensile)?[]:[['Adozione a distanza mensile',eur(num(a.adozMensile))]]),...(a.storiaCert?[['Storia per certificato di adozione',a.storiaCert]]:[])]);
   h+=tab('Note caratteriali',a.noteCar,[['data','Data','date'],['testo','Informazione']])+tab('Note sulla salute',a.noteSal,[['data','Data','date'],['testo','Informazione']])+tab('Prelievi',a.prelievi,[['data','Data','date'],['prelievo','Prelievo'],['vet','Veterinario'],['prossimo','Prossimo','date'],['costo','Costo','costo'],['note','Note']])+tab('Vaccini',a.vaccini,[['data','Data','date'],['vaccino','Vaccino'],['vet','Veterinario'],['prossimo','Prossimo','date'],['costo','Costo','costo'],['note','Note']])+tab('Antiparassitari',a.antiparassitari,[['data','Data','date'],['prodotto','Trattamento'],['vet','Veterinario'],['prossimo','Prossimo','date'],['costo','Costo','costo'],['note','Note']])+tab('Terapie',a.terapie,[['dal','Dal','date'],['terapia','Terapia'],['al','Sino al','date'],['vet','Veterinario'],['costo','Costo','costo']])+tab('Altro',a.altro||[],[['data','Data','date'],['cosa','Cosa'],['vet','Veterinario'],['prossimo','Prossimo','date'],['costo','Costo','costo'],['note','Note']]);
   if(fv.length>1)h+=`<h2>Foto</h2><div>${fv.map(f=>`<div style="display:inline-block;width:31%;margin:0 1% 10px;vertical-align:top;font-size:10px"><img src="${FOTO[f.id]}" style="width:100%;height:150px;object-fit:cover;border-radius:6px">${esc(f.didascalia||'')} ${dataIt(f.data)}</div>`).join('')}</div>`;
   stampa('Scheda '+nomeAnimale(a),h);
 }
+
+/* ====== CERTIFICATO DI ADOZIONE (PDF A5) ======
+   Prima pagina: uno dei modelli pronti disegnati qui sotto, oppure un fac simile caricato da lei con sopra solo i dati che cambiano.
+   Seconda pagina: caricata una volta, uguale per tutti.
+   Fac simili e seconda pagina sono immagini tenute insieme alle foto (browser + cartella foto di Dropbox), mai nel codice.
+   A().cert = {modelli:[{id, nome, img, campi}], pag2 (immagine), pag2pdf (il PDF originale, se c'è: testo nitido e copiabile), pag2n (numero di pagina nel PDF), autore} */
+let cert=null; // certificato in preparazione
+const CT=()=>A().cert||(A().cert={modelli:[],pag2:'',pag2pdf:'',pag2n:1,autore:''});
+const certPagine=()=>{const c=A().cert;return c?[...(c.modelli||[]).map(m=>m.img),c.pag2,c.pag2pdf].filter(Boolean):[]};
+const certMod=()=>cert&&CT().modelli.find(m=>m.id===cert.mod);
+const CAMPI_CERT=[['chi','Chi adotta'],['animale','Nome dell\'animale'],['da','Chi fa il regalo'],['data','Data'],['storia','Storia'],['foto','Foto']];
+/* x, y = centro del campo e w = larghezza, in frazioni della pagina; s = altezza del carattere in mm */
+const campiBase=oriz=>{const t=(y,s,f,col,w,on)=>({on:true,x:oriz?.7:.5,y,w:w||(oriz?.52:.8),s,f,col:col||'#1d2b45'});
+  return oriz?{chi:t(.36,9,'titolo','#d63c06'),animale:t(.48,10,'titolo','#d63c06'),da:{...t(.57,4.5,'tondo'),pre:'Un regalo di '},data:t(.93,3.8,'tondo'),storia:t(.74,3.6,'tondo'),foto:{on:true,x:.24,y:.52,w:.36}}
+   :{chi:t(.45,9,'titolo','#d63c06'),animale:t(.55,10,'titolo','#d63c06'),da:{...t(.62,4.5,'tondo'),pre:'Un regalo di '},data:t(.93,4,'tondo'),storia:t(.76,3.8,'tondo'),foto:{on:true,x:.5,y:.25,w:.45}}};
+const FONT_CERT={titolo:['A pennello','400','"Arca Pennello","Comic Sans MS",cursive'],tondo:['Tondo','600','"Arca Tondo","Trebuchet MS",sans-serif'],script:['Elegante a mano','400','"Arca Script","Segoe Script",cursive'],serif:['Classico','400','Georgia,serif'],semplice:['Semplice','400','"Segoe UI",Arial,sans-serif']};
+const fontCert=(f,px)=>{const x=FONT_CERT[f]||FONT_CERT.serif;return `${x[1]} ${px}px ${x[2]}`};
+const dataLunga=s=>{if(!s)return'';const[y,m,g]=s.split('-').map(Number);return (g===1?'1º':g)+' '+MESI[m-1]+' '+y};
+const certAdozioni=a=>(DN().adozioni||[]).filter(r=>anIds(r).includes(a.id)&&r.richiedente).sort((x,y)=>(y.data||'').localeCompare(x.data||''));
+
+function boxCert(a){
+  const c=cert,m=certMod(),ad=certAdozioni(a),fv=(a.foto||[]).filter(f=>FOTO[f.id]),p2=CT().pag2,k=c.campo,cf=m&&m.campi[k];
+  return `<div class="certbox" id="certBox">
+   <div class="bar"><h3 style="margin:0">Certificato di adozione di ${esc(nomeAnimale(a))}</h3><button class="btn sm" data-cact="chiudi">Chiudi</button></div>
+   <h4>1. Chi adotta</h4>
+   ${ad.length?`<label>Riprendi il nome da un'adozione già registrata<select data-cx="adoz"><option value="">— scrivo io —</option>${ad.map(r=>`<option value="${r.id}" ${r.id===c.adoz?'selected':''}>${esc(r.richiedente)}${r.data?' · '+dataIt(r.data):''}</option>`).join('')}</select></label>`:''}
+   <div class="row"><label style="flex:2 1 240px">Nome e cognome di chi adotta<input type="text" data-cx="chi" value="${esc(c.chi)}"></label><label style="max-width:200px">Data di emissione<input type="date" data-cx="data" value="${esc(c.data)}"></label></div>
+   <label class="chk"><input type="checkbox" data-cx="regalo" ${c.regalo?'checked':''}> È un regalo</label>
+   ${c.regalo?`<label style="max-width:460px">Nome e cognome di chi fa il regalo<input type="text" data-cx="da" value="${esc(c.da)}"></label>`:''}
+   ${fv.length?`<h4>2. Foto</h4><div class="certfoto">${fv.map(f=>`<button type="button" class="${f.id===c.foto?'on':''}" data-cfoto="${f.id}" title="${esc(f.didascalia||'Usa questa foto')}"><img src="${FOTO[f.id]}" alt="${esc(f.didascalia||'Foto')}"></button>`).join('')}</div>`:'<h4>2. Foto</h4><p class="muted" style="margin:0">Questa scheda non ha foto: al suo posto metto un\'impronta.</p>'}
+   <h4>3. Prima pagina</h4>
+   <div class="row"><label>Modello<select data-cx="mod">${MODELLI_PRONTI.map(([v,t])=>`<option value="${v}" ${v===c.mod?'selected':''}>${esc(t)}</option>`).join('')}${CT().modelli.map(x=>`<option value="${x.id}" ${x.id===c.mod?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+    <div><label class="btn" style="display:inline-block;color:var(--ink);font-size:15px">+ Carica un mio fac simile<input type="file" accept="application/pdf,image/*" data-cfile="mod" hidden></label></div></div>
+   ${m?`<p style="margin:0 0 8px"><button class="btn sm" data-cact="campi">${c.edit?'Ho finito di sistemare le scritte':'Sistema la posizione delle scritte'}</button> <button class="btn sm bad" data-cact="del-mod">Elimina questo fac simile</button></p>`:''}
+   ${m&&c.edit?`<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:var(--soft)">
+    <p style="margin:0 0 8px">Scegli una scritta, poi tocca la pagina qui sotto nel punto dove deve stare il suo centro. Le posizioni restano salvate per questo fac simile.</p>
+    <div class="tabs" style="margin-bottom:8px">${CAMPI_CERT.map(([x,t])=>`<button data-ccampo="${x}" class="${x===k?'on':''}">${t}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" data-cf="on" ${cf.on?'checked':''}> Mostra sul certificato</label>
+    ${cf.on?`<div class="row">${k==='foto'?'':`<label>Carattere<select data-cf="f">${Object.entries(FONT_CERT).map(([x,v])=>`<option value="${x}" ${x===cf.f?'selected':''}>${v[0]}</option>`).join('')}</select></label><label style="max-width:130px">Grandezza (mm)<input type="number" min="2" max="40" step="0.5" data-cf="s" value="${esc(cf.s)}"></label><label style="max-width:90px">Colore<input type="color" data-cf="col" value="${esc(cf.col)}" style="width:100%;height:38px"></label>`}
+     <label style="max-width:170px">Larghezza massima (%)<input type="number" min="5" max="100" step="1" data-cf="w" value="${Math.round(cf.w*100)}"></label>
+     <div><span style="display:block;font-size:13px;color:var(--mut);margin-bottom:3px">Sposta di poco</span>${[['←',-1,0],['→',1,0],['↑',0,-1],['↓',0,1]].map(([t,x,y])=>`<button class="btn sm" data-cmuovi="${x}:${y}">${t}</button>`).join(' ')}</div></div>
+    ${k==='foto'?'':`<label style="max-width:320px">Parole da mettere davanti (facoltative)<input type="text" data-cf="pre" value="${esc(cf.pre||'')}" placeholder="Es. Un regalo di"></label>
+    <label class="chk"><input type="checkbox" data-cf="copri" ${cf.copri?'checked':''}> Copri quello che c'è sotto (se il fac simile ha già un nome scritto)</label>`}`:''}</div>`:''}
+   <h4>4. Seconda pagina</h4>
+   <p class="muted" style="margin:0 0 6px">${p2?'È già caricata e vale per tutti i certificati.':'Caricala una volta sola, in PDF o come immagine: resta salvata e vale per tutti i certificati.'}</p>
+   <p style="margin:0"><label class="btn${p2?'':' pri'}" style="display:inline-block;${p2?'color:var(--ink)':'color:#fff'};font-size:15px;margin:0">${p2?'Sostituisci la seconda pagina':'Carica la seconda pagina'}<input type="file" accept="application/pdf,image/*" data-cfile="pag2" hidden></label>${p2?' <button class="btn bad" data-cact="del-pag2">Togli</button>':''}</p>
+   <h4>Anteprima</h4><p id="certAvviso" style="color:var(--warn);margin:0 0 8px"></p>
+   <div class="certpag"><figure><figcaption>Prima pagina</figcaption><canvas id="certCanvas" width="1260" height="888" class="${m&&c.edit?'sposta':''}"></canvas></figure>
+    <figure><figcaption>Seconda pagina</figcaption>${p2?(FOTO[p2]?`<img src="${FOTO[p2]}" alt="Seconda pagina">`:'<p class="muted">Sta arrivando da Dropbox…</p>'):'<p class="muted" style="margin:0">Non ancora caricata: per ora il PDF ha solo la prima pagina.</p>'}</figure></div>
+   <label style="max-width:460px;margin-top:14px">Autore nelle proprietà del file PDF<input type="text" data-cautore value="${esc(CT().autore||'')}" placeholder="L'Arca di Natalia"></label>
+   <button class="btn pri" data-cact="pdf" style="margin-top:6px">Scarica il certificato in PDF</button></div>`;
+}
+
+/* --- disegno --- */
+const certImgs={};
+function certImg(id){if(!id||!FOTO[id])return Promise.resolve(null);
+  return certImgs[id]||(certImgs[id]=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete certImgs[id];ok(null)};i.src=FOTO[id]}))}
+async function certFont(testo){try{await Promise.all(['titolo','tondo','script'].map(f=>document.fonts.load(fontCert(f,40),testo||'a')))}catch(e){}}
+/* A5 in mm: orizzontale, oppure verticale se lo è l'immagine */
+const misureA5=i=>!i||i.naturalWidth>i.naturalHeight?[210,148]:[148,210];
+/* immagine intera nella pagina; se le proporzioni sono quasi quelle dell'A5 la riempie tutta */
+function incastra(iw,ih,W,H){const r=(iw/ih)/(W/H);if(Math.abs(r-1)<.03)return[0,0,W,H];const k=Math.min(W/iw,H/ih);return[(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k]}
+function aCapo(x,testo,w){const out=[];String(testo||'').trim().split('\n').forEach(p=>{let r='';p.trim().split(/\s+/).forEach(t=>{const n=r?r+' '+t:t;if(r&&x.measureText(n).width>w){out.push(r);r=t}else r=n});out.push(r)});return out}
+/* una riga centrata: se non ci sta, rimpicciolisce il carattere */
+function rigaCert(x,t,cx,y,f,px,w,col){x.font=fontCert(f,px);const l=x.measureText(t).width;if(l>w)x.font=fontCert(f,px*w/l);x.fillStyle=col;x.textAlign='center';x.fillText(t,cx,y)}
+function fotoCert(x,img,l,t,w,h,r){const k=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/k,sh=h/k;x.save();x.beginPath();x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath();x.clip();x.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,l,t,w,h);x.restore()}
+function impronta(x,cx,cy,r,col,ang){x.save();x.translate(cx,cy);x.rotate(ang||0);x.fillStyle=col;const e=(a,b,c,d,g)=>{x.beginPath();x.ellipse(a*r,b*r,c*r,d*r,g||0,0,Math.PI*2);x.fill()};
+  e(0,.35,.52,.42);e(-.68,-.12,.2,.29,-.35);e(-.26,-.55,.21,.31,-.1);e(.26,-.55,.21,.31,.1);e(.68,-.12,.2,.29,.35);x.restore()}
+/* modelli pronti, 210 x 148 mm (A5 orizzontale, come il retro), u = pixel per mm: '' = classico, '@compleanno' = regalo di compleanno */
+const MODELLI_PRONTI=[['','Classico dell\'Arca'],['@compleanno','Regalo di compleanno']];
+let certLogo=null; // img/logo.png, se c'è
+const logoCert=()=>certLogo||(certLogo=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/logo.png'}));
+function rettTondo(x,l,t,w,h,r){x.beginPath();x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath()}
+function sfondoPronto(x,u,festa){
+  const mm=n=>n*u,g=x.createLinearGradient(0,0,mm(210),mm(148));g.addColorStop(0,'#ffde59');g.addColorStop(.5,'#ffb765');g.addColorStop(1,festa?'#ff8a4a':'#ff9f68');x.fillStyle=g;x.fillRect(0,0,mm(210),mm(148));
+  if(!festa){[[190,20,6,.45],[176,27,4,.2],[199,33,3.4,.7],[14,132,5,-.5],[25,139,3.5,-.2]].forEach(([a,b,r,k])=>impronta(x,mm(a),mm(b),mm(r),'rgba(255,255,255,.4)',k));return}
+  /* onde chiare in basso */
+  [[126,'rgba(255,255,255,.16)'],[134,'rgba(214,60,6,.22)']].forEach(([y,c],i)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,mm(148));x.lineTo(0,mm(y));x.bezierCurveTo(mm(60),mm(y-12+i*20),mm(130),mm(y+14-i*20),mm(210),mm(y-4));x.lineTo(mm(210),mm(148));x.closePath();x.fill()});
+  /* festone di bandierine */
+  const p=t=>[210*t,2+9*4*t*(1-t)*.75],col=['#e8501a','#fff4e0','#ff7a2e','#ffe98a'];
+  x.strokeStyle='#d63c06';x.lineWidth=mm(.4);x.beginPath();for(let i=0;i<=40;i++){const[a,b]=p(i/40);x[i?'lineTo':'moveTo'](mm(a),mm(b))}x.stroke();
+  for(let i=0;i<17;i++){const[a,b]=p((i+.12)/17),[c,d]=p((i+.88)/17);x.fillStyle=col[i%4];x.beginPath();x.moveTo(mm(a),mm(b));x.lineTo(mm(c),mm(d));x.lineTo(mm((a+c)/2),mm((b+d)/2+8));x.closePath();x.fill()}
+  /* coriandoli: posizioni fisse, così anteprima e PDF sono uguali */
+  [[41,24],[42,40],[66,22],[165,24],[168,40],[205,18],[8,48],[6,72],[6,97],[8,118],[14,140],[22,46],[72,48],[86,120],[205,60],[206,95],[205,122],[206,140],[98,143]].forEach(([a,b],i)=>{x.save();x.translate(mm(a),mm(b));x.rotate(i*1.3);x.fillStyle=['#fff4e0','#e8501a','#ffe98a','#ff7a2e'][i%4];if(i%3)x.fillRect(mm(-1.3),mm(-.55),mm(2.6),mm(1.1));else{x.beginPath();x.arc(0,0,mm(1),0,Math.PI*2);x.fill()}x.restore()});
+}
+function palloncino(x,u,a,b,r,c1,c2){const mm=n=>n*u;x.strokeStyle='rgba(110,40,5,.45)';x.lineWidth=mm(.35);x.beginPath();x.moveTo(mm(a),mm(b+r*1.2));x.bezierCurveTo(mm(a+3),mm(b+r+8),mm(a-3),mm(b+r+13),mm(a+.5),mm(b+r+20));x.stroke();
+  const g=x.createRadialGradient(mm(a-r*.35),mm(b-r*.4),mm(r*.1),mm(a),mm(b),mm(r*1.25));g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.beginPath();x.ellipse(mm(a),mm(b),mm(r),mm(r*1.2),0,0,Math.PI*2);x.fill();x.beginPath();x.moveTo(mm(a),mm(b+r*1.12));x.lineTo(mm(a-1.3),mm(b+r*1.2+1.8));x.lineTo(mm(a+1.3),mm(b+r*1.2+1.8));x.closePath();x.fill()}
+/* scritte, foto e storia sui modelli pronti. Restituisce true se la storia ci sta tutta */
+function disegnaPronto(x,u,d,foto,tipo,logo){
+  const festa=tipo==='@compleanno',ar='#d63c06',blu='#1d2b45',mm=n=>n*u,regalo=d.regalo&&d.da;
+  sfondoPronto(x,u,festa);
+  if(logo)x.drawImage(logo,mm(9),mm(festa?16:8),mm(27),mm(27));
+  if(festa){palloncino(x,u,190,26,6.5,'#ffd9a8','#f26a1b');palloncino(x,u,178,31,5.2,'#fff7cf','#ffc93d');palloncino(x,u,201,33,5,'#ffb48a','#d63c06')}
+  rigaCert(x,festa?'BUON COMPLEANNO!':'CERTIFICATO DI ADOZIONE',mm(105),mm(festa?31:24),'titolo',mm(festa?16:15),mm(132),ar);
+  rigaCert(x,festa?'Certificato di adozione a distanza':'a distanza',mm(105),mm(festa?40:34),festa?'tondo':'titolo',mm(festa?5.6:9),mm(130),festa?blu:ar);
+  /* riquadro del testo a destra, foto a sinistra: se la storia è lunga si stringe la foto, poi il carattere */
+  const su=festa?46:42,giu=136,fisso=regalo?41:34,alto=giu-su-fisso-7;let lf=82,s=4.2,righe=[],ok=false,lt;
+  for(;;){lt=210-lf-16-14;x.font=fontCert('tondo',mm(s));righe=d.storia?aCapo(x,d.storia,mm(lt)):[];if(righe.length*s*1.32<=alto){ok=true;break}if(s>3.5)s-=.1;else if(lf>62)lf-=2;else if(s>2.6)s-=.05;else break}
+  const l=lf+12,w=lt+8,cx=l+w/2,resto=Math.max(0,alto-righe.length*s*1.32),y=su+Math.min(12,resto*.4);
+  x.fillStyle='rgba(255,250,240,.86)';rettTondo(x,mm(l),mm(su),mm(w),mm(giu-su),mm(4));x.fill();
+  /* foto leggermente inclinata, con cornice bianca */
+  {const mw=lf-10,mh=giu-su-10,fx=8+lf/2,fy=(su+giu)/2;x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);
+   if(foto){const r=Math.min(1.35,Math.max(.75,foto.naturalWidth/foto.naturalHeight));let fw=mw,fh=fw/r;if(fh>mh){fh=mh;fw=fh*r}
+     x.fillStyle='rgba(110,40,5,.22)';x.fillRect(mm(-fw/2-1.6),mm(-fh/2-1.4),mm(fw+5),mm(fh+5));x.fillStyle='#fff';x.fillRect(mm(-fw/2-2.4),mm(-fh/2-2.4),mm(fw+4.8),mm(fh+4.8));fotoCert(x,foto,mm(-fw/2),mm(-fh/2),mm(fw),mm(fh),mm(.4))}
+   else impronta(x,0,0,mm(26),'rgba(255,255,255,.55)');x.restore()}
+  const L=mm(lt);
+  rigaCert(x,'Questo certificato è dedicato a',mm(cx),mm(y+8),'tondo',mm(4),L,blu);
+  rigaCert(x,d.chi||'Nome e cognome',mm(cx),mm(y+17.5),'titolo',mm(10),L,d.chi?ar:'#d9b9a2');
+  rigaCert(x,'per l\'adozione a distanza di',mm(cx),mm(y+23.5),'tondo',mm(4),L,blu);
+  rigaCert(x,d.animale,mm(cx),mm(y+33.5),'titolo',mm(11.5),L,ar);
+  if(regalo)rigaCert(x,'Un regalo di '+d.da,mm(cx),mm(y+40.5),'tondo',mm(4.4),L,blu);
+  /* storia: centrata se breve, a sinistra se lunga */
+  const yt=y+fisso+3,sx=righe.length>7;x.font=fontCert('tondo',mm(s));x.fillStyle=blu;x.textAlign=sx?'left':'center';
+  x.save();x.beginPath();x.rect(0,0,mm(210),mm(giu-1));x.clip();righe.forEach((r,i)=>x.fillText(r,mm(sx?l+4:cx),mm(yt+s*(.9+i*1.32))));x.restore();
+  rigaCert(x,'L\'ARCA DI NATALIA',mm(8+lf/2),mm(143.5),'titolo',mm(5.4),mm(lf),ar);
+  if(d.data)rigaCert(x,'Rilasciato il '+d.data,mm(cx),mm(143),'tondo',mm(3.9),L,blu);
+  return ok;
+}
+/* colore più comune lungo il bordo del riquadro da coprire */
+function coloreSfondo(x,l,t,w,h,W,H){l=Math.max(0,Math.round(l));t=Math.max(0,Math.round(t));w=Math.min(W-l,Math.round(w));h=Math.min(H-t,Math.round(h));if(w<2||h<2)return'#fff';
+  const n={};[[l,t,w,1],[l,t+h-1,w,1],[l,t,1,h],[l+w-1,t,1,h]].forEach(r=>{const p=x.getImageData(...r).data;for(let i=0;i<p.length;i+=4){const k=(p[i]>>3)+','+(p[i+1]>>3)+','+(p[i+2]>>3);const o=n[k]||(n[k]=[0,0,0,0]);o[0]++;o[1]+=p[i];o[2]+=p[i+1];o[3]+=p[i+2]}});
+  const o=Object.values(n).sort((a,b)=>b[0]-a[0])[0];return `rgb(${[1,2,3].map(i=>Math.round(o[i]/o[0])).join()})`}
+function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit){
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);if(sfondo)x.drawImage(sfondo,...incastra(sfondo.naturalWidth,sfondo.naturalHeight,W,H));
+  let sel=null;
+  CAMPI_CERT.forEach(([k,nome])=>{const c=m.campi[k];if(!c||!c.on)return;const cx=c.x*W,cy=c.y*H,w=c.w*W;let h;
+    if(k==='foto'){h=w*.75;if(foto){const r=Math.min(1.4,Math.max(.75,foto.naturalWidth/foto.naturalHeight));h=w/r;fotoCert(x,foto,cx-w/2,cy-h/2,w,h,u)}else if(edit){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(cx-w/2,cy-h/2,w,h)}}
+    else{const v=k==='da'&&!d.regalo?'':d[k],t=v?(c.pre?c.pre.replace(/\s*$/,' '):'')+v:(edit?nome:'');const px=c.s*u;x.font=fontCert(c.f,px);
+      const righe=k==='storia'&&t?aCapo(x,t,w):[t];h=k==='storia'?Math.max(1,righe.length)*px*1.22:px*1.35;
+      if(c.copri){x.fillStyle=coloreSfondo(x,cx-w/2,cy-h/2,w,h,W,H);x.fillRect(cx-w/2,cy-h/2,w,h)}
+      if(k==='storia'){x.font=fontCert(c.f,px);x.fillStyle=c.col;x.textAlign='center';righe.forEach((r,i)=>x.fillText(r,cx,cy-h/2+px*(.88+i*1.22)))}
+      else if(t)rigaCert(x,t,cx,cy+px*.3,c.f,px,w,c.col)}
+    if(edit&&k===cert.campo)sel=[cx-w/2,cy-h/2,w,h]});
+  if(sel){x.save();x.strokeStyle='#2b5d9a';x.lineWidth=u*.5;x.setLineDash([u*2,u*1.4]);x.strokeRect(...sel);x.restore()}
+}
+const certDati=()=>({chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data)});
+/* disegna la prima pagina su un canvas, u = pixel per mm */
+async function certPrima(cv,u,edit){
+  const m=certMod(),d=certDati(),idFoto=cert.foto,[foto,sfondo,logo]=await Promise.all([certImg(idFoto),m?certImg(m.img):null,m?null:logoCert()]);
+  await certFont(Object.values(d).join('')+'Certificato');
+  const[mw,mh]=misureA5(sfondo),W=Math.round(mw*u),H=Math.round(mh*u);
+  const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d',{willReadFrequently:!!m});
+  const ok=m?(disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit),true):disegnaPronto(x,u,d,foto,cert.mod,logo);
+  if(cv){cv.width=W;cv.height=H;cv.getContext('2d').drawImage(t,0,0)}
+  return{cv:t,mw,mh,ok,manca:!!m&&!sfondo};
+}
+let certGiro=0,certTimer=null;
+const certRidisegna=()=>{clearTimeout(certTimer);certTimer=setTimeout(certDisegna,120)};
+async function certDisegna(){if(!cert||!bozzaA)return;const g=++certGiro;const r=await certPrima(null,6,cert.edit);
+  const cv=document.getElementById('certCanvas');if(!cv||g!==certGiro)return;cv.width=r.cv.width;cv.height=r.cv.height;cv.getContext('2d').drawImage(r.cv,0,0);
+  const av=document.getElementById('certAvviso');if(av)av.textContent=r.manca?'Il fac simile non è ancora arrivato da Dropbox: aspetta qualche secondo.':!r.ok?'La storia è troppo lunga e non ci sta tutta: accorciala un po\'.':!certMod()&&!String(bozzaA.storiaCert||'').trim()?'La storia è vuota: se la scrivi qui sopra, compare sul certificato.':''}
+
+/* --- caricamento di fac simile e seconda pagina (PDF o immagine) --- */
+let pdfjsLib=null;
+function certJpeg(src,w,h){const k=Math.min(1,2480/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9)}
+async function leggiPagina(file,pagina){
+  if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){
+    const u=URL.createObjectURL(file);try{const i=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('formato non leggibile, prova con PDF, JPG o PNG'));i.src=u});return{img:certJpeg(i,i.naturalWidth,i.naturalHeight)}}finally{URL.revokeObjectURL(u)}}
+  if(suFile)throw new Error('i PDF si possono caricare solo dalla versione online del gestionale. Da qui puoi caricare un\'immagine JPG o PNG');
+  if(!pdfjsLib){const l=await import('./pdfjs/pdf.min.mjs');l.GlobalWorkerOptions.workerSrc='./pdfjs/pdf.worker.min.mjs';pdfjsLib=l}
+  const dati=await file.arrayBuffer(),pdf='data:application/pdf;base64,'+await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(new Blob([dati]))});
+  const doc=await pdfjsLib.getDocument({data:dati,isEvalSupported:false}).promise;
+  try{let n=1;if(doc.numPages>1){const v=prompt('Questo PDF ha '+doc.numPages+' pagine. Quale devo usare?',String(Math.min(pagina,doc.numPages)));if(v===null)return null;n=parseInt(v,10);if(!(n>=1&&n<=doc.numPages))throw new Error('il numero di pagina non è valido')}
+    const p=await doc.getPage(n),v1=p.getViewport({scale:1}),vp=p.getViewport({scale:2480/Math.max(v1.width,v1.height)});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await p.render({canvasContext:c.getContext('2d'),viewport:vp,background:'#fff'}).promise;
+    const info=((await doc.getMetadata().catch(()=>null))||{}).info||{};return{img:certJpeg(c,c.width,c.height),pdf,n,autore:String(info.Author||'').trim()}}
+  finally{doc.destroy()}
+}
+async function certCarica(file,dove){
+  try{toast('Carico la pagina…');const j=await leggiPagina(file,dove==='pag2'?2:1);if(!j)return;
+    let nome='';if(dove==='mod'){nome=(prompt('Che nome diamo a questo fac simile?',file.name.replace(/\.[^.]+$/,''))||'').trim();if(!nome)return}
+    const id='f'+uid();await fotoMetti(id,j.img);
+    if(dove==='pag2'){let idp='';if(j.pdf&&file.size<8e6){idp='pdf'+uid();await fotoMetti(idp,j.pdf)}
+      Object.assign(CT(),{pag2:id,pag2pdf:idp,pag2n:j.n||1});if(!CT().autore&&j.autore)CT().autore=j.autore}
+    else{const im=await certImg(id),m={id:uid(),nome,img:id,campi:campiBase(im&&im.naturalWidth>im.naturalHeight)};CT().modelli.push(m);if(cert){cert.mod=m.id;cert.edit=true;cert.campo='chi'}}
+    fotoPulisci();salva(dove==='pag2'?'Seconda pagina caricata':'Fac simile caricato');render();
+  }catch(e){alert('Non riesco a caricare '+file.name+': '+e.message+'.')}
+}
+
+/* --- PDF (pdf-lib): la prima pagina è un'immagine a 300 punti per pollice, la seconda è il PDF originale oppure l'immagine --- */
+const daBase64=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0));
+const pdfLib=()=>window.PDFLib?Promise.resolve(window.PDFLib):new Promise((ok,ko)=>{const s=document.createElement('script');s.src='pdflib/pdf-lib.min.js';s.onload=()=>ok(window.PDFLib);s.onerror=()=>ko(new Error('manca una parte del programma. Controlla la connessione e usa la versione online'));document.head.appendChild(s)});
+async function creaPdf(pagine,titolo,autore){ // pagine: [{jpeg, pdf, n, mw, mh}]
+  const L=await pdfLib(),doc=await L.PDFDocument.create(),pt=v=>v*72/25.4;
+  for(const p of pagine){let o=null,pg=doc.addPage([pt(p.mw),pt(p.mh)]);
+    if(p.pdf)try{[o]=await doc.embedPdf(p.pdf,[p.n-1]);await o.embed()}catch(e){o=null} // se il PDF originale non si può copiare uso l'immagine
+    if(!o)o=await doc.embedJpg(p.jpeg);
+    const[l,t,w,h]=incastra(o.width,o.height,p.mw,p.mh),q={x:pt(l),y:pt(p.mh-t-h),width:pt(w),height:pt(h)};if(o instanceof L.PDFEmbeddedPage)pg.drawPage(o,q);else pg.drawImage(o,q)}
+  const ora=new Date();doc.setTitle(titolo,{showInWindowTitleBar:true});doc.setAuthor(autore);doc.setLanguage('it-IT');doc.setCreationDate(ora);doc.setModificationDate(ora);doc.setProducer('');doc.setCreator('');
+  return new Blob([await doc.save()],{type:'application/pdf'});
+}
+async function certPdf(){
+  if(!cert.chi.trim()){alert('Scrivi il nome di chi adotta.');return}
+  if(cert.regalo&&!cert.da.trim()){alert('Hai segnato che è un regalo: scrivi chi lo fa.');return}
+  if(!cert.data){alert('Scegli la data di emissione.');return}
+  const d=certDati(),p=await certPrima(null,300/25.4,false);
+  if(p.manca){alert('Il fac simile non è ancora arrivato da Dropbox. Aspetta qualche secondo e riprova.');return}
+  if(!p.ok&&!confirm('La storia è troppo lunga e nel certificato viene tagliata. Creo il PDF lo stesso?'))return;
+  const pagine=[{jpeg:daBase64(p.cv.toDataURL('image/jpeg',.93)),mw:p.mw,mh:p.mh}];
+  if(CT().pag2){const i=await certImg(CT().pag2);if(!i){alert('La seconda pagina non è ancora arrivata da Dropbox. Aspetta qualche secondo e riprova.');return}
+    const[mw,mh]=misureA5(i);const c=CT();pagine.push({jpeg:daBase64(FOTO[c.pag2]),pdf:c.pag2pdf&&FOTO[c.pag2pdf]?daBase64(FOTO[c.pag2pdf]):null,n:c.pag2n||1,mw,mh})}
+  let b;try{b=await creaPdf(pagine,'Certificato di adozione a distanza di '+d.animale,(CT().autore||'').trim()||'L\'Arca di Natalia')}catch(e){alert('Non riesco a creare il PDF: '+e.message+'.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Certificato adozione ${d.animale} - ${d.chi}.pdf`.replace(/[\\/:*?"<>|]/g,' ');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast('Certificato creato');
+}
+
+/* --- comandi del riquadro certificato --- */
+{const el=document.getElementById('app');
+el.addEventListener('input',e=>{const t=e.target;if(vista!=='animale'||!cert)return;
+  if(t.dataset.a==='storiaCert'||t.dataset.a==='nome'||t.dataset.a==='codice'){certRidisegna();return}
+  if(['chi','da','data'].includes(t.dataset.cx)){cert[t.dataset.cx]=t.value;certRidisegna();return}
+  const m=certMod();if(t.dataset.cf&&m&&t.type!=='checkbox'){const c=m.campi[cert.campo],k=t.dataset.cf;if(k==='s'||k==='w'){const v=num(t.value);if(v>0)c[k]=k==='w'?Math.min(1,v/100):v}else c[k]=t.value;certRidisegna()}});
+el.addEventListener('change',e=>{const t=e.target;if(vista!=='animale'||!cert)return;
+  if(t.dataset.cfile){const f=t.files[0];t.value='';if(f)certCarica(f,t.dataset.cfile);return}
+  if(t.dataset.cautore!==undefined){CT().autore=t.value.trim();salva('Salvato');return}
+  if(t.dataset.cx==='regalo'){cert.regalo=t.checked;const r=certAdozioni(bozzaA).find(x=>x.id===cert.adoz); // chi ha fatto la richiesta, se è un regalo, di solito è chi regala
+    if(r&&t.checked&&cert.chi===r.richiedente&&!cert.da){cert.da=cert.chi;cert.chi=''}render();return}
+  if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;const g=norm(r.grafica),m=g&&([...CT().modelli].reverse().find(x=>norm(x.nome).includes(g))||(g.includes('compleanno')&&{id:'@compleanno'}));if(m){cert.mod=m.id;cert.edit=false}}render();return}
+  if(t.dataset.cx==='mod'){cert.mod=t.value;cert.edit=false;render();return}
+  if(t.dataset.cf&&certMod()){if(t.type==='checkbox')certMod().campi[cert.campo][t.dataset.cf]=t.checked;salva();if(t.dataset.cf==='on')render();else certRidisegna()}});
+el.addEventListener('click',e=>{if(vista!=='animale'||!bozzaA)return;
+  if(cert&&cert.edit&&e.target.id==='certCanvas'&&certMod()){const r=e.target.getBoundingClientRect(),c=certMod().campi[cert.campo];c.x=(e.clientX-r.left)/r.width;c.y=(e.clientY-r.top)/r.height;const era=c.on;c.on=true;salva();if(era)certRidisegna();else render();return}
+  const t=e.target.closest('[data-cact],[data-cfoto],[data-ccampo],[data-cmuovi]');if(!t)return;
+  if(t.dataset.cact==='apri'){const f=(bozzaA.foto||[]).find(x=>FOTO[x.id]),m=CT().modelli;cert={adoz:'',chi:'',regalo:false,da:'',data:oggi(),foto:f?f.id:'',mod:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};render();document.getElementById('certBox').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(!cert)return;
+  if(t.dataset.cfoto){cert.foto=t.dataset.cfoto;render();return}
+  if(t.dataset.ccampo){cert.campo=t.dataset.ccampo;render();return}
+  if(t.dataset.cmuovi){const c=certMod().campi[cert.campo],[x,y]=t.dataset.cmuovi.split(':').map(Number);c.x+=x*.005;c.y+=y*.005;salva();certRidisegna();return}
+  ({chiudi:()=>{cert=null;render()},pdf:certPdf,campi:()=>{cert.edit=!cert.edit;render()},
+    'del-mod':()=>{const m=certMod();if(m&&confirm('Eliminare il fac simile “'+m.nome+'”?')){CT().modelli=CT().modelli.filter(x=>x.id!==m.id);cert.mod='';cert.edit=false;fotoPulisci();salva('Fac simile eliminato');render()}},
+    'del-pag2':()=>{if(confirm('Togliere la seconda pagina da tutti i certificati?')){Object.assign(CT(),{pag2:'',pag2pdf:''});fotoPulisci();salva('Seconda pagina tolta');render()}}})[t.dataset.cact]?.()});}
 
 /* ====== EVENTI ====== */
 const E=()=>D.eventi;
@@ -1864,7 +2147,7 @@ app.addEventListener('input',e=>{
     return}
   if(t.id==='cercaAn'){cercaAn=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaAn');n.focus();n.setSelectionRange(pos,pos);return}
   if(vista==='animale'&&bozzaA){
-    if(t.dataset.a&&t.tagName!=='SELECT'){setA(t.dataset.a,t.type==='checkbox'?t.checked:t.value);if(t.dataset.a==='nome'){const d=document.getElementById('nomeDup');if(d)d.innerHTML=avvisoOmonimi(bozzaA)}if(['arrivo','etaAnni','etaMesi','morte'].includes(t.dataset.a)){const e=document.getElementById('etaCalc');if(e)e.textContent=etaAttuale(bozzaA)||'—';const l=document.getElementById('etaLbl');if(l)l.textContent=morto(bozzaA)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}}
+    if(t.dataset.a&&t.tagName!=='SELECT'){setA(t.dataset.a,t.type==='checkbox'?t.checked:t.value);if(t.dataset.a==='nome'){const d=document.getElementById('nomeDup');if(d)d.innerHTML=avvisoOmonimi(bozzaA)}if(['arrivo','arrivoAnno','arrivoPeriodo','etaAnni','etaMesi','morte'].includes(t.dataset.a)){const e=document.getElementById('etaCalc');if(e)e.textContent=etaAttuale(bozzaA)||'—';const l=document.getElementById('etaLbl');if(l)l.textContent=morto(bozzaA)?'Età al decesso (calcolata)':'Età attuale (calcolata)'}}
     if(t.dataset.al){const[k,i,f]=t.dataset.al.split(':');bozzaA[k][+i][f]=t.type==='checkbox'?t.checked:t.value}
     return}
   if(t.id==='cercaA'){cercaA=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaA');n.focus();n.setSelectionRange(pos,pos);return}
@@ -1924,6 +2207,7 @@ app.addEventListener('change',e=>{
   if(t.dataset.costocat){const x=gadgetById(t.dataset.costocat);if(x){x.costo=t.value===''?'':num(t.value);salva('Costo salvato');if(vista==='vendite'||vista==='fornitori')render()}return}
   if(t.dataset.prezzo){const x=gadgetById(t.dataset.prezzo);x.prezzo=t.value===''?'':num(t.value);salva('Prezzo salvato');return}
   if(vista==='animale'&&t.dataset.multi&&multi){t.checked?multi.ids.add(t.dataset.multi):multi.ids.delete(t.dataset.multi);render();return}
+  if(vista==='animale'&&t.id==='arrivoCirca'&&bozzaA){bozzaA.arrivoCirca=t.checked;if(t.checked&&!bozzaA.arrivoAnno)bozzaA.arrivoAnno=(bozzaA.arrivo||'').slice(0,4);dirty=true;render();const f=app.querySelector(t.checked?'[data-a="arrivoAnno"]':'[data-a="arrivo"]');if(f)f.focus();return}
   if(vista==='animale'&&t.id==='aGruppo'&&bozzaA){bozzaA.gruppo=t.checked;dirty=true;render();return}
   if(vista==='animale'&&t.dataset.gruppo){t.checked?gruppoIds.add(t.dataset.gruppo):gruppoIds.delete(t.dataset.gruppo);dirty=true;render();return}
   if(vista==='animale'&&t.id==='gruppoProv'){gruppoProv=t.checked;return}
@@ -2027,8 +2311,8 @@ app.addEventListener('click',e=>{
 app.addEventListener('keydown',e=>{if((e.target.id==='pNome'||e.target.id==='pNote')&&e.key==='Enter'){e.preventDefault();addPartecipante()}});
 window.addEventListener('beforeunload',e=>{if((vista==='adozione'&&bozzaD||vista==='ordine'&&bozza||vista==='animale'&&bozzaA||vista==='evento'&&bozzaE)&&dirty){e.preventDefault();e.returnValue=''}});
 function esciOrdine(){if((vista==='adozione'&&bozzaD||vista==='ordmag'&&bozzaM||vista==='ordine'&&bozza||vista==='animale'&&bozzaA||vista==='evento'&&bozzaE)&&dirty&&!confirm('Hai modifiche non salvate. Uscire senza salvare?'))return false;bozza=null;bozzaA=null;bozzaE=null;bozzaM=null;bozzaD=null;dirty=false;return true}
-app.addEventListener('input',e=>{if((vista==='ordine'||vista==='ordmag'||vista==='evento'||vista==='animale'&&e.target.id!=='cercaAn')&&e.target.id!=='cercaAcq')dirty=true},true);
-app.addEventListener('change',e=>{if((vista==='ordine'||vista==='ordmag'||vista==='animale'||vista==='evento')&&e.target.id!=='cercaAcq')dirty=true},true);
+app.addEventListener('input',e=>{if((vista==='ordine'||vista==='ordmag'||vista==='evento'||vista==='animale'&&e.target.id!=='cercaAn')&&e.target.id!=='cercaAcq'&&!e.target.closest('#certBox'))dirty=true},true);
+app.addEventListener('change',e=>{if((vista==='ordine'||vista==='ordmag'||vista==='animale'||vista==='evento')&&e.target.id!=='cercaAcq'&&!e.target.closest('#certBox'))dirty=true},true);
 
 /* ====== DONAZIONI ======
    D.donazioni: adozioni a distanza (scheda), donorbox, teaming, altro (righe che si salvano da sole).
