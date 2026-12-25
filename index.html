@@ -1741,10 +1741,10 @@ function pdfAnimale(){
    Prima pagina: uno dei modelli pronti disegnati qui sotto, oppure un fac simile caricato da lei con sopra solo i dati che cambiano.
    Seconda pagina: caricata una volta, uguale per tutti.
    Fac simili e seconda pagina sono immagini tenute insieme alle foto (browser + cartella foto di Dropbox), mai nel codice.
-   A().cert = {modelli:[{id, nome, img, campi}], pag2 (immagine), pag2pdf (il PDF originale, se c'è: testo nitido e copiabile), pag2n (numero di pagina nel PDF), autore,
+   A().cert = {modelli:[{id, nome, img, campi}], pag2 (immagine), pag2pdf (il PDF originale, se c'è: testo nitido e copiabile), pag2n (numero di pagina nel PDF),
    sfondi: {'@natale': id, '@compleanno': id} immagini con i disegni scelti da lei, al posto di quelli disegnati dal programma} */
 let cert=null; // certificato in preparazione
-const CT=()=>A().cert||(A().cert={modelli:[],pag2:'',pag2pdf:'',pag2n:1,autore:''});
+const CT=()=>A().cert||(A().cert={modelli:[],pag2:'',pag2pdf:'',pag2n:1});
 const certPagine=()=>{const c=A().cert;return c?[...(c.modelli||[]).map(m=>m.img),c.pag2,c.pag2pdf,...Object.values(c.sfondi||{})].filter(Boolean):[]};
 const certSfondo=()=>(CT().sfondi||{})[cert.mod]||'';
 const certMod=()=>cert&&CT().modelli.find(m=>m.id===cert.mod);
@@ -1788,7 +1788,6 @@ function boxCert(a){
    <h4>Anteprima</h4><p id="certAvviso" style="color:var(--warn);margin:0 0 8px"></p>
    <div class="certpag"><figure><figcaption>Prima pagina</figcaption><canvas id="certCanvas" width="1260" height="888" class="${m&&c.edit?'sposta':''}"></canvas></figure>
     <figure><figcaption>Seconda pagina</figcaption>${p2?(FOTO[p2]?`<img src="${FOTO[p2]}" alt="Seconda pagina">`:'<p class="muted">Sta arrivando da Dropbox…</p>'):'<p class="muted" style="margin:0">Non ancora caricata: per ora il PDF ha solo la prima pagina.</p>'}</figure></div>
-   <label style="max-width:460px;margin-top:14px">Autore nelle proprietà del file PDF<input type="text" data-cautore value="${esc(CT().autore||'')}" placeholder="L'Arca di Natalia"></label>
    <button class="btn pri" data-cact="pdf" style="margin-top:6px">Scarica il certificato in PDF</button></div>`;
 }
 
@@ -1951,7 +1950,7 @@ async function leggiPagina(file,pagina){
   try{let n=1;if(doc.numPages>1){const v=prompt('Questo PDF ha '+doc.numPages+' pagine. Quale devo usare?',String(Math.min(pagina,doc.numPages)));if(v===null)return null;n=parseInt(v,10);if(!(n>=1&&n<=doc.numPages))throw new Error('il numero di pagina non è valido')}
     const p=await doc.getPage(n),v1=p.getViewport({scale:1}),vp=p.getViewport({scale:2480/Math.max(v1.width,v1.height)});
     const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await p.render({canvasContext:c.getContext('2d'),viewport:vp,background:'#fff'}).promise;
-    const info=((await doc.getMetadata().catch(()=>null))||{}).info||{};return{img:certJpeg(c,c.width,c.height),pdf,n,autore:String(info.Author||'').trim()}}
+    return{img:certJpeg(c,c.width,c.height),pdf,n}}
   finally{doc.destroy()}
 }
 async function certCarica(file,dove){
@@ -1961,7 +1960,7 @@ async function certCarica(file,dove){
     const id='f'+uid();await fotoMetti(id,j.img);
     if(dove==='sfondo'){const c=CT();c.sfondi=Object.assign({},c.sfondi,{[tema]:id})}
     else if(dove==='pag2'){let idp='';if(j.pdf&&file.size<8e6){idp='pdf'+uid();await fotoMetti(idp,j.pdf)}
-      Object.assign(CT(),{pag2:id,pag2pdf:idp,pag2n:j.n||1});if(!CT().autore&&j.autore)CT().autore=j.autore}
+      Object.assign(CT(),{pag2:id,pag2pdf:idp,pag2n:j.n||1});}
     else{const im=await certImg(id),m={id:uid(),nome,img:id,campi:campiBase(im&&im.naturalWidth>im.naturalHeight)};CT().modelli.push(m);if(cert){cert.mod=m.id;cert.edit=true;cert.campo='chi'}}
     fotoPulisci();salva({pag2:'Seconda pagina caricata',sfondo:'Sfondo caricato'}[dove]||'Fac simile caricato');render();
   }catch(e){alert('Non riesco a caricare '+file.name+': '+e.message+'.')}
@@ -1989,7 +1988,7 @@ async function certPdf(){
   const pagine=[{jpeg:daBase64(p.cv.toDataURL('image/jpeg',.93)),mw:p.mw,mh:p.mh}];
   if(CT().pag2){const i=await certImg(CT().pag2);if(!i){alert('La seconda pagina non è ancora arrivata da Dropbox. Aspetta qualche secondo e riprova.');return}
     const[mw,mh]=misureA5(i);const c=CT();pagine.push({jpeg:daBase64(FOTO[c.pag2]),pdf:c.pag2pdf&&FOTO[c.pag2pdf]?daBase64(FOTO[c.pag2pdf]):null,n:c.pag2n||1,mw,mh})}
-  let b;try{b=await creaPdf(pagine,'Certificato di adozione a distanza di '+d.animale,(CT().autore||'').trim()||'L\'Arca di Natalia')}catch(e){alert('Non riesco a creare il PDF: '+e.message+'.');return}
+  let b;try{b=await creaPdf(pagine,'Certificato di adozione a distanza di '+d.animale,'L\'Arca di Natalia')}catch(e){alert('Non riesco a creare il PDF: '+e.message+'.');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Certificato adozione ${d.animale} - ${d.chi}.pdf`.replace(/[\\/:*?"<>|]/g,' ');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   toast('Certificato creato');
 }
@@ -2002,7 +2001,6 @@ el.addEventListener('input',e=>{const t=e.target;if(vista!=='animale'||!cert)ret
   const m=certMod();if(t.dataset.cf&&m&&t.type!=='checkbox'){const c=m.campi[cert.campo],k=t.dataset.cf;if(k==='s'||k==='w'){const v=num(t.value);if(v>0)c[k]=k==='w'?Math.min(1,v/100):v}else c[k]=t.value;certRidisegna()}});
 el.addEventListener('change',e=>{const t=e.target;if(vista!=='animale'||!cert)return;
   if(t.dataset.cfile){const f=t.files[0];t.value='';if(f)certCarica(f,t.dataset.cfile);return}
-  if(t.dataset.cautore!==undefined){CT().autore=t.value.trim();salva('Salvato');return}
   if(t.dataset.cx==='regalo'){cert.regalo=t.checked;const r=certAdozioni(bozzaA).find(x=>x.id===cert.adoz); // chi ha fatto la richiesta, se è un regalo, di solito è chi regala
     if(r&&t.checked&&cert.chi===r.richiedente&&!cert.da){cert.da=cert.chi;cert.chi=''}render();return}
   if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;const g=norm(r.grafica),m=g&&([...CT().modelli].reverse().find(x=>norm(x.nome).includes(g))||(g.includes('compleanno')?{id:'@compleanno'}:g.includes('natale')?{id:'@natale'}:null));if(m){cert.mod=m.id;cert.edit=false}}render();return}
