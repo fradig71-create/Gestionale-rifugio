@@ -1741,10 +1741,12 @@ function pdfAnimale(){
    Prima pagina: uno dei modelli pronti disegnati qui sotto, oppure un fac simile caricato da lei con sopra solo i dati che cambiano.
    Seconda pagina: caricata una volta, uguale per tutti.
    Fac simili e seconda pagina sono immagini tenute insieme alle foto (browser + cartella foto di Dropbox), mai nel codice.
-   A().cert = {modelli:[{id, nome, img, campi}], pag2 (immagine), pag2pdf (il PDF originale, se c'è: testo nitido e copiabile), pag2n (numero di pagina nel PDF), autore} */
+   A().cert = {modelli:[{id, nome, img, campi}], pag2 (immagine), pag2pdf (il PDF originale, se c'è: testo nitido e copiabile), pag2n (numero di pagina nel PDF), autore,
+   sfondi: {'@natale': id, '@compleanno': id} immagini con i disegni scelti da lei, al posto di quelli disegnati dal programma} */
 let cert=null; // certificato in preparazione
 const CT=()=>A().cert||(A().cert={modelli:[],pag2:'',pag2pdf:'',pag2n:1,autore:''});
-const certPagine=()=>{const c=A().cert;return c?[...(c.modelli||[]).map(m=>m.img),c.pag2,c.pag2pdf].filter(Boolean):[]};
+const certPagine=()=>{const c=A().cert;return c?[...(c.modelli||[]).map(m=>m.img),c.pag2,c.pag2pdf,...Object.values(c.sfondi||{})].filter(Boolean):[]};
+const certSfondo=()=>(CT().sfondi||{})[cert.mod]||'';
 const certMod=()=>cert&&CT().modelli.find(m=>m.id===cert.mod);
 const CAMPI_CERT=[['chi','Chi adotta'],['animale','Nome dell\'animale'],['da','Chi fa il regalo'],['data','Data'],['storia','Storia'],['foto','Foto']];
 /* x, y = centro del campo e w = larghezza, in frazioni della pagina; s = altezza del carattere in mm */
@@ -1770,6 +1772,7 @@ function boxCert(a){
    <div class="row"><label>Modello<select data-cx="mod">${MODELLI_PRONTI.map(([v,t])=>`<option value="${v}" ${v===c.mod?'selected':''}>${esc(t)}</option>`).join('')}${CT().modelli.map(x=>`<option value="${x.id}" ${x.id===c.mod?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
     <div><label class="btn" style="display:inline-block;color:var(--ink);font-size:15px">+ Carica un mio fac simile<input type="file" accept="application/pdf,image/*" data-cfile="mod" hidden></label></div></div>
    ${m?`<p style="margin:0 0 8px"><button class="btn sm" data-cact="campi">${c.edit?'Ho finito di sistemare le scritte':'Sistema la posizione delle scritte'}</button> <button class="btn sm bad" data-cact="del-mod">Elimina questo fac simile</button></p>`:''}
+   ${!m&&(TEMI_CERT[c.mod]||{}).titolo?`<p style="margin:0 0 8px"><label class="btn sm" style="display:inline-block;color:var(--ink);margin:0">${certSfondo()?'Cambia lo sfondo con i disegni':'Carica lo sfondo con i disegni'}<input type="file" accept="application/pdf,image/*" data-cfile="sfondo" hidden></label>${certSfondo()?' <button class="btn sm bad" data-cact="del-sfondo">Togli lo sfondo</button>':' <span class="muted">Facoltativo: senza, uso i disegni del programma.</span>'}</p>`:''}
    ${m&&c.edit?`<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:var(--soft)">
     <p style="margin:0 0 8px">Scegli una scritta, poi tocca la pagina qui sotto nel punto dove deve stare il suo centro. Le posizioni restano salvate per questo fac simile.</p>
     <div class="tabs" style="margin-bottom:8px">${CAMPI_CERT.map(([x,t])=>`<button data-ccampo="${x}" class="${x===k?'on':''}">${t}</button>`).join('')}</div>
@@ -1810,6 +1813,8 @@ const TEMI_CERT={
   '':{sf:['#ffde59','#ffb765','#ff9f68'],tit:'#d63c06',sub:'#d63c06',nomi:'#d63c06',testo:'#1d2b45',piede:'#1d2b45',firma:'#d63c06'},
   '@compleanno':{sf:['#ffde59','#ffb14f','#ff8a3d'],tit:'#d63c06',sub:'#1d2b45',nomi:'#d63c06',testo:'#1d2b45',piede:'#1d2b45',firma:'#d63c06',titolo:'BUON COMPLEANNO!'},
   '@natale':{sf:['#c4232f','#a81826','#7a0f1c'],tit:'#ffd76a',sub:'#fff6e3',nomi:'#b3192a',testo:'#23382e',piede:'#fff6e3',firma:'#ffd76a',titolo:'BUON NATALE!'}};
+TEMI_CERT['@compleanno+']={...TEMI_CERT['@compleanno'],riq:'#fffaf0'};
+TEMI_CERT['@natale+']={...TEMI_CERT['@natale'],riq:'#ffffff',bordo:'#b3192a',tit:'#a3121f',sub:'#23382e',piede:'#23382e',firma:'#b3192a'};
 let certLogo=null; // img/logo.png, se c'è
 const logoCert=()=>certLogo||(certLogo=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/logo.png'}));
 function rettTondo(x,l,t,w,h,r){x.beginPath();x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath()}
@@ -1847,29 +1852,33 @@ function albero(x,u,cx,base,h){
   const sy=base-h*.955,R=h*.075;const g=x.createRadialGradient(mm(cx),mm(sy),0,mm(cx),mm(sy),mm(R*2.6));g.addColorStop(0,'rgba(255,225,120,.75)');g.addColorStop(1,'rgba(255,225,120,0)');x.fillStyle=g;x.fillRect(mm(cx-R*3),mm(sy-R*3),mm(R*6),mm(R*6));
   x.fillStyle='#ffd23f';x.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=-Math.PI/2+i*Math.PI/5;x[i?'lineTo':'moveTo'](mm(cx+r*Math.cos(a)),mm(sy+r*Math.sin(a)))}x.closePath();x.fill();
 }
-/* scritte, foto e storia sui modelli pronti. Restituisce true se la storia ci sta tutta */
-function disegnaPronto(x,u,d,foto,tipo,logo){
-  const T=TEMI_CERT[tipo]||TEMI_CERT[''],festa=!!T.titolo,natale=tipo==='@natale',mm=n=>n*u,regalo=d.regalo&&d.da;
+/* scritte, foto e storia sui modelli pronti. Restituisce true se la storia ci sta tutta.
+   sfondo = immagine A5 orizzontale con i disegni: lascia liberi in alto il titolo, a sinistra la foto (sopra i disegni) e a destra il testo */
+function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
+  const T=TEMI_CERT[sfondo?tipo+'+':tipo]||TEMI_CERT[''],festa=!!T.titolo,natale=tipo==='@natale',mm=n=>n*u,regalo=d.regalo&&d.da;
   {const g=x.createLinearGradient(0,0,mm(210),mm(148));T.sf.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,mm(210),mm(148))}
-  if(natale){ // neve a terra e filo di lucine
+  if(sfondo)x.drawImage(sfondo,0,0,mm(210),mm(148));
+  else if(natale){ // neve a terra e filo di lucine
     x.fillStyle='#fff';x.beginPath();x.moveTo(0,mm(148));x.lineTo(0,mm(134));x.bezierCurveTo(mm(30),mm(128),mm(62),mm(131),mm(92),mm(148));x.closePath();x.fill();
     const p=filo(4,1.5,6);disegnaFilo(x,u,p,'#153a29',.5);for(let i=0;i<26;i++){const[a,b,g]=p((i+.5)/26);lucina(x,u,a,b,1.75,LUCI[i%6],g*.5)}
   }else if(festa){festone(x,u);palloncino(x,u,172,27,6.3,'#5fe3ee','#009fb8',22);palloncino(x,u,203,36,5.6,'#ff7cc0','#e0157f',18);palloncino(x,u,188,28.5,10.5,'#ff7a7a','#e3122b',26)}
   else[[190,20,6,.45],[176,27,4,.2],[199,33,3.4,.7],[14,132,5,-.5],[25,139,3.5,-.2]].forEach(([a,b,r,k])=>impronta(x,mm(a),mm(b),mm(r),'rgba(255,255,255,.4)',k));
-  if(logo)x.drawImage(logo,mm(8),mm(festa?15:8),mm(26),mm(26));
-  rigaCert(x,T.titolo||'CERTIFICATO DI ADOZIONE',mm(natale?105:99),mm(festa?30.5:24),'titolo',mm(15.5),mm(festa?124:120),T.tit);
-  rigaCert(x,festa?'Certificato di adozione a distanza':'a distanza',mm(natale?105:99),mm(festa?38:33),festa?'tondo':'titolo',mm(festa?5.4:9),mm(120),T.sub);
+  const aDestra=sfondo&&natale; // logo a destra quando l'angolo a sinistra è occupato dal rametto
+  if(logo)x.drawImage(logo,mm(aDestra?177:8),mm(aDestra?9:sfondo?17:festa?15:8),mm(26),mm(26));
+  const ct=mm(aDestra?112:sfondo?104:natale?105:99),yt0=sfondo?33:festa?30.5:24;
+  rigaCert(x,T.titolo||'CERTIFICATO DI ADOZIONE',ct,mm(yt0),'titolo',mm(15.5),mm(festa?124:120),T.tit);
+  rigaCert(x,festa?'Certificato di adozione a distanza':'a distanza',ct,mm(yt0+(festa?7.5:9)),festa?'tondo':'titolo',mm(festa?5.4:9),mm(120),T.sub);
   /* riquadro del testo a destra, foto a sinistra: se la storia è lunga si rimpicciolisce il carattere, poi si stringe la foto */
-  const su=42,giu=138,fisso=regalo?38.5:32,alto=giu-su-fisso-6;let lf=74,s=5,righe=[],ok=false,lt;
+  const su=sfondo?46:42,giu=sfondo?139:138,fisso=regalo?38.5:32,alto=giu-su-fisso-6;let lf=74,s=5,righe=[],ok=false,lt;
   for(;;){lt=210-lf-14-13;x.font=fontCert('tondo',mm(s));righe=d.storia?aCapo(x,d.storia,mm(lt)):[];if(righe.length*s*1.3<=alto){ok=true;break}if(s>3.8)s-=.1;else if(lf>62)lf-=2;else if(s>2.6)s-=.05;else break}
   const l=lf+10,w=lt+8,cx=l+w/2,resto=Math.max(0,alto-righe.length*s*1.3),y=su+Math.min(12,resto*.4);
-  x.fillStyle=festa?'#fff6e8':'rgba(255,250,240,.9)';rettTondo(x,mm(l),mm(su),mm(w),mm(giu-su),mm(4));x.fill();
-  /* foto leggermente inclinata, con cornice bianca; a Natale sta più in alto, sopra l'albero */
-  {const mw=lf-10,sotto=natale?91:giu,mh=sotto-su-(natale?5:10),fx=7+lf/2,fy=(su+sotto)/2;x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);
+  x.fillStyle=T.riq||(festa?'#fff6e8':'rgba(255,250,240,.9)');rettTondo(x,mm(l),mm(su),mm(w),mm(giu-su),mm(4));x.fill();if(T.bordo){x.strokeStyle=T.bordo;x.lineWidth=mm(.5);x.stroke()}
+  /* foto leggermente inclinata, con cornice bianca; se sotto ci sono i disegni sta più in alto */
+  {const mw=lf-10,alta=sfondo||natale,sotto=sfondo?95:natale?91:giu,mh=sotto-su-(alta?5:10),fx=7+lf/2,fy=(su+sotto)/2;x.save();x.translate(mm(fx),mm(fy));x.rotate(-.035);
    if(foto){const r=Math.min(1.4,Math.max(.75,foto.naturalWidth/foto.naturalHeight));let fw=mw,fh=fw/r;if(fh>mh){fh=mh;fw=fh*r}
      x.fillStyle='rgba(60,20,5,.28)';x.fillRect(mm(-fw/2-1.4),mm(-fh/2-1.2),mm(fw+4.6),mm(fh+4.6));x.fillStyle='#fff';x.fillRect(mm(-fw/2-2.2),mm(-fh/2-2.2),mm(fw+4.4),mm(fh+4.4));fotoCert(x,foto,mm(-fw/2),mm(-fh/2),mm(fw),mm(fh),mm(.4))}
-   else impronta(x,0,0,mm(natale?18:26),'rgba(255,255,255,.55)');x.restore()}
-  if(natale){pacco(x,u,44,127,14,13,'#1f8fd0','#ffd23f');pacco(x,u,60,130.5,12,10,'#ffb100','#c4232f');albero(x,u,24,141,45);pacco(x,u,35,132.5,12,9.5,'#8a3fc4','#fff6e3')}
+   else impronta(x,0,0,mm(alta?18:26),'rgba(255,255,255,.55)');x.restore()}
+  if(natale&&!sfondo){pacco(x,u,44,127,14,13,'#1f8fd0','#ffd23f');pacco(x,u,60,130.5,12,10,'#ffb100','#c4232f');albero(x,u,24,141,45);pacco(x,u,35,132.5,12,9.5,'#8a3fc4','#fff6e3')}
   const L=mm(lt);
   rigaCert(x,'Questo certificato è dedicato a',mm(cx),mm(y+7),'tondo',mm(4),L,T.testo);
   rigaCert(x,d.chi||'Nome e cognome',mm(cx),mm(y+16),'titolo',mm(10),L,d.chi?T.nomi:'#d9b9a2');
@@ -1879,8 +1888,9 @@ function disegnaPronto(x,u,d,foto,tipo,logo){
   /* storia: centrata se breve, a sinistra se lunga */
   const yt=y+fisso+3,sx=righe.length>9;x.font=fontCert('tondo',mm(s));x.fillStyle=T.testo;x.textAlign=sx?'left':'center';
   x.save();x.beginPath();x.rect(0,0,mm(210),mm(giu-1));x.clip();righe.forEach((r,i)=>x.fillText(r,mm(sx?l+4:cx),mm(yt+s*(.9+i*1.3))));x.restore();
-  if(!natale)rigaCert(x,'L\'ARCA DI NATALIA',mm(7+lf/2),mm(144),'titolo',mm(5.4),mm(lf),T.firma);
-  const pie=[natale?'L\'Arca di Natalia':'',d.data?'Rilasciato il '+d.data:''].filter(Boolean).join(' · ');if(pie)rigaCert(x,pie,mm(cx),mm(144),'tondo',mm(3.9),L,T.piede);
+  if(sfondo)['L\'Arca','di Natalia',natale&&d.data?'Natale '+d.data.slice(-4):''].forEach((t,i)=>t&&rigaCert(x,t,mm((47+l)/2),mm((natale?113:117)+i*8.5),'titolo',mm(7.5),mm(l-51),T.firma));
+  else if(!natale)rigaCert(x,'L\'ARCA DI NATALIA',mm(7+lf/2),mm(144),'titolo',mm(5.4),mm(lf),T.firma);
+  const pie=[natale&&!sfondo?'L\'Arca di Natalia':'',d.data?'Rilasciato il '+d.data:''].filter(Boolean).join(' · ');if(pie)rigaCert(x,pie,mm(cx),mm(144.5),'tondo',mm(3.9),L,T.piede);
   return ok;
 }
 /* colore più comune lungo il bordo del riquadro da coprire */
@@ -1903,19 +1913,19 @@ function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit){
 const certDati=()=>({chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data)});
 /* disegna la prima pagina su un canvas, u = pixel per mm */
 async function certPrima(cv,u,edit){
-  const m=certMod(),d=certDati(),idFoto=cert.foto,[foto,sfondo,logo]=await Promise.all([certImg(idFoto),m?certImg(m.img):null,m?null:logoCert()]);
+  const m=certMod(),d=certDati(),idFoto=cert.foto,[foto,sfondo,logo]=await Promise.all([certImg(idFoto),m?certImg(m.img):null,m?null:logoCert()]),disegni=m?null:await certImg(certSfondo());
   await certFont(Object.values(d).join('')+'Certificato');
   const[mw,mh]=misureA5(sfondo),W=Math.round(mw*u),H=Math.round(mh*u);
   const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d',{willReadFrequently:!!m});
-  const ok=m?(disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit),true):disegnaPronto(x,u,d,foto,cert.mod,logo);
+  const ok=m?(disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit),true):disegnaPronto(x,u,d,foto,cert.mod,logo,disegni);
   if(cv){cv.width=W;cv.height=H;cv.getContext('2d').drawImage(t,0,0)}
-  return{cv:t,mw,mh,ok,manca:!!m&&!sfondo};
+  return{cv:t,mw,mh,ok,manca:m?!sfondo:!!certSfondo()&&!disegni};
 }
 let certGiro=0,certTimer=null;
 const certRidisegna=()=>{clearTimeout(certTimer);certTimer=setTimeout(certDisegna,120)};
 async function certDisegna(){if(!cert||!bozzaA)return;const g=++certGiro;const r=await certPrima(null,6,cert.edit);
   const cv=document.getElementById('certCanvas');if(!cv||g!==certGiro)return;cv.width=r.cv.width;cv.height=r.cv.height;cv.getContext('2d').drawImage(r.cv,0,0);
-  const av=document.getElementById('certAvviso');if(av)av.textContent=r.manca?'Il fac simile non è ancora arrivato da Dropbox: aspetta qualche secondo.':!r.ok?'La storia è troppo lunga e non ci sta tutta: accorciala un po\'.':!certMod()&&!String(bozzaA.storiaCert||'').trim()?'La storia è vuota: se la scrivi qui sopra, compare sul certificato.':''}
+  const av=document.getElementById('certAvviso');if(av)av.textContent=r.manca?'La prima pagina non è ancora arrivata da Dropbox: aspetta qualche secondo.':!r.ok?'La storia è troppo lunga e non ci sta tutta: accorciala un po\'.':!certMod()&&!String(bozzaA.storiaCert||'').trim()?'La storia è vuota: se la scrivi qui sopra, compare sul certificato.':''}
 
 /* --- caricamento di fac simile e seconda pagina (PDF o immagine) --- */
 let pdfjsLib=null;
@@ -1934,13 +1944,15 @@ async function leggiPagina(file,pagina){
   finally{doc.destroy()}
 }
 async function certCarica(file,dove){
+  const tema=cert&&cert.mod;
   try{toast('Carico la pagina…');const j=await leggiPagina(file,dove==='pag2'?2:1);if(!j)return;
     let nome='';if(dove==='mod'){nome=(prompt('Che nome diamo a questo fac simile?',file.name.replace(/\.[^.]+$/,''))||'').trim();if(!nome)return}
     const id='f'+uid();await fotoMetti(id,j.img);
-    if(dove==='pag2'){let idp='';if(j.pdf&&file.size<8e6){idp='pdf'+uid();await fotoMetti(idp,j.pdf)}
+    if(dove==='sfondo'){const c=CT();c.sfondi=Object.assign({},c.sfondi,{[tema]:id})}
+    else if(dove==='pag2'){let idp='';if(j.pdf&&file.size<8e6){idp='pdf'+uid();await fotoMetti(idp,j.pdf)}
       Object.assign(CT(),{pag2:id,pag2pdf:idp,pag2n:j.n||1});if(!CT().autore&&j.autore)CT().autore=j.autore}
     else{const im=await certImg(id),m={id:uid(),nome,img:id,campi:campiBase(im&&im.naturalWidth>im.naturalHeight)};CT().modelli.push(m);if(cert){cert.mod=m.id;cert.edit=true;cert.campo='chi'}}
-    fotoPulisci();salva(dove==='pag2'?'Seconda pagina caricata':'Fac simile caricato');render();
+    fotoPulisci();salva({pag2:'Seconda pagina caricata',sfondo:'Sfondo caricato'}[dove]||'Fac simile caricato');render();
   }catch(e){alert('Non riesco a caricare '+file.name+': '+e.message+'.')}
 }
 
@@ -1961,7 +1973,7 @@ async function certPdf(){
   if(cert.regalo&&!cert.da.trim()){alert('Hai segnato che è un regalo: scrivi chi lo fa.');return}
   if(!cert.data){alert('Scegli la data di emissione.');return}
   const d=certDati(),p=await certPrima(null,300/25.4,false);
-  if(p.manca){alert('Il fac simile non è ancora arrivato da Dropbox. Aspetta qualche secondo e riprova.');return}
+  if(p.manca){alert('La prima pagina non è ancora arrivata da Dropbox. Aspetta qualche secondo e riprova.');return}
   if(!p.ok&&!confirm('La storia è troppo lunga e nel certificato viene tagliata. Creo il PDF lo stesso?'))return;
   const pagine=[{jpeg:daBase64(p.cv.toDataURL('image/jpeg',.93)),mw:p.mw,mh:p.mh}];
   if(CT().pag2){const i=await certImg(CT().pag2);if(!i){alert('La seconda pagina non è ancora arrivata da Dropbox. Aspetta qualche secondo e riprova.');return}
@@ -1995,6 +2007,7 @@ el.addEventListener('click',e=>{if(vista!=='animale'||!bozzaA)return;
   if(t.dataset.cmuovi){const c=certMod().campi[cert.campo],[x,y]=t.dataset.cmuovi.split(':').map(Number);c.x+=x*.005;c.y+=y*.005;salva();certRidisegna();return}
   ({chiudi:()=>{cert=null;render()},pdf:certPdf,campi:()=>{cert.edit=!cert.edit;render()},
     'del-mod':()=>{const m=certMod();if(m&&confirm('Eliminare il fac simile “'+m.nome+'”?')){CT().modelli=CT().modelli.filter(x=>x.id!==m.id);cert.mod='';cert.edit=false;fotoPulisci();salva('Fac simile eliminato');render()}},
+    'del-sfondo':()=>{if(confirm('Togliere lo sfondo e tornare ai disegni del programma?')){delete CT().sfondi[cert.mod];fotoPulisci();salva('Sfondo tolto');render()}},
     'del-pag2':()=>{if(confirm('Togliere la seconda pagina da tutti i certificati?')){Object.assign(CT(),{pag2:'',pag2pdf:''});fotoPulisci();salva('Seconda pagina tolta');render()}}})[t.dataset.cact]?.()});}
 
 /* ====== EVENTI ====== */
