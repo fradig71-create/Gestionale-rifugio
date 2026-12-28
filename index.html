@@ -1742,7 +1742,7 @@ function pdfAnimale(){
    Prima pagina: uno dei modelli pronti disegnati qui sotto, oppure un fac simile caricato da lei con sopra solo i dati che cambiano.
    Seconda pagina: caricata una volta, uguale per tutti.
    Fac simili e seconda pagina sono immagini tenute insieme alle foto (browser + cartella foto di Dropbox), mai nel codice.
-   A().cert = {modelli:[{id, nome, img, campi, an}] (an = id dell'animale se il fac simile è solo suo, con nome, foto e storia già stampati), pag2 (immagine), pag2pdf (il PDF originale, se c'è: testo nitido e copiabile), pag2n (numero di pagina nel PDF),
+   A().cert = {modelli:[{id, nome, img, campi, an}] (an = id dell'animale se il fac simile è solo suo, con nome, foto e storia già stampati; strato = l'immagine è trasparente, senza lo sfondo del PDF), pag2 (immagine), pag2pdf (il PDF originale, se c'è: testo nitido e copiabile), pag2n (numero di pagina nel PDF),
    sfondi: {'@natale': id, '@compleanno': id} immagini con i disegni scelti da lei, al posto di quelli disegnati dal programma} */
 let cert=null; // certificato in preparazione
 const CT=()=>A().cert||(A().cert={modelli:[],pag2:'',pag2pdf:'',pag2n:1});
@@ -1771,8 +1771,10 @@ const dataLunga=s=>{if(!s)return'';const[y,m,g]=s.split('-').map(Number);return 
 const certModelli=a=>CT().modelli.filter(m=>!m.an||m.an===a.id);
 /* modello di partenza: prima il fac simile dell'animale, poi quello della grafica scelta nell'adozione. null = nessuna indicazione */
 const certModDa=(grafica,a)=>{const g=norm(grafica),l=[...certModelli(a)].reverse(),suoi=l.filter(m=>m.an),con=x=>g&&norm(x.nome).includes(g),feste=/natale|compleanno/;
-  const m=suoi.find(con)||l.find(con);if(m)return m.id;if(g&&g.includes('compleanno'))return'@compleanno';if(g&&g.includes('natale'))return'@natale';
+  const m=suoi.find(con)||suoi.find(x=>x.strato&&!feste.test(norm(x.nome)))||l.find(con);if(m)return m.id;if(g&&g.includes('compleanno'))return'@compleanno';if(g&&g.includes('natale'))return'@natale';
   const p=suoi.find(x=>!feste.test(norm(x.nome)))||suoi[0];return p?p.id:null};
+/* decorazioni da mettere sul fac simile dell'animale: quelle della grafica scelta, se il fac simile non è già fatto apposta */
+const certFesta=(grafica,mod)=>{const g=norm(grafica),m=CT().modelli.find(x=>x.id===mod),k=g.includes('compleanno')?'compleanno':g.includes('natale')?'natale':'';return k&&!(m&&norm(m.nome).includes(k))?'@'+k:''};
 const certVista=()=>vista==='animale'||vista==='adozione';
 const certAdoz=()=>vista==='adozione'?bozzaD:certAdozioni(bozzaA).find(x=>x.id===cert.adoz);
 const certAdozioni=a=>(DN().adozioni||[]).filter(r=>anIds(r).includes(a.id)&&r.richiedente).sort((x,y)=>(y.data||'').localeCompare(x.data||''));
@@ -1795,6 +1797,7 @@ function boxCert(a){
    ${m?`<label class="chk"><input type="checkbox" data-cx="solo" ${m.an?'checked':''}> Questo fac simile è solo di ${esc(nomeAnimale(a))}: nome, foto e storia sono già stampati</label>
    <p style="margin:0 0 8px"><button class="btn sm" data-cact="campi">${c.edit?'Ho finito di sistemare le scritte':'Sistema la posizione delle scritte'}</button> <button class="btn sm bad" data-cact="del-mod">Elimina questo fac simile</button> <label class="btn sm" style="display:inline-block;color:var(--ink);margin:0">Sostituisci l'immagine<input type="file" accept="application/pdf,image/*" data-cfile="cambia" hidden></label></p>`:''}
    ${!m&&(TEMI_CERT[c.mod]||{}).titolo?`<p style="margin:0 0 8px"><label class="btn sm" style="display:inline-block;color:var(--ink);margin:0">${certSfondo()?'Cambia lo sfondo con i disegni':'Carica lo sfondo con i disegni'}<input type="file" accept="application/pdf,image/*" data-cfile="sfondo" hidden></label>${certSfondo()?' <button class="btn sm bad" data-cact="del-sfondo">Togli lo sfondo</button>':' <span class="muted">Facoltativo: senza, uso i disegni del programma.</span>'}</p>`:''}
+   ${m&&m.strato&&!c.edit?`<label style="max-width:240px">Decorazioni<select data-cx="festa">${[['','Nessuna'],['@compleanno','Compleanno'],['@natale','Natale']].map(([v,t])=>`<option value="${v}" ${v===(c.festa||'')?'selected':''}>${t}</option>`).join('')}</select></label>`:''}
    ${m&&c.edit?`<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:var(--soft)">
     <p style="margin:0 0 8px">Scegli una scritta, poi tocca la pagina qui sotto nel punto dove deve stare il suo centro. Le posizioni restano salvate per questo fac simile.</p>
     <div class="tabs" style="margin-bottom:8px">${CAMPI_CERT.map(([x,t])=>`<button data-ccampo="${x}" class="${x===k?'on':''}">${t}</button>`).join('')}</div>
@@ -1851,6 +1854,7 @@ const TEMI_CERT={
   '@natale':{sf:['#c4232f','#a81826','#7a0f1c'],tit:'#ffd76a',sub:'#fff6e3',nomi:'#b3192a',testo:'#23382e',piede:'#fff6e3',titolo:'BUON NATALE!'}};
 TEMI_CERT['@compleanno+']={...TEMI_CERT['@compleanno'],riq:'#fffaf0'};
 TEMI_CERT['@natale+']={...TEMI_CERT['@natale'],riq:'#ffffff',bordo:'#b3192a',tit:'#a3121f',sub:'#23382e',piede:'#23382e'};
+const sfumatura=(x,W,H,sf)=>{const g=x.createLinearGradient(0,0,W,H);sf.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,W,H)};
 let certLogo=null; // img/logo.png, se c'è
 const logoCert=()=>certLogo||(certLogo=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='img/logo.png'}));
 function rettTondo(x,l,t,w,h,r){x.beginPath();x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath()}
@@ -1898,7 +1902,7 @@ function gruppoFoto(x,u,foto,cx,cy,w,h,bordo){
    Margini di stampa: testi, logo e foto ad almeno 8 mm dal bordo, orme e disegni ad almeno 6; solo sfondo e lucine arrivano al bordo */
 function disegnaPronto(x,u,d,foto,tipo,logo,sfondo){
   const T=TEMI_CERT[sfondo?tipo+'+':tipo]||TEMI_CERT[''],festa=!!T.titolo,natale=tipo==='@natale',mm=n=>n*u,regalo=d.regalo&&d.da,ORMA='rgba(206,62,8,.5)';
-  {const g=x.createLinearGradient(0,0,mm(210),mm(148));T.sf.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,mm(210),mm(148))}
+  sfumatura(x,mm(210),mm(148),T.sf);
   if(sfondo)x.drawImage(sfondo,0,0,mm(210),mm(148));
   else if(natale){ // filo di lucine
     const p=filo(4,1.5,6);disegnaFilo(x,u,p,'#153a29',.5);for(let i=0;i<26;i++){const[a,b,g]=p((i+.5)/26);lucina(x,u,a,b,1.75,LUCI[i%6],g*.5)}
@@ -1953,8 +1957,17 @@ function cancellaZona(x,l,t,w,h,W,H,solo){l=Math.max(0,Math.round(l));t=Math.max
     if(buoni.length<n){const v=b.map(a=>a.slice());let g=0;for(let i=0;i<n;i++){while(g<buoni.length-1&&Math.abs(buoni[g+1]-i)<=Math.abs(buoni[g]-i))g++;for(let k=0;k<3;k++)b[k][i]=buoni.length?v[k][buoni[g]]:med[k]}}});
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(solo&&!solo.some(z=>i+l>=z[0]&&i+l<z[2]&&j+t>=z[1]&&j+t<z[3]))continue;const a=1/(j+1),b=1/(h-j),c=1/(i+1),d=1/(w-i),s=a+b+c+d,o=(j*w+i)*4;for(let k=0;k<3;k++)p[o+k]=(su[k][i]*a+gi[k][i]*b+sx[k][j]*c+dx[k][j]*d)/s}
   x.putImageData(im,l,t)}
-function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit){
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);if(sfondo)x.drawImage(sfondo,...incastra(sfondo.naturalWidth,sfondo.naturalHeight,W,H));
+/* decorazioni dei fac simili personali: i suoi disegni caricati (quelli di Natale specchiati, così il rametto non copre il nome), oppure quelli del programma */
+function decoraPersonale(x,W,H,u,festa,disegni){
+  if(disegni){x.save();if(festa==='@natale'){x.translate(W,0);x.scale(-1,1)}x.drawImage(disegni,0,0,W,H);x.restore();return}
+  if(festa==='@natale'){const n=W/u/210,p=filo(4,1.5,6);x.save();x.scale(n,n);disegnaFilo(x,u,p,'#153a29',.5);for(let i=0;i<26;i++){const[a,b,g]=p((i+.5)/26);lucina(x,u,a,b,1.75,LUCI[i%6],g*.5)}x.restore()}
+  else{const mm=n=>n*u,L=W/u;x.save();x.translate(W/2-mm(73),mm(6.2));x.scale(.657,.657);festone(x,u);x.restore();palloncino(x,u,L-24,19,4,'#5fe3ee','#009fb8',13);palloncino(x,u,L-10.5,24,3.6,'#ff7cc0','#e0157f',11);palloncino(x,u,L-17,18.5,6.3,'#ff7a7a','#e3122b',16)}}
+function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit,festa,disegni){
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.save();
+  if(m.strato){sfumatura(x,W,H,TEMI_CERT[''].sf);
+    if(festa&&!edit){decoraPersonale(x,W,H,u,festa,disegni); // il contenuto si stringe quanto basta per lasciare libera la fascia in alto e l'angolo a destra
+      const[a,b,e,g]=m.strato.map((v,i)=>v*(i%2?H:W)),k=Math.min(1,(W-34*u)/(e-a),(H-28.5*u)/(g-b));x.translate(8*u+Math.min(8*u,(W-16*u-(e-a)*k)/2)-a*k,H-8*u-g*k);x.scale(k,k)}}
+  if(sfondo)x.drawImage(sfondo,...incastra(sfondo.naturalWidth,sfondo.naturalHeight,W,H));
   let sel=null;
   CAMPI_CERT.forEach(([k,nome])=>{const c=m.campi[k];if(!c||!c.on)return;const cx=c.x*W,cy=c.y*H,w=c.w*W;let h;
     if(k==='foto'){h=w*.75;if(foto.length){h=foto.length>1?w:w/Math.min(2.2,Math.max(.5,foto[0].naturalWidth/foto[0].naturalHeight));gruppoFoto(x,u,foto,cx/u,cy/u,w/u,h/u,0)}else if(edit){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(cx-w/2,cy-h/2,w,h)}}
@@ -1962,20 +1975,21 @@ function disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit){
       const piu=k==='storia'||k==='frase';let righe=piu&&t?aCapo(x,t,w):[t];
       if(k==='frase'&&t){const max=c.h*H;while(px>u*2&&(righe.length*px*1.22>max||righe.some(r=>x.measureText(r).width>w))){px*=.96;x.font=fontCert(c.f,px);righe=aCapo(x,t,w)}}
       h=piu?Math.max(1,righe.length)*px*1.22:px*1.35;const hc=k==='frase'?Math.max(h,c.h*H):h;
-      if(c.copri)cancellaZona(x,cx-w/2,cy-hc/2,w,hc,W,H);
+      if(c.copri&&!m.strato)cancellaZona(x,cx-w/2,cy-hc/2,w,hc,W,H);
       if(piu){x.font=fontCert(c.f,px);x.fillStyle=c.col;x.textAlign=c.al||'center';righe.forEach((r,i)=>x.fillText(r,c.al==='left'?cx-w/2:cx,cy-h/2+px*(.88+i*1.22)))}
       else if(t)rigaCert(x,t,cx,cy+px*.3,c.f,px,w,c.col)}
     if(edit&&k===cert.campo)sel=[cx-w/2,cy-(k==='frase'?c.h*H:h)/2,w,k==='frase'?c.h*H:h]});
   if(sel){x.save();x.strokeStyle='#2b5d9a';x.lineWidth=u*.5;x.setLineDash([u*2,u*1.4]);x.strokeRect(...sel);x.restore()}
+  x.restore();
 }
 const certDati=()=>({saluto:cert.saluto||'',chi:cert.chi.trim(),regalo:cert.regalo,da:cert.regalo?cert.da.trim():'',animale:nomeAnimale(bozzaA),storia:String(bozzaA.storiaCert||'').trim(),data:dataLunga(cert.data),durata:cert.durata?'Durata dell\'adozione: '+cert.durata[0].toLowerCase()+cert.durata.slice(1):'',specie:String(bozzaA.specie||'').trim(),eta:morto(bozzaA)?'':etaAttuale(bozzaA)});
 /* disegna la prima pagina su un canvas, u = pixel per mm */
 async function certPrima(cv,u,edit){
-  const m=certMod(),d=certDati(),[foto,sfondo,logo]=await Promise.all([Promise.all(cert.foto.map(certImg)).then(l=>l.filter(Boolean)),m?certImg(m.img):null,m?null:logoCert()]),disegni=m?null:await certImg(certSfondo());
+  const m=certMod(),d=certDati(),[foto,sfondo,logo]=await Promise.all([Promise.all(cert.foto.map(certImg)).then(l=>l.filter(Boolean)),m?certImg(m.img):null,m?null:logoCert()]),festa=m&&m.strato&&cert.festa||'',disegni=m?festa?await certImg((CT().sfondi||{})[festa]):null:await certImg(certSfondo());
   await certFont(Object.values(d).join('')+'Certificato');
   const[mw,mh]=misureA5(sfondo),W=Math.round(mw*u),H=Math.round(mh*u);
   const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d',{willReadFrequently:!!m});
-  const ok=m?(disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit),true):disegnaPronto(x,u,d,foto,cert.mod,logo,disegni);
+  const ok=m?(disegnaFacsimile(x,W,H,u,m,d,sfondo,foto,edit,festa,disegni),true):disegnaPronto(x,u,d,foto,cert.mod,logo,disegni);
   if(cv){cv.width=W;cv.height=H;cv.getContext('2d').drawImage(t,0,0)}
   return{cv:t,mw,mh,ok,manca:m?!sfondo:!!certSfondo()&&!disegni};
 }
@@ -1988,7 +2002,22 @@ async function certDisegna(){if(!cert||!bozzaA)return;const g=++certGiro;const r
 /* --- caricamento di fac simile e seconda pagina (PDF o immagine) --- */
 let pdfjsLib=null;
 function certJpeg(src,w,h){const k=Math.min(1,2480/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9)}
-async function leggiPagina(file,pagina){
+/* disegna una pagina PDF senza lo sfondo: durante il disegno salta i rettangoli e le immagini che coprono tutta la pagina.
+   Restituisce un canvas trasparente, oppure null se lo sfondo non si riesce a separare */
+async function pdfSenzaSfondo(p,vp){const c=document.createElement('canvas'),W=c.width=Math.round(vp.width),H=c.height=Math.round(vp.height),P=CanvasRenderingContext2D.prototype,orig={},stato=new WeakMap();
+  const punti=[[.02,.02],[.98,.02],[.02,.98],[.98,.98],[.5,.5]].map(([a,b])=>[a*W,b*H]),grande=x=>x.canvas.width===W&&x.canvas.height===H,st=x=>{let k=stato.get(x);if(!k)stato.set(x,k=[false]);return k};
+  const copre=(x,a)=>{const pr=a[0]instanceof Path2D?[a[0]]:[],reg=a.find(k=>typeof k==='string');return punti.every(([i,j])=>reg?x.isPointInPath(...pr,i,j,reg):x.isPointInPath(...pr,i,j))};
+  const dentro=(x,l,t,w,h)=>{const m=x.getTransform().inverse();return punti.every(([i,j])=>{const q=m.transformPoint({x:i,y:j});return q.x>=Math.min(l,l+w)&&q.x<=Math.max(l,l+w)&&q.y>=Math.min(t,t+h)&&q.y<=Math.max(t,t+h)})};
+  const nuovi={save(o){const k=st(this);k.push(k[k.length-1]);return o.call(this)},restore(o){const k=st(this);if(k.length>1)k.pop();return o.call(this)},
+    clip(o,...a){if(grande(this)&&!copre(this,a)){const k=st(this);k[k.length-1]=true}return o.apply(this,a)},
+    fill(o,...a){if(grande(this)&&!st(this).at(-1)&&copre(this,a))return;return o.apply(this,a)},
+    fillRect(o,...a){if(grande(this)&&!st(this).at(-1)&&dentro(this,...a))return;return o.apply(this,a)},
+    drawImage(o,...a){if(a.length>=5&&grande(this)&&!st(this).at(-1)&&dentro(this,...a.slice(-4)))return;return o.apply(this,a)}};
+  for(const k in nuovi){orig[k]=P[k];P[k]=function(...a){return nuovi[k].call(this,orig[k],...a)}}
+  try{await p.render({canvasContext:c.getContext('2d',{willReadFrequently:true}),viewport:vp,background:'rgba(0,0,0,0)'}).promise}finally{for(const k in orig)P[k]=orig[k]}
+  const x=c.getContext('2d'),d=x.getImageData(0,0,W,H).data;let v=0,n=0;for(let i=3;i<d.length;i+=4*37){n++;if(d[i]<20)v++}
+  return v/n>.15?c:null}
+async function leggiPagina(file,pagina,strato){
   if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){
     const u=URL.createObjectURL(file);try{const i=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('formato non leggibile, prova con PDF, JPG o PNG'));i.src=u});return{img:certJpeg(i,i.naturalWidth,i.naturalHeight)}}finally{URL.revokeObjectURL(u)}}
   if(suFile)throw new Error('i PDF si possono caricare solo dalla versione online del gestionale. Da qui puoi caricare un\'immagine JPG o PNG');
@@ -1999,7 +2028,8 @@ async function leggiPagina(file,pagina){
     const p=await doc.getPage(n),v1=p.getViewport({scale:1}),vp=p.getViewport({scale:2480/Math.max(v1.width,v1.height)});
     const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await p.render({canvasContext:c.getContext('2d'),viewport:vp,background:'#fff'}).promise;
     let righe=[];try{righe=righePdf((await p.getTextContent()).items,vp)}catch(e){}
-    return{img:certJpeg(c,c.width,c.height),pdf,n,righe}}
+    let nudo=null;if(strato)try{nudo=await pdfSenzaSfondo(p,vp)}catch(e){}
+    return{img:certJpeg(c,c.width,c.height),pdf,n,righe,nudo}}
   finally{doc.destroy()}
 }
 /* righe di testo di una pagina PDF, in frazioni della pagina: {t, f (carattere), x0, x1, y (linea di base), s (altezza)} */
@@ -2020,7 +2050,7 @@ function trovaScritte(righe,animale){
     const col=altre.filter(incrocia),acc=altre.filter(r=>r.y>t&&r.y-r.s*.8<b&&!incrocia(r));
     const min=Math.max(Math.min(x0,...col.map(r=>r.x0)),...acc.filter(r=>r.x1<=x0).map(r=>r.x1+.01)),max=Math.min(Math.max(x1,...col.map(r=>r.x1)),...acc.filter(r=>r.x0>=x1).map(r=>r.x0-.01));
     return{l,x0,x1,t,b,min,max,s}};
-  const out={cancella:[]},campo=(z,sin)=>{let x,w;if(sin){w=z.max-z.x0;x=z.x0+w/2}else{x=(z.x0+z.x1)/2;w=2*Math.max((z.x1-z.x0)/2,Math.min(x-z.min,z.max-x))}out.cancella.push([Math.max(0,z.x0-z.s*.35),z.t,Math.min(1,z.x1-z.x0+z.s*.7),z.b-z.t,z.l.map((r,i,a)=>[r.x0-r.s*.35,i?r.y-r.s*1.05:0,r.x1+r.s*.35,i<a.length-1?r.y+r.s*.55:1])]);return{x,y:(z.t+z.b)/2,w,h:z.b-z.t}};
+  const out={cancella:[],righe:[...(frase||[]),...(tit?[tit]:[])]},campo=(z,sin)=>{let x,w;if(sin){w=z.max-z.x0;x=z.x0+w/2}else{x=(z.x0+z.x1)/2;w=2*Math.max((z.x1-z.x0)/2,Math.min(x-z.min,z.max-x))}out.cancella.push([Math.max(0,z.x0-z.s*.35),z.t,Math.min(1,z.x1-z.x0+z.s*.7),z.b-z.t,z.l.map((r,i,a)=>[r.x0-r.s*.35,i?r.y-r.s*1.05:0,r.x1+r.s*.35,i<a.length-1?r.y+r.s*.55:1])]);return{x,y:(z.t+z.b)/2,w,h:z.b-z.t}};
   if(frase){const z=zona(frase),diff=g=>{const v=frase.map(g);return Math.max(...v)-Math.min(...v)},sin=frase.length>1&&diff(r=>r.x0)<diff(r=>(r.x0+r.x1)/2);
     out.frase={...campo(z,sin),s:z.s,al:sin?'left':'center'};
     if(!norm(frase.map(r=>r.t).join(' ')).includes(norm(animale)))Object.assign(out.frase,{regalo:FRASI_CERT.regalo.replace(' [animale]!',''),solo:FRASI_CERT.solo.replace(' [animale]!','')})}
@@ -2037,8 +2067,35 @@ function postoData(x,W,H,righe,mm,s){const w=.2,h=s*1.3/mm,firme=righe.filter(r=
   const voto=([cx,cy])=>{const l=Math.max(0,Math.round((cx-w/2)*W)),t=Math.max(0,Math.round((cy-h/2)*H)),a=Math.min(W-l,Math.round(w*W)),b=Math.min(H-t,Math.round(h*H)),p=x.getImageData(l,t,a,b).data;let q=0,z=0,n=0;for(let i=0;i<p.length;i+=28){const v=p[i]+p[i+1]+p[i+2];q+=v;z+=v*v;n++}return Math.sqrt(z/n-(q/n)**2)};
   const v=prove.map(voto),i=v.findIndex(k=>k<60),k=i>=0?i:v.indexOf(Math.min(...v)),g=[...righe].sort((a,b)=>b.t.length-a.t.length)[0],col=g?coloreScritta(x,Math.round(g.x0*W),Math.round((g.y-g.s*.8)*H),Math.round((g.x1-g.x0)*W),Math.round(g.s*H)):'#1d2b45'; // stesso colore della storia
   return{on:true,x:prove[k][0],y:prove[k][1],w:.4,s,f:'tondo',col}}
+/* colori dei fac simili personali: nome dell'animale e titolo */
+const COL_PERS={nome:'#0b7a34',titolo:'#c4122f'};
+/* cambia colore alle lettere di una riga su sfondo trasparente, senza toccare i disegni vicini di altri colori */
+function ricolora(x,W,H,r,col,righe){const fondo=Math.min(r.y+r.s,...righe.filter(q=>q!==r&&q.y>r.y+r.s*.3&&q.x1>r.x0&&q.x0<r.x1).map(q=>q.y-q.s*.85)); // certi caratteri scendono molto sotto la riga
+  const l=Math.max(0,Math.round((r.x0-r.s*.1)*W)),t=Math.max(0,Math.round((r.y-r.s*1.05)*H)),w=Math.min(W-l,Math.round((r.x1-r.x0+r.s*.2)*W)),h=Math.min(H-t,Math.round(fondo*H)-t),im=x.getImageData(l,t,w,h),p=im.data,n=coloreStrato(p),c=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16));if(!n)return;
+  /* stessa tinta se il colore è vivo (così prende anche le scritte sfumate), altrimenti colore simile */
+  const tinta=(r,g,b)=>{const M=Math.max(r,g,b),d=M-Math.min(r,g,b);return d<40?-1:(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60},tn=tinta(...n);
+  const uguale=(a,b,d,k)=>{const z=tn<0?-1:tinta(a,b,d),g=Math.abs(z-tn);return z>=0&&Math.min(g,360-g)<28||Math.abs(a-n[0])+Math.abs(b-n[1])+Math.abs(d-n[2])<(k<128?200:90)};
+  /* sotto la riga salto tutto quello che continua oltre la zona: è una foto o un disegno, non una lettera */
+  const via=new Uint8Array(w*h),coda=[],vedi=k=>{if(!via[k]&&p[k*4+3]>30){via[k]=1;coda.push(k)}},base=Math.round((r.y+r.s*.45)*H)-t;for(let i=0;i<w;i++)vedi((h-1)*w+i);
+  while(coda.length){const k=coda.pop(),i=k%w;if(i)vedi(k-1);if(i<w-1)vedi(k+1);if(k>=w)vedi(k-w);if(k<w*(h-1))vedi(k+w)}
+  for(let i=0;i<p.length;i+=4)if(p[i+3]&&!(via[i/4]&&i/4>=base*w)&&uguale(p[i],p[i+1],p[i+2],p[i+3])){p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2]}x.putImageData(im,l,t)}
+/* colore pieno più comune */
+function coloreStrato(p){const n={};for(let i=0;i<p.length;i+=4)if(p[i+3]>240){const k=(p[i]>>4)+','+(p[i+1]>>4)+','+(p[i+2]>>4),o=n[k]||(n[k]=[0,0,0,0]);o[0]++;o[1]+=p[i];o[2]+=p[i+1];o[3]+=p[i+2]}const o=Object.values(n).sort((a,b)=>b[0]-a[0])[0];return o&&[1,2,3].map(i=>Math.round(o[i]/o[0]))}
+/* fac simile di un animale separato dal suo sfondo: colori dell'Arca, via le scritte che cambiano ogni volta */
+function preparaStrato(j,animale,q){const c=j.nudo,W=c.width,H=c.height,x=c.getContext('2d',{willReadFrequently:true}),mm=W>H?148:210,campi={},hex=v=>v&&'#'+v.map(k=>k.toString(16).padStart(2,'0')).join('');
+  const righe=j.righe.filter(r=>!(q.righe||[]).includes(r));
+  ['frase','titolo'].filter(k=>q[k]).forEach((k,n)=>{const[l,t,w,h,z]=q.cancella[n];campi[k]={...q[k],on:true,s:Math.round(q[k].s*mm*10)/10,col:k==='titolo'?COL_PERS.titolo:hex(coloreStrato(x.getImageData(Math.round(l*W),Math.round(t*H),Math.round(w*W),Math.round(h*H)).data))||'#1d2b45'};
+    z.forEach(v=>{const a=Math.max(l,v[0]),b=Math.max(t,v[1]);x.clearRect(a*W,b*H,(Math.min(l+w,v[2])-a)*W,(Math.min(t+h,v[3])-b)*H)})});
+  righe.filter(r=>norm(r.t).replace(/[^a-z0-9 ]/g,'').trim()===norm(animale)).forEach(r=>ricolora(x,W,H,r,COL_PERS.nome,j.righe));
+  righe.filter(r=>/adozione a distanza/i.test(r.t)&&r.t.length<45&&r.y<.3).forEach(r=>ricolora(x,W,H,r,COL_PERS.titolo,j.righe));
+  /* lo spazio per la data si cerca sul risultato finale, con lo sfondo sotto */
+  const f=document.createElement('canvas');f.width=W;f.height=H;const y=f.getContext('2d',{willReadFrequently:true});sfumatura(y,W,H,TEMI_CERT[''].sf);y.drawImage(c,0,0);campi.data=postoData(y,W,H,j.righe,mm,4);if(campi.data.on)campi.data.col='#1d2b45';
+  /* zona occupata, in frazioni: serve a far posto alle decorazioni */
+  const d=x.getImageData(0,0,W,H).data;let a=W,b=H,e=0,g=0;for(let i=0;i<H;i+=3)for(let k=0;k<W;k+=3)if(d[(i*W+k)*4+3]>30){if(k<a)a=k;if(k>e)e=k;if(i<b)b=i;if(i>g)g=i}
+  for(const k of['frase','titolo'])if(campi[k])b=Math.min(b,(campi[k].y-(campi[k].h||.06)/2)*H);
+  return{img:c.toDataURL('image/webp',.93),campi,strato:[a/W,b/H,e/W,g/H]}}
 /* toglie dal fac simile le scritte che poi mette il programma; restituisce l'immagine pulita e i campi già posizionati */
-async function preparaPersonale(j,animale){const q=j.righe&&trovaScritte(j.righe,animale)||{cancella:[]};
+async function preparaPersonale(j,animale){const q=j.righe&&trovaScritte(j.righe,animale)||{cancella:[]};if(j.nudo)return preparaStrato(j,animale,q);
   const i=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=j.img}),c=document.createElement('canvas'),W=c.width=i.naturalWidth,H=c.height=i.naturalHeight,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);
   const mm=misureA5(i)[1],z=q.cancella.map(([l,t,w,h])=>[Math.round(l*W),Math.round(t*H),Math.min(W-Math.round(l*W),Math.round(w*W)),Math.round(h*H)]),campi={};
   ['frase','titolo'].filter(k=>q[k]).forEach((k,n)=>{campi[k]={...q[k],on:true,s:Math.round(q[k].s*mm*10)/10,col:coloreScritta(x,...z[n])}});
@@ -2047,15 +2104,15 @@ async function preparaPersonale(j,animale){const q=j.righe&&trovaScritte(j.righe
 const certInCarico=new Set(); // immagini non ancora agganciate: se se ne caricano due insieme, la pulizia della prima non deve togliere la seconda
 async function certCarica(file,dove){
   const tema=cert&&cert.mod,miei=[],prendi=p=>{const id=p+uid();miei.push(id);certInCarico.add(id);return id};
-  try{toast('Carico la pagina…');const j=await leggiPagina(file,dove==='pag2'?2:1);if(!j)return;
+  try{toast('Carico la pagina…');const j=await leggiPagina(file,dove==='pag2'?2:1,dove==='mod'||dove==='cambia');if(!j)return;
     let nome='';if(dove==='mod'){nome=(prompt('Che nome diamo a questo fac simile?',file.name.replace(/\.[^.]+$/,''))||'').trim();if(!nome)return}
     const scelto=dove==='cambia'&&CT().modelli.find(x=>x.id===tema),suo=scelto?!!scelto.an:dove==='mod'&&cert&&bozzaA&&confirm('È un fac simile solo di '+nomeAnimale(bozzaA)+', con il nome, le foto e la storia già stampati?\n\nOK = solo suo, io aggiungo la frase con i nomi.\nAnnulla = vale per tutti gli animali.'),an=suo&&bozzaA,pr=an?await preparaPersonale(j,nomeAnimale(an)):null;
     const id=prendi('f');await fotoMetti(id,pr?pr.img:j.img);
     if(dove==='sfondo'){const c=CT();c.sfondi=Object.assign({},c.sfondi,{[tema]:id})}
-    else if(dove==='cambia'){const m=CT().modelli.find(x=>x.id===tema);if(m){m.img=id;if(pr)for(const k in pr.campi)Object.assign(certMod().campi[k],pr.campi[k])}}
+    else if(dove==='cambia'){const m=CT().modelli.find(x=>x.id===tema);if(m){m.img=id;delete m.strato;if(pr&&pr.strato)m.strato=pr.strato;if(pr)for(const k in pr.campi)Object.assign(certMod().campi[k],pr.campi[k])}}
     else if(dove==='pag2'){let idp='';if(j.pdf&&file.size<8e6){idp=prendi('pdf');await fotoMetti(idp,j.pdf)}
       Object.assign(CT(),{pag2:id,pag2pdf:idp,pag2n:j.n||1});}
-    else{const im=await certImg(id),m={id:uid(),nome,img:id,campi:campiBase(im&&im.naturalWidth>im.naturalHeight)};CT().modelli.push(m);if(an){m.an=an.id;m.campi.frase=fraseBase(true);m.campi.titolo=titoloBase();soloFrase(m);if(pr)for(const k in pr.campi)Object.assign(m.campi[k],pr.campi[k])}
+    else{const im=await certImg(id),m={id:uid(),nome,img:id,campi:campiBase(im&&im.naturalWidth>im.naturalHeight)};CT().modelli.push(m);if(an){m.an=an.id;m.campi.frase=fraseBase(true);m.campi.titolo=titoloBase();soloFrase(m);if(pr&&pr.strato)m.strato=pr.strato;if(pr)for(const k in pr.campi)Object.assign(m.campi[k],pr.campi[k])}
       if(cert){cert.mod=m.id;cert.edit=!(pr&&pr.campi.frase);cert.campo=m.an?'frase':'chi'}}
     miei.forEach(k=>certInCarico.delete(k));fotoPulisci();salva({pag2:'Seconda pagina caricata',sfondo:'Sfondo caricato',cambia:'Immagine sostituita'}[dove]||'Fac simile caricato');render();
   }catch(e){alert('Non riesco a caricare '+file.name+': '+e.message+'.')}finally{miei.forEach(k=>certInCarico.delete(k))}
@@ -2099,9 +2156,10 @@ el.addEventListener('change',e=>{const t=e.target;if(!certVista()||!cert)return;
   if(t.dataset.cfile){const f=t.files[0];t.value='';if(f)certCarica(f,t.dataset.cfile);return}
   if(t.dataset.cx==='regalo'){cert.regalo=t.checked;const r=certAdoz(); // chi ha fatto la richiesta, se è un regalo, di solito è chi regala
     if(r&&t.checked&&cert.chi===r.richiedente&&!cert.da){cert.da=cert.chi;cert.chi=''}render();return}
-  if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;cert.durata=r.durata||'';const m=certModDa(r.grafica,bozzaA);if(m!==null){cert.mod=m;cert.edit=false}}render();return}
+  if(t.dataset.cx==='adoz'){cert.adoz=t.value;const r=certAdozioni(bozzaA).find(x=>x.id===t.value);if(r){cert[cert.regalo?'da':'chi']=r.richiedente;cert.durata=r.durata||'';const m=certModDa(r.grafica,bozzaA);if(m!==null){cert.mod=m;cert.edit=false}cert.festa=certFesta(r.grafica,cert.mod)}render();return}
   if(t.dataset.cx==='storia'){const an=animaleById(bozzaA.id);if(an){an.storiaCert=t.value;salva('Storia salvata nella scheda di '+nomeAnimale(an))}return}
   if(t.dataset.cx==='durata'){cert.durata=t.value;certRidisegna();return}
+  if(t.dataset.cx==='festa'){cert.festa=t.value;certRidisegna();return}
   if(t.dataset.cx==='saluto'){cert.saluto=t.value;certRidisegna();return}
   if(t.dataset.cx==='solo'){const m=certMod();if(t.checked){m.an=bozzaA.id;soloFrase(m);cert.edit=true;cert.campo='frase'}else delete m.an;salva();render();return}
   if(t.dataset.cx==='mod'){cert.mod=t.value;cert.edit=false;render();return}
@@ -2111,7 +2169,7 @@ el.addEventListener('click',e=>{if(!certVista()||vista==='animale'&&!bozzaA)retu
   const t=e.target.closest('[data-cact],[data-cfoto],[data-ccampo],[data-cmuovi]');if(!t)return;
   if(t.dataset.cact==='apri'){const id=t.dataset.can;if(id){const an=animaleById(id);if(!an)return;bozzaA=Object.assign(schedaVuota(),JSON.parse(JSON.stringify(an)))}
     const f=(bozzaA.foto||[]).find(x=>FOTO[x.id]),m=CT().modelli.filter(x=>!x.an),gm=certModDa(id?bozzaD.grafica:'',bozzaA);
-    cert={saluto:'',durata:id?bozzaD.durata||'':'',adoz:id?bozzaD.id:'',chi:id?bozzaD.richiedente.trim():'',regalo:false,da:'',data:oggi(),foto:f?[f.id]:[],mod:gm!==null?gm:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};
+    cert={saluto:'',durata:id?bozzaD.durata||'':'',adoz:id?bozzaD.id:'',chi:id?bozzaD.richiedente.trim():'',regalo:false,da:'',data:oggi(),foto:f?[f.id]:[],mod:gm!==null?gm:m.length?m[m.length-1].id:'',edit:false,campo:'chi'};cert.festa=certFesta(id?bozzaD.grafica:'',cert.mod);
     render();document.getElementById('certBox').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(!cert)return;
   if(t.dataset.cfoto){const f=t.dataset.cfoto,l=cert.foto;if(l.includes(f))cert.foto=l.filter(k=>k!==f);else if(l.length<MAX_FOTO_CERT)l.push(f);else{alert('Puoi mettere al massimo '+MAX_FOTO_CERT+' foto: tocca una di quelle scelte per toglierla.');return}render();return}
