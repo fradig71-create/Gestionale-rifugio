@@ -575,7 +575,7 @@ function aggiungiAElenco(lista,label){
 
 /* ====== NAVIGAZIONE ====== */
 let vista='home',param=null,filtro='aperti',cerca='',oDal='',oAl='',oAcq='',oGad='';
-function go(v,p){cert=null;if(vista==='adozione')bozzaA=null;vista=v;param=p??null;if(v==='animale'){bozzaA=null;cert=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}if(v==='ordmag'){bozzaM=null;dirty=false}if(v==='adozione'){bozzaD=null;dirty=false}if(v==='vdirette')vdF=null;render();window.scrollTo(0,0)}
+function go(v,p){cert=null;if(vista==='adozione')bozzaA=null;vista=v;param=p??null;if(v==='animale'){bozzaA=null;cert=null;dirty=false;multi=null;gruppoIds=new Set();gruppoAperto=false;gruppoProv=true}if(v==='evento'){bozzaE=null;dirty=false}if(v==='ordine'){bozza=null;dirty=false}if(v==='ordmag'){bozzaM=null;dirty=false}if(v==='adozione'){bozzaD=null;dirty=false}if(v==='vdirette')vdF=null;if(v==='inventario'){cvF=null;cvE=null}render();window.scrollTo(0,0)}
 function render(){
   document.querySelectorAll('aside [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===vista||(vista==='ordine'&&b.dataset.nav==='ordini')||(vista==='acquirente'&&b.dataset.nav==='acquirenti')||(vista==='ordmag'&&b.dataset.nav==='magazzino')||(vista==='animale'&&b.dataset.nav==='animali')||(vista==='adozione'&&b.dataset.nav==='adozioni')||(vista==='evento'&&bozzaE&&b.dataset.nav===(bozzaE.kind==='workday'?'workday':'eventi'))));
   document.body.classList.toggle('home',vista==='home');
@@ -587,9 +587,9 @@ function render(){
   if(LETTURA)lettUI();
 }
 /* sola lettura: restano attivi solo ricerche, filtri, scelte dei PDF e navigazione */
-const LETT_ID=new Set(['cerca','cercaA','cercaAn','cercaI','cDal','cAl','cCat','vDal','vAl','vPagati','vdDal','vdAl','vdEv','fpForn','fpCosto','fpgForn','fpgSolo','sTipo','sSpecie','sAl','oDal','oAl','oAcq','oGad','fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl','piMov','dnDal','dnAl','dnRep','cercaDn','evDal','evAl']);
+const LETT_ID=new Set(['cerca','cercaA','cercaAn','cercaI','cDal','cAl','cCat','vDal','vAl','vPagati','vdDal','vdAl','vdEv','fpForn','fpCosto','fpgForn','fpgSolo','sTipo','sSpecie','sAl','oDal','oAl','oAcq','oGad','fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl','piMov','piCv','dnDal','dnAl','dnRep','cercaDn','evDal','evAl']);
 const lettCampoOk=el=>el.type==='search'&&el.id!=='cercaAcq'||LETT_ID.has(el.id)||!!el.closest('#pdfInv,#colAn,#repDon')||'pi' in el.dataset||'pitutti' in el.dataset||'picol' in el.dataset;
-const lettBtnOk=b=>{const d=b.dataset;if(d.adoz)return true;if(d.dact)return /^pdf-/.test(d.dact);if(d.act)return /^pdf-/.test(d.act)||['dbx-login','dbx-controlla','dbx-scollega','esporta','ev-passati','ev-dettaglio','o-azzera','pdf-col-tutte'].includes(d.act);
+const lettBtnOk=b=>{const d=b.dataset;if(d.adoz||d.cvact==='cv-chiusi')return true;if(d.dact)return /^pdf-/.test(d.dact);if(d.act)return /^pdf-/.test(d.act)||['dbx-login','dbx-controlla','dbx-scollega','esporta','ev-passati','ev-dettaglio','o-azzera','pdf-col-tutte'].includes(d.act);
   return !!(d.nav2||d.evper||d.open||d.acqopen||d.animale||d.evento||d.ordmag||d.filtro||d.homefiltro||d.fpgapri!==undefined||d.ftapri||d.fropen||d.fotoapri||d.specie!==undefined||d.copia!==undefined||d.pdfforn!==undefined)};
 function lettUI(){document.body.classList.add('lettura');
   document.querySelectorAll('#app input,#app select,#app textarea').forEach(el=>{if(!lettCampoOk(el)){el.disabled=true;el.title='Sola lettura'}});
@@ -598,7 +598,7 @@ if(LETTURA){
   document.addEventListener('click',e=>{const b=e.target.closest('#app button,#app tr[data-invedit],#app label.btn');if(b&&(b.tagName!=='BUTTON'||!lettBtnOk(b))){e.preventDefault();e.stopPropagation();toast('Sola lettura: qui non si può modificare')}},true);
 }
 /* colore per sezione nelle schermate di inserimento: striscia a sinistra e titolo colorato */
-const COLORI_SEZ=[['cibo','#2f9a5c','🥕'],['acqua','#2b6fb3','💧'],['veterinar','#d0453a','🩺'],['manutenz','#a0662b','🔧'],['altro','#6f6a60','📦'],['principali','#e8771a','🐾'],['foto','#d9487a','📷'],['caratter','#7b5cc4','💛'],['salute','#d0453a','❤️'],['prelievi','#5b6fd1','🧪'],['vaccini','#2f9a5c','💉'],['antiparass','#1f9aa0','🛡️'],['terapie','#c0392b','💊'],['castraz','#a0662b','✂️'],['decesso','#6f6a60','🕊️'],['acquirente','#2b6fb3','👤'],['ordinato','#e8771a','🛍️'],['gadget','#e8771a','🛍️'],['consegna','#1f9aa0','🚚'],['pagament','#2f9a5c','💶'],['fornitore','#7b5cc4','📦'],['partecipant','#2b6fb3','👥'],['menù','#2f9a5c','🍝'],['cucina','#2f9a5c','🍝'],['ordini','#e8771a','🛍️'],['evento','#e8771a','🍽️'],['incasso','#2f9a5c','💶'],['note','#a0662b','📝'],['specie','#2f9a5c','🐐'],['provenienz','#a0662b','🧭'],['colori','#d9487a','🎨'],['fantasie','#7b5cc4','✨'],['taglie','#1f9aa0','📏'],['spedi','#1f9aa0','🚚'],['dropbox','#2b6fb3','☁️'],['backup','#5b6fd1','💾'],['riepilogo','#6f6a60','📊'],['carico','#1f9aa0','📥'],['scarico','#d0453a','📤']];
+const COLORI_SEZ=[['conto vendita','#7b5cc4','🏪'],['cibo','#2f9a5c','🥕'],['acqua','#2b6fb3','💧'],['veterinar','#d0453a','🩺'],['manutenz','#a0662b','🔧'],['altro','#6f6a60','📦'],['principali','#e8771a','🐾'],['foto','#d9487a','📷'],['caratter','#7b5cc4','💛'],['salute','#d0453a','❤️'],['prelievi','#5b6fd1','🧪'],['vaccini','#2f9a5c','💉'],['antiparass','#1f9aa0','🛡️'],['terapie','#c0392b','💊'],['castraz','#a0662b','✂️'],['decesso','#6f6a60','🕊️'],['acquirente','#2b6fb3','👤'],['ordinato','#e8771a','🛍️'],['gadget','#e8771a','🛍️'],['consegna','#1f9aa0','🚚'],['pagament','#2f9a5c','💶'],['fornitore','#7b5cc4','📦'],['partecipant','#2b6fb3','👥'],['menù','#2f9a5c','🍝'],['cucina','#2f9a5c','🍝'],['ordini','#e8771a','🛍️'],['evento','#e8771a','🍽️'],['incasso','#2f9a5c','💶'],['note','#a0662b','📝'],['specie','#2f9a5c','🐐'],['provenienz','#a0662b','🧭'],['colori','#d9487a','🎨'],['fantasie','#7b5cc4','✨'],['taglie','#1f9aa0','📏'],['spedi','#1f9aa0','🚚'],['dropbox','#2b6fb3','☁️'],['backup','#5b6fd1','💾'],['riepilogo','#6f6a60','📊'],['carico','#1f9aa0','📥'],['scarico','#d0453a','📤']];
 const mixHex=(c,w,k)=>'#'+[1,3,5].map(i=>{const a=parseInt(c.substr(i,2),16),b=parseInt(w.substr(i,2),16);return Math.round(a*k+b*(1-k)).toString(16).padStart(2,'0')}).join('');
 /* nome dell'animale in un riquadro colorato, un colore per specie */
 const COL_SPECIE={Capra:'#e8771a',Pecora:'#2b6fb3',Maiale:'#d9487a',Mucca:'#7b5cc4',Oca:'#1f9aa0',Anatra:'#1f9aa0',Gallo:'#c0392b',Gallina:'#c0392b',Coniglio:'#a0662b',Asino:'#6f6a60',Cane:'#2f9a5c',Gatto:'#5b6fd1'};
@@ -1273,7 +1273,7 @@ function vCatalogo(){
 
 
 /* ====== INVENTARIO ====== */
-/* giacenza = carichi in inventario - articoli usciti con gli ordini (solo ordini con merce presente in sede) */
+/* giacenza = carichi in inventario - articoli usciti con gli ordini (solo ordini con merce presente in sede) - pezzi ancora fuori in conto vendita */
 const kTg=t=>String(t||'').trim().toUpperCase();
 function uscite(){
   const g=G(),out=[];
@@ -1283,14 +1283,15 @@ function uscite(){
     if(!d)return;
     o.righe.forEach(r=>{if(r.gadgetId)out.push({gadgetId:r.gadgetId,taglia:r.taglia||'',qta:+r.qta||1,data:d,ordineId:o.id,acqId:o.acqId,come:o.daSpedire?'Spedito':'Consegnato a mano'})});
   });
-  (g.venditeDir||[]).forEach(v=>{if(v.gadgetId)out.push({gadgetId:v.gadgetId,taglia:v.taglia||'',qta:+v.qta||1,data:v.data,vdId:v.id,chi:vdEvTesto(v),come:'Vendita diretta'+(v.pagamento?' ('+v.pagamento+')':'')})});
+  (g.venditeDir||[]).forEach(v=>{if(v.gadgetId)out.push({gadgetId:v.gadgetId,taglia:v.taglia||'',qta:+v.qta||1,data:v.data,vdId:v.id,chi:vdEvTesto(v),come:(v.cvId?'Venduto in conto vendita':'Vendita diretta')+(v.pagamento?' ('+v.pagamento+')':'')})});
   return out;
 }
 function giacenze(filtroFn){
   const m={};const k=(id,tg)=>id+'|'+kTg(tg);
-  G().inventario.filter(v=>!filtroFn||filtroFn(v)).forEach(v=>{const x=m[k(v.gadgetId,v.taglia)]=m[k(v.gadgetId,v.taglia)]||{gadgetId:v.gadgetId,taglia:kTg(v.taglia),car:0,usc:0};if(v.mov==='scarico')x.usc+=+v.qta||0;else x.car+=+v.qta||0});
-  uscite().filter(v=>!filtroFn||filtroFn(v)).forEach(v=>{const x=m[k(v.gadgetId,v.taglia)]=m[k(v.gadgetId,v.taglia)]||{gadgetId:v.gadgetId,taglia:kTg(v.taglia),car:0,usc:0};x.usc+=v.qta});
-  return Object.values(m).map(x=>Object.assign(x,{disp:x.car-x.usc})).sort((a,b)=>nomeGadget(gadgetById(a.gadgetId)).localeCompare(nomeGadget(gadgetById(b.gadgetId)))||a.taglia.localeCompare(b.taglia));
+  G().inventario.filter(v=>!filtroFn||filtroFn(v)).forEach(v=>{const x=m[k(v.gadgetId,v.taglia)]=m[k(v.gadgetId,v.taglia)]||{gadgetId:v.gadgetId,taglia:kTg(v.taglia),car:0,usc:0,cv:0};if(v.mov==='scarico')x.usc+=+v.qta||0;else x.car+=+v.qta||0});
+  uscite().filter(v=>!filtroFn||filtroFn(v)).forEach(v=>{const x=m[k(v.gadgetId,v.taglia)]=m[k(v.gadgetId,v.taglia)]||{gadgetId:v.gadgetId,taglia:kTg(v.taglia),car:0,usc:0,cv:0};x.usc+=v.qta});
+  CV().filter(v=>!filtroFn||filtroFn(v)).forEach(v=>{const x=m[k(v.gadgetId,v.taglia)]=m[k(v.gadgetId,v.taglia)]||{gadgetId:v.gadgetId,taglia:kTg(v.taglia),car:0,usc:0,cv:0};x.cv+=cvFuori(v)});
+  return Object.values(m).map(x=>Object.assign(x,{disp:x.car-x.usc-x.cv})).sort((a,b)=>nomeGadget(gadgetById(a.gadgetId)).localeCompare(nomeGadget(gadgetById(b.gadgetId)))||a.taglia.localeCompare(b.taglia));
 }
 function disponibili(id,tg){const x=giacenze(v=>v.gadgetId===id&&kTg(v.taglia)===kTg(tg))[0];return x?x.disp:0}
 
@@ -1304,9 +1305,9 @@ function vInventario(){
   let l=[...g.inventario];
   if(cercaI){const q=norm(cercaI);l=l.filter(v=>norm(nomeGadget(gadgetById(v.gadgetId))+' '+v.taglia+' '+v.note).includes(q))}
   l.sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||''));
-  const q=norm(cercaI);const filt=v=>!q||norm(nomeGadget(gadgetById(v.gadgetId))+' '+v.taglia+' '+(v.note||'')+' '+(v.acqId?nomeAcq(acqById(v.acqId)):'')+' '+(v.chi||'')).includes(q);
+  const q=norm(cercaI);const filt=v=>!q||norm(nomeGadget(gadgetById(v.gadgetId))+' '+v.taglia+' '+(v.note||'')+' '+(v.acqId?nomeAcq(acqById(v.acqId)):'')+' '+(v.chi||'')+' '+(v.dove||'')).includes(q);
   const gia=giacenze(filt);const usc=uscite().filter(filt).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
-  return `<div class="bar"><div><h2>Inventario</h2><p class="lead" style="margin:0">I gadget in magazzino: carichi, scarichi fatti a mano e uscite automatiche con gli ordini.</p></div><button class="btn" data-act="pdf-inventario">PDF inventario</button></div>
+  return `<div class="bar"><div><h2>Inventario</h2><p class="lead" style="margin:0">I gadget in magazzino: carichi, scarichi fatti a mano, articoli in conto vendita e uscite automatiche con gli ordini.</p></div><button class="btn" data-act="pdf-inventario">PDF inventario</button></div>
   ${boxPdfInv()}
   <div class="card"><h3 style="margin-top:0">${e?'Modifica movimento':'Nuovo movimento di magazzino'}</h3>
    <div style="margin-bottom:10px"><label style="margin-bottom:4px">Tipo di movimento</label><div class="yn" id="iMov"><button type="button" data-mov="carico" class="${f.mov!=='scarico'?'on':''}">Carico (entrano)</button><button type="button" data-mov="scarico" class="${f.mov==='scarico'?'on':''}">Scarico (escono)</button></div></div>
@@ -1323,13 +1324,14 @@ function vInventario(){
    ${e&&e.ordMag?`<div class="warnbar">Questo carico viene da un <button class="btn link" data-ordmag="${e.ordMag}">ordine per il magazzino</button>: se lo cambi qui, al prossimo salvataggio dell'ordine verrà rifatto. Meglio correggere l'ordine.</div>`:''}
    <button class="btn pri" data-act="inv-salva">${e?'Salva modifica':'Aggiungi'}</button> ${e?`<button class="btn" data-act="inv-annulla">Annulla</button> <button class="btn bad" data-invdel="${e.id}" style="margin-left:12px">Elimina questo movimento</button>`:''}
   </div>
+  ${boxCV(filt)}
   <div class="card" style="padding:10px 12px"><input type="search" id="cercaI" placeholder="Cerca per articolo, colore, fantasia, taglia, note…" value="${esc(cercaI)}" style="margin-bottom:8px">${l.length?'<p class="muted" style="margin:0 0 6px;font-size:13px">Tocca una riga per modificarla o eliminarla.</p>':''}
   ${l.length?`<table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Costo cad.</th><th>Note</th><th></th></tr></thead><tbody>
    ${l.length?'':''}${l.map(v=>{const x=gadgetById(v.gadgetId);return `<tr class="click${invEdit===v.id?' sel':''}" data-invedit="${v.id}" title="Tocca per modificare o eliminare"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${v.mov==='scarico'?'<span class="badge b-bad">Scarico</span>':'<span class="badge b-ok">Carico</span>'}</td><td>${esc(x?x.tipo:'(eliminato)')}</td><td>${esc(x?x.colore:'')}</td><td>${esc(x&&x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td style="white-space:nowrap">${vuoto(v.costo)?'—':eur(v.costo)}</td><td>${esc(v.note)}</td><td style="white-space:nowrap"><button class="btn sm" data-invedit="${v.id}">✎ Modifica</button> <button class="btn sm bad" data-invdel="${v.id}">✕ Elimina</button></td></tr>`}).join('')}
   </tbody></table>`:`<div class="empty">${g.inventario.length?'Nessun risultato.':'Inventario vuoto.'}</div>`}</div>
   ${gia.length?`<div class="card"><h3 style="margin-top:0">Giacenza per articolo e taglia${cercaI?' (solo risultati della ricerca)':''}</h3>
-   <p class="muted" style="margin-top:0">Disponibili = carichi meno scarichi fatti a mano, vendite dirette e articoli usciti con gli ordini ${G().scaricaConsegnati!==false?'spediti o consegnati a mano':'spediti'} (solo ordini con merce presente in sede e aggiornamento automatico).</p>
-   <table><thead><tr><th>Articolo</th><th>Taglia</th><th>Caricati</th><th>Usciti</th><th>Disponibili</th></tr></thead><tbody>${gia.map(r=>`<tr><td>${esc(nomeGadget(gadgetById(r.gadgetId)))}</td><td>${esc(r.taglia||'—')}</td><td>${r.car}</td><td>${r.usc}</td><td><b style="color:${r.disp<0?'var(--bad)':r.disp===0?'var(--warn)':'inherit'}">${r.disp}</b>${r.disp<0?' <span class="badge b-bad">sotto zero: controlla i carichi</span>':''}</td></tr>`).join('')}</tbody></table></div>`:''}
+   <p class="muted" style="margin-top:0">Disponibili = carichi meno scarichi fatti a mano, pezzi in conto vendita, vendite dirette e articoli usciti con gli ordini ${G().scaricaConsegnati!==false?'spediti o consegnati a mano':'spediti'} (solo ordini con merce presente in sede e aggiornamento automatico).</p>
+   <table><thead><tr><th>Articolo</th><th>Taglia</th><th>Caricati</th><th>Usciti</th><th>In conto vendita</th><th>Disponibili</th></tr></thead><tbody>${gia.map(r=>`<tr><td>${esc(nomeGadget(gadgetById(r.gadgetId)))}</td><td>${esc(r.taglia||'—')}</td><td>${r.car}</td><td>${r.usc}</td><td>${r.cv||'—'}</td><td><b style="color:${r.disp<0?'var(--bad)':r.disp===0?'var(--warn)':'inherit'}">${r.disp}</b>${r.disp<0?' <span class="badge b-bad">sotto zero: controlla i carichi</span>':''}</td></tr>`).join('')}</tbody></table></div>`:''}
   ${usc.length?`<div class="card"><h3 style="margin-top:0">Uscite con ordini e vendite dirette</h3><table><thead><tr><th>Data</th><th>Articolo</th><th>Taglia</th><th>Quantità</th><th>Acquirente o evento</th><th>Come</th></tr></thead><tbody>${usc.map(v=>`<tr class="click" ${v.vdId?'data-nav2="vdirette"':`data-open="${v.ordineId}"`}><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${esc(nomeGadget(gadgetById(v.gadgetId)))}</td><td>${esc(v.taglia||'—')}</td><td>${v.qta}</td><td>${esc(v.vdId?(v.chi||'—'):nomeAcq(acqById(v.acqId)))}</td><td>${esc(v.come)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
 function invSalva(){
@@ -1343,8 +1345,8 @@ function invSalva(){
 let pdfInvAperto=false;
 const CAMPI_INV=[['tipo','Articolo'],['colore','Colore'],['fantasia','Fantasia'],['taglia','Taglia']];
 const valInv=(r,c)=>{const x=gadgetById(r.gadgetId)||{};return c==='taglia'?(r.taglia||'—'):c==='fantasia'?(x.fantasia||'—'):(x[c]||'—')};
-const COL_INV=[['tipo','Articolo',r=>esc((gadgetById(r.gadgetId)||{}).tipo||'')],['colore','Colore',r=>esc((gadgetById(r.gadgetId)||{}).colore||'')],['fantasia','Fantasia',r=>esc((gadgetById(r.gadgetId)||{}).fantasia||'—')],['taglia','Taglia',r=>esc(r.taglia||'—')],['car','Caricati',r=>r.car],['usc','Usciti',r=>r.usc],['disp','Disponibili',r=>'<b>'+r.disp+'</b>'],['costo','Costo per noi cad.',r=>{const c=costoDi(gadgetById(r.gadgetId));return c===null?'—':eur(c)}],['valore','Valore (disponibili × costo)',r=>{const c=costoDi(gadgetById(r.gadgetId));return c===null?'—':eur(c*Math.max(0,r.disp))}]];
-const colInv=()=>G().colonneInv||['tipo','colore','fantasia','taglia','car','usc','disp'];
+const COL_INV=[['tipo','Articolo',r=>esc((gadgetById(r.gadgetId)||{}).tipo||'')],['colore','Colore',r=>esc((gadgetById(r.gadgetId)||{}).colore||'')],['fantasia','Fantasia',r=>esc((gadgetById(r.gadgetId)||{}).fantasia||'—')],['taglia','Taglia',r=>esc(r.taglia||'—')],['car','Caricati',r=>r.car],['usc','Usciti',r=>r.usc],['cv','In conto vendita',r=>r.cv],['disp','Disponibili',r=>'<b>'+r.disp+'</b>'],['costo','Costo per noi cad.',r=>{const c=costoDi(gadgetById(r.gadgetId));return c===null?'—':eur(c)}],['valore','Valore (disponibili × costo)',r=>{const c=costoDi(gadgetById(r.gadgetId));return c===null?'—':eur(c*Math.max(0,r.disp))}]];
+const colInv=()=>{const c=G().colonneInv;return !c?['tipo','colore','fantasia','taglia','car','usc','cv','disp']:G().colonneInvCv?c:[...c,'cv']}; // colonneInvCv: scelta fatta quando la colonna del conto vendita c'era già
 function boxPdfInv(){
   if(!pdfInvAperto)return'';const gia=giacenze();
   if(!gia.length&&!G().inventario.length)return'';
@@ -1355,6 +1357,7 @@ function boxPdfInv(){
       <div style="display:flex;flex-wrap:wrap;gap:2px 16px">${v.map(x=>`<label class="chk" style="display:inline-flex"><input type="checkbox" data-pi="${c}" value="${esc(x)}" checked> ${esc(x==='—'?(c==='taglia'?'senza taglia':'nessuna'):x)}</label>`).join('')}</div></div>`}).join('')}
    <div style="margin:10px 0 8px"><b>Colonne da stampare</b><div style="display:flex;flex-wrap:wrap;gap:2px 16px">${COL_INV.map(([k,t])=>`<label class="chk" style="display:inline-flex"><input type="checkbox" data-picol="${k}" ${colInv().includes(k)?'checked':''}> ${t}</label>`).join('')}</div></div>
    <label class="chk"><input type="checkbox" id="piMov" checked> aggiungi anche l'elenco dei movimenti registrati a mano</label>
+   ${CV().some(cvFuori)?`<label class="chk"><input type="checkbox" id="piCv" checked> aggiungi anche l'elenco dei pezzi in conto vendita, con il posto dove si trovano</label>`:''}
    <button class="btn pri" data-act="pdf-inv-crea">Crea PDF</button> <button class="btn" data-act="pdf-inv-annulla">Annulla</button></div>`;
 }
 function pdfInventario(){
@@ -1363,8 +1366,9 @@ function pdfInventario(){
   const vaBene=r=>CAMPI_INV.every(([c])=>scelti[c].has(valInv(r,c)));
   const conMov=document.getElementById('piMov').checked;
   const cols=COL_INV.filter(([k])=>document.querySelector(`#pdfInv [data-picol="${k}"]`).checked);if(!cols.length){alert('Scegli almeno una colonna.');return}
-  G().colonneInv=cols.map(c=>c[0]);salva();
-  const num_=k=>['car','usc','disp','costo','valore'].includes(k);
+  G().colonneInv=cols.map(c=>c[0]);G().colonneInvCv=true;salva();
+  const conCv=!!(document.getElementById('piCv')||{}).checked;
+  const num_=k=>['car','usc','cv','disp','costo','valore'].includes(k);
   const gia=giacenze().filter(vaBene);if(!gia.length){alert('Con queste scelte non c\'è nessun articolo.');return}
   const l=[...g.inventario].filter(v=>vaBene({gadgetId:v.gadgetId,taglia:kTg(v.taglia)})).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   const tutto=CAMPI_INV.every(([c])=>document.querySelector(`#pdfInv [data-pitutti="${c}"]`).checked);
@@ -1372,8 +1376,135 @@ function pdfInventario(){
   stampa('Inventario '+oggi(),`<h1>Inventario gadget solidali</h1><p class="sub">L'Arca di Natalia · al ${dataIt(oggi())}${tutto?'':' · solo gli articoli scelti'}</p>
   <h2>Giacenza per articolo e taglia</h2><table style="width:auto"><thead><tr>${cols.map(([k,t])=>`<th style="padding-right:22px${num_(k)?';text-align:right':''}">${t}</th>`).join('')}</tr></thead><tbody>${gia.map(r=>`<tr>${cols.map(([k,,f])=>`<td style="padding-right:22px${num_(k)?';text-align:right':''}">${f(r)}</td>`).join('')}</tr>`).join('')}
   ${cols.some(c=>c[0]==='valore')?`<tr><td colspan="${cols.length-1}"><b>Valore totale</b></td><td style="text-align:right;padding-right:22px"><b>${eur(gia.reduce((t,r)=>{const c=costoDi(gadgetById(r.gadgetId));return t+(c===null?0:c*Math.max(0,r.disp))},0))}</b></td></tr>`:''}</tbody></table>
+  ${conCv?pdfCV(vaBene):''}
   ${conMov&&l.length?`<h2>Movimenti registrati a mano</h2><table style="width:auto"><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th>Colore</th><th>Fantasia</th><th>Taglia</th><th>Quantità</th><th>Note</th></tr></thead><tbody>${l.map(v=>{const x=gadgetById(v.gadgetId)||{};return `<tr><td>${dataIt(v.data)}</td><td>${v.mov==='scarico'?'Scarico':'Carico'}</td><td>${esc(x.tipo||'')}</td><td>${esc(x.colore||'')}</td><td>${esc(x.fantasia||'—')}</td><td>${esc(v.taglia||'—')}</td><td>${v.mov==='scarico'?'−':'+'}${+v.qta||0}</td><td>${esc(v.note)}</td></tr>`}).join('')}</tbody></table>`:''}`,true);
 }
+
+/* ====== CONTO VENDITA ======
+   Pezzi lasciati a un negozio o a un'altra persona: non sono più in giacenza ma non sono ancora venduti.
+   G().contoVendita [{id,creato,data,dove,gadgetId,taglia,qta,note,rientri:[{id,data,qta,note}]}].
+   Le vendite stanno in G().venditeDir con cvId (così contano in Vendite ed Entrate); i pezzi ancora fuori si calcolano sempre. */
+const CV=()=>(G().contoVendita=G().contoVendita||[]);
+const cvById=id=>CV().find(v=>v.id===id);
+const cvVendite=v=>(G().venditeDir||[]).filter(x=>x.cvId===v.id);
+const cvVenduti=v=>cvVendite(v).reduce((t,x)=>t+(+x.qta||1),0);
+const cvRientrati=v=>(v.rientri||[]).reduce((t,x)=>t+(+x.qta||0),0);
+const cvFuori=v=>Math.max(0,(+v.qta||0)-cvVenduti(v)-cvRientrati(v));
+const nPezzi=n=>n+' pezz'+(n===1?'o':'i');
+let cvF=null,cvE=null,cvChiusi=false; // cvF: scheda di uscita aperta; cvE: rientro o vendita che si sta scrivendo
+const cvRiga=()=>({gadgetId:'',taglia:'',qta:1});
+const cvAuto=()=>{const v=cvById(cvE.id);return v?vdAuto({gadgetId:v.gadgetId,qta:cvE.qta}):''};
+function boxCV(filt){
+  const tutti=CV(),l=tutti.filter(filt),aperti=l.filter(cvFuori),chiusi=l.filter(v=>!cvFuori(v));
+  const tot=aperti.reduce((t,v)=>t+cvFuori(v),0);const per={};
+  (cvChiusi?[...aperti,...chiusi]:aperti).forEach(v=>(per[v.dove]=per[v.dove]||[]).push(v));
+  return `<div class="card" id="cvBox"><h3 style="margin-top:0">Conto vendita</h3>
+   <p class="muted" style="margin-top:0">Gli articoli lasciati a un negozio o a qualcuno che li vende per voi. Escono dalla giacenza ma non contano come venduti, finché non scegli se sono rientrati o se sono stati venduti.</p>
+   ${cvF?cvForm():`<button class="btn pri" data-cvact="cv-nuovo">+ Manda articoli in conto vendita</button>`}
+   ${tot?`<p style="margin:14px 0 0"><b>${nPezzi(tot)}</b> ancora in conto vendita</p>`:`<p class="muted" style="margin:14px 0 0">${tutti.length&&cercaI?'Nessun articolo in conto vendita con questa ricerca.':'Adesso non c\'è niente in conto vendita.'}</p>`}
+   ${Object.keys(per).sort((a,b)=>a.localeCompare(b,'it')).map(d=>{const n=per[d].reduce((t,v)=>t+cvFuori(v),0);return `<div style="margin-top:12px"><div style="font-weight:700;border-bottom:2px solid var(--line);padding-bottom:4px">🏪 ${esc(d)} <span class="muted" style="font-weight:400">· ${n?nPezzi(n)+' in conto vendita':'concluso'}</span></div>
+     ${per[d].sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.creato||'').localeCompare(a.creato||'')).map(cvVoce).join('')}</div>`}).join('')}
+   ${chiusi.length?`<button class="btn link" data-cvact="cv-chiusi" style="margin-top:10px">${cvChiusi?'Nascondi quelli conclusi':'Mostra anche quelli conclusi ('+chiusi.length+')'}</button>`:''}
+  </div>`;
+}
+function cvForm(){const f=cvF,v=f.id&&cvById(f.id),mossi=v?cvVenduti(v)+cvRientrati(v):0;
+  const dove=[...new Set(CV().map(x=>x.dove))].sort((a,b)=>a.localeCompare(b,'it'));
+  return `<div class="box"><h4>${f.id?'Modifica articolo in conto vendita':'Articoli da mandare in conto vendita'}</h4>
+   <div class="row"><label style="flex:3 1 260px">Presso chi (negozio, associazione, persona)<input type="text" data-cvf="dove" list="cvDove" value="${esc(f.dove)}" autocomplete="off"></label>
+    <label style="max-width:180px">Data di uscita<input type="date" data-cvf="data" value="${esc(f.data)}"></label></div>
+   <datalist id="cvDove">${dove.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+   ${mossi?`<p class="muted" style="margin:0 0 8px">Alcuni pezzi sono già rientrati o venduti: articolo e taglia non si possono più cambiare, e la quantità non può scendere sotto ${mossi}.</p>`:''}
+   ${f.righe.map((r,i)=>`<div class="row"><label style="flex:3 1 280px">Articolo<select data-cvr="${i}:gadgetId" ${mossi?'disabled':''}>${vdOpzArt(r.gadgetId)}</select></label>
+    <label style="max-width:240px">Taglia<select data-cvr="${i}:taglia" ${r.gadgetId&&!mossi?'':'disabled'}>${vdOpzTaglia(r.gadgetId,r.taglia)}</select></label>
+    <label style="max-width:110px">Quantità<input type="number" min="1" step="1" data-cvr="${i}:qta" value="${esc(r.qta)}"></label>
+    ${f.righe.length>1?`<div style="flex:0 0 auto;align-self:center"><button class="btn sm bad" data-cvact="cv-togli" data-i="${i}">✕ Togli</button></div>`:''}</div>`).join('')}
+   ${f.id?'':`<button class="btn sm" data-cvact="cv-riga" style="margin-bottom:10px">+ Aggiungi un altro articolo</button>`}
+   <label>Note (facoltative)<input type="text" data-cvf="note" value="${esc(f.note)}" placeholder="Es. accordi sulla percentuale, chi li ha portati…"></label>
+   <button class="btn pri" data-cvact="cv-salva">${f.id?'Salva modifica':'Metti in conto vendita'}</button> <button class="btn" data-cvact="cv-annulla">Annulla</button>${f.id?` <button class="btn bad" data-cvact="cv-del" style="margin-left:12px">Elimina</button>`:''}</div>`;
+}
+function cvVoce(v){const n=cvFuori(v),vend=cvVendite(v),ve=cvVenduti(v),ri=cvRientrati(v),aperto=cvE&&cvE.id===v.id;
+  return `<div style="border-bottom:1px solid var(--line);padding:10px 0">
+   <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between">
+    <div style="flex:1 1 260px"><b>${esc(nomeGadget(gadgetById(v.gadgetId)))}</b>${v.taglia?' · tg. '+esc(v.taglia):''}<div class="muted" style="font-size:13px;margin:2px 0 4px">Uscit${+v.qta===1?'o':'i'} il ${dataIt(v.data)}: ${nPezzi(+v.qta||0)}${v.note?' · '+esc(v.note):''}</div>
+     ${n?`<span class="badge b-warn">${n} in conto vendita</span>`:'<span class="badge b-mut">concluso</span>'}${ve?`<span class="badge b-ok">${ve} vendut${ve===1?'o':'i'}</span>`:''}${ri?`<span class="badge b-info">${ri} rientrat${ri===1?'o':'i'}</span>`:''}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${n?`<button class="btn sm" data-cvact="cv-rientro" data-id="${v.id}">↩ Rientra in inventario</button><button class="btn sm" data-cvact="cv-vendi" data-id="${v.id}">💶 Venduto</button>`:''}<button class="btn sm" data-cvact="cv-mod" data-id="${v.id}">✎ Modifica</button></div></div>
+   ${aperto?cvEsito(v):''}
+   ${vend.length||(v.rientri||[]).length?`<div style="font-size:13px;margin-top:4px">
+    ${(v.rientri||[]).map(x=>`<div>↩ ${dataIt(x.data)}: rientrat${+x.qta===1?'o':'i'} ${nPezzi(+x.qta||0)}${x.note?' · '+esc(x.note):''} <button class="btn link" data-cvact="cv-rdel" data-id="${v.id}" data-rid="${x.id}">annulla rientro</button></div>`).join('')}
+    ${vend.map(x=>`<div>💶 ${dataIt(x.data)}: vendut${(+x.qta||1)===1?'o':'i'} ${nPezzi(+x.qta||1)} · ${eur(num(x.importo))} · ${esc(x.pagamento||'—')}${x.note?' · '+esc(x.note):''} <button class="btn link" data-cvact="cv-vapri" data-vid="${x.id}">modifica</button></div>`).join('')}</div>`:''}</div>`;
+}
+function cvEsito(v){const e=cvE,n=cvFuori(v),vendi=e.tipo==='vendita';
+  return `<div class="box"><h4>${vendi?'Articoli venduti':'Articoli che rientrano in inventario'}</h4>
+   <div class="row"><label style="max-width:170px">Quanti (al massimo ${n})<input type="number" min="1" max="${n}" step="1" data-cve="qta" value="${esc(e.qta)}"></label>
+    <label style="max-width:180px">Data<input type="date" data-cve="data" value="${esc(e.data)}"></label>
+    ${vendi?`<label style="max-width:200px">Importo incassato da voi €<input type="number" min="0" step="0.01" id="cvImp" data-cve="importo" value="${esc(vuoto(e.importo)?'':e.importo)}" placeholder="0,00"></label>`:''}</div>
+   ${vendi?`<p class="muted" style="margin:0 0 8px;font-size:13px">L'importo proposto è il prezzo di catalogo. Se il negozio trattiene una parte, scrivi quanto incassate davvero.</p>
+   <div style="margin-bottom:10px"><label style="margin-bottom:4px">Pagamento</label><div class="yn" style="flex-wrap:wrap">${PAG_VD.map(m=>`<button type="button" data-cvact="cv-pag" data-pag="${esc(m)}" class="${e.pagamento===m?'on':''}">${esc(m)}</button>`).join('')}</div></div>`:''}
+   <label>Note (facoltative)<input type="text" data-cve="note" value="${esc(e.note)}"></label>
+   <button class="btn pri" data-cvact="cv-esalva">${vendi?'Registra vendita':'Registra rientro'}</button> <button class="btn" data-cvact="cv-eannulla">Annulla</button></div>`;
+}
+function cvSalva(){const f=cvF,v=f.id?cvById(f.id):null;const dove=f.dove.trim();
+  if(f.id&&!v){cvF=null;render();return}
+  if(!dove){alert('Scrivi presso chi vanno gli articoli.');return}
+  if(!f.data){alert('Scrivi la data di uscita.');return}
+  const righe=f.righe.filter(r=>f.id||r.gadgetId);
+  if(!righe.length||righe.some(r=>!r.gadgetId)){alert('Scegli almeno un articolo.');return}
+  if(righe.some(r=>(parseInt(r.qta)||0)<1)){alert('Scrivi la quantità di ogni articolo.');return}
+  if(v&&parseInt(righe[0].qta)<cvVenduti(v)+cvRientrati(v)){alert('La quantità non può essere più bassa dei pezzi già rientrati o venduti ('+(cvVenduti(v)+cvRientrati(v))+').');return}
+  const chiesti={};righe.forEach(r=>{const k=r.gadgetId+'|'+kTg(r.taglia);(chiesti[k]=chiesti[k]||{r,q:0}).q+=parseInt(r.qta)});
+  const manca=Object.values(chiesti).map(({r,q})=>({r,q,d:disponibili(r.gadgetId,r.taglia)+(v&&v.gadgetId===r.gadgetId&&kTg(v.taglia)===kTg(r.taglia)?+v.qta||0:0)})).filter(x=>x.d<x.q);
+  if(manca.length&&!confirm(`In inventario non ci sono abbastanza pezzi:\n${manca.map(x=>`- ${nomeGadget(gadgetById(x.r.gadgetId))}${x.r.taglia?' tg. '+x.r.taglia:''}: disponibili ${x.d}, richiesti ${x.q}`).join('\n')}\n\nLa giacenza andrà sotto zero. Registro lo stesso?`))return;
+  const comune={dove:([...CV()].find(x=>norm(x.dove)===norm(dove))||{dove}).dove,data:f.data,note:f.note.trim()};
+  if(v){comune.dove=dove;Object.assign(v,comune,{gadgetId:righe[0].gadgetId,taglia:righe[0].taglia,qta:parseInt(righe[0].qta)})}
+  else righe.forEach(r=>CV().push(Object.assign({id:uid(),creato:new Date().toISOString()},comune,{gadgetId:r.gadgetId,taglia:r.taglia,qta:parseInt(r.qta),rientri:[]})));
+  cvF=null;salva(v?'Modifica salvata':'Articoli messi in conto vendita');render();
+}
+function cvEsitoSalva(){const e=cvE,v=cvById(e.id);if(!v){cvE=null;render();return}
+  const q=parseInt(e.qta)||0,n=cvFuori(v);
+  if(q<1){alert('Scrivi la quantità.');return}
+  if(q>n){alert('In conto vendita '+(n===1?'c\'è solo ':'ci sono solo ')+nPezzi(n)+' di questo articolo.');return}
+  if(!e.data){alert('Scrivi la data.');return}
+  if(e.data<v.data){alert('La data non può essere prima dell\'uscita in conto vendita ('+dataIt(v.data)+').');return}
+  if(e.tipo==='vendita'){
+    if(vuoto(e.importo)){alert('Scrivi l\'importo.');return}
+    if(!e.pagamento){alert('Scegli come è stato pagato.');return}
+    VD().push({id:uid(),creato:new Date().toISOString(),data:e.data,evento:v.dove,eventoId:'',gadgetId:v.gadgetId,taglia:v.taglia,qta:q,pagamento:e.pagamento,importo:num(e.importo),note:e.note.trim(),cvId:v.id});
+    cvE=null;salva('Vendita registrata')}
+  else{(v.rientri=v.rientri||[]).push({id:uid(),data:e.data,qta:q,note:e.note.trim()});cvE=null;salva('Rientro registrato: i pezzi sono di nuovo in giacenza')}
+  render();
+}
+function cvCampo(t){const d=t.dataset; // tiene aggiornate le schede aperte mentre si scrive
+  if(cvF&&d.cvf)cvF[d.cvf]=t.value;
+  else if(cvF&&d.cvr){const[i,k]=d.cvr.split(':');cvF.righe[+i][k]=t.value}
+  else if(cvE&&d.cve){cvE[d.cve]=t.value;if(d.cve==='importo')cvE.importoMan=t.value!=='';
+    if(d.cve==='qta'&&cvE.tipo==='vendita'&&!cvE.importoMan){cvE.importo=cvAuto();document.getElementById('cvImp').value=cvE.importo}}}
+function pdfCV(vaBene){const l=CV().filter(v=>cvFuori(v)&&vaBene({gadgetId:v.gadgetId,taglia:kTg(v.taglia)})).sort((a,b)=>a.dove.localeCompare(b.dove,'it')||(a.data||'').localeCompare(b.data||''));if(!l.length)return'';
+  return `<h2>In conto vendita</h2><table style="width:auto"><thead><tr><th>Presso</th><th>Dal</th><th>Articolo</th><th>Taglia</th><th>Pezzi</th><th>Note</th></tr></thead><tbody>${l.map(v=>`<tr><td>${esc(v.dove)}</td><td>${dataIt(v.data)}</td><td>${esc(nomeGadget(gadgetById(v.gadgetId)))}</td><td>${esc(v.taglia||'—')}</td><td>${cvFuori(v)}</td><td>${esc(v.note||'')}</td></tr>`).join('')}<tr><td colspan="4"><b>Totale</b></td><td><b>${l.reduce((t,v)=>t+cvFuori(v),0)}</b></td><td></td></tr></tbody></table>`;
+}
+{const app=document.getElementById('app');
+app.addEventListener('input',e=>{if(vista==='inventario')cvCampo(e.target)});
+app.addEventListener('change',e=>{if(vista!=='inventario')return;const t=e.target;cvCampo(t);
+  if(cvF&&t.dataset.cvr&&t.dataset.cvr.endsWith(':gadgetId')){const r=cvF.righe[+t.dataset.cvr.split(':')[0]];const gz=giacenze(v=>v.gadgetId===r.gadgetId).filter(x=>x.disp>0);const tg=gz.length===1?gz[0].taglia:'';r.taglia=G().taglie.find(x=>kTg(x)===tg)||tg;render()}
+  else if(cvE&&t.dataset.cve==='importo'&&t.value===''){cvE.importo=cvAuto();t.value=cvE.importo}});
+app.addEventListener('click',e=>{if(vista!=='inventario')return;const t=e.target.closest('[data-cvact]');if(!t)return;const a=t.dataset.cvact;
+  if(a==='cv-chiusi'){cvChiusi=!cvChiusi;render();return}
+  if(LETTURA)return;
+  const id=t.dataset.id;
+  const mostra=()=>{render();const b=document.querySelector('#cvBox .box');if(b)b.scrollIntoView({block:'center'})};
+  if(a==='cv-nuovo'){cvE=null;cvF={id:'',dove:'',data:oggi(),note:'',righe:[cvRiga()]};mostra()}
+  else if(a==='cv-riga'){cvF.righe.push(cvRiga());render()}
+  else if(a==='cv-togli'){cvF.righe.splice(+t.dataset.i,1);render()}
+  else if(a==='cv-annulla'){cvF=null;render()}
+  else if(a==='cv-salva')cvSalva();
+  else if(a==='cv-mod'){const v=cvById(id);if(!v)return;cvE=null;cvF={id:v.id,dove:v.dove,data:v.data,note:v.note||'',righe:[{gadgetId:v.gadgetId,taglia:v.taglia,qta:v.qta}]};mostra()}
+  else if(a==='cv-del'){const v=cvById(cvF.id);if(!v)return;if(cvVendite(v).length){alert('Alcuni di questi pezzi risultano venduti: prima elimina la vendita (tocca “modifica” accanto alla vendita).');return}
+    if(confirm('Eliminare questa uscita in conto vendita? I pezzi tornano in giacenza.')){G().contoVendita=CV().filter(x=>x.id!==v.id);cvF=null;salva('Uscita eliminata: i pezzi sono di nuovo in giacenza');render()}}
+  else if(a==='cv-rientro'||a==='cv-vendi'){const v=cvById(id);if(!v)return;cvF=null;cvE={id,tipo:a==='cv-vendi'?'vendita':'rientro',qta:cvFuori(v),data:oggi(),pagamento:'',importo:'',importoMan:false,note:''};if(a==='cv-vendi')cvE.importo=cvAuto();mostra()}
+  else if(a==='cv-pag'){cvE.pagamento=t.dataset.pag;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
+  else if(a==='cv-eannulla'){cvE=null;render()}
+  else if(a==='cv-esalva')cvEsitoSalva();
+  else if(a==='cv-rdel'){const v=cvById(id);if(v&&confirm('Annullare questo rientro? I pezzi tornano in conto vendita.')){v.rientri=v.rientri.filter(x=>x.id!==t.dataset.rid);salva('Rientro annullato');render()}}
+  else if(a==='cv-vapri'){const v=VD().find(x=>x.id===t.dataset.vid);if(!v)return;go('vdirette');vdF=Object.assign(vdNuova(),JSON.parse(JSON.stringify(v)),{evento:vdEvTesto(v)});vdF.importoMan=num(v.importo)!==num(vdAuto(vdF));render()}});}
 
 /* ====== VENDITE ====== */
 let vDal=oggi().slice(0,4)+'-01-01',vAl='',vPagati=false; // vAl vuoto = fino a oggi (si aggiorna da solo anche se la pagina resta aperta per giorni)
@@ -2524,7 +2655,7 @@ app.addEventListener('click',e=>{
   if(t.dataset.tgedit){catTg=t.dataset.tgedit;render();return}
   if(t.dataset.invedit){invEdit=t.dataset.invedit;render();window.scrollTo(0,0);return}
   if(t.dataset.invdel){if(confirm('Eliminare questa riga dall\'inventario?')){G().inventario=G().inventario.filter(v=>v.id!==t.dataset.invdel);if(invEdit===t.dataset.invdel)invEdit=null;salva('Riga eliminata');render()}return}
-  if(t.dataset.delgadget){const id=t.dataset.delgadget;if(G().ordini.some(o=>o.righe.some(r=>r.gadgetId===id))||G().inventario.some(v=>v.gadgetId===id)){alert('Questo gadget compare in alcuni ordini o nell\'inventario, quindi non si può eliminare. Puoi togliere la spunta “Disponibile” così non comparirà più nei nuovi ordini.');return}
+  if(t.dataset.delgadget){const id=t.dataset.delgadget;if(G().ordini.some(o=>o.righe.some(r=>r.gadgetId===id))||G().inventario.some(v=>v.gadgetId===id)||CV().some(v=>v.gadgetId===id)){alert('Questo gadget compare in alcuni ordini o nell\'inventario, quindi non si può eliminare. Puoi togliere la spunta “Disponibile” così non comparirà più nei nuovi ordini.');return}
     if(confirm('Eliminare questo gadget dal catalogo?')){G().catalogo=G().catalogo.filter(x=>x.id!==id);salva('Gadget eliminato');render()}return}
   if(t.dataset.delvoce){const[k,i]=t.dataset.delvoce.split(':');const L=listaImp(k);if(confirm('Togliere “'+L[+i]+'” dall\'elenco?')){L.splice(+i,1);salva();render()}return}
   if(t.dataset.addvoce){if(aggiungiAElenco(listaImp(t.dataset.addvoce),'Nuova voce:'))render();return}
@@ -2836,9 +2967,10 @@ function vVendDir(){
     <label style="flex:3 1 300px">Evento (scegli o scrivi)<input type="text" id="vdEvento" list="vdEventi" value="${esc(f.evento)}" placeholder="Es. Cena di Natale, banchetto al mercato…" autocomplete="off"></label>
    </div>
    <datalist id="vdEventi">${[...new Set([...vdEventi().map(titoloEvento),...evUsati])].map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+   ${f.cvId?`<div class="warnbar">Questa vendita viene dal conto vendita: articolo e taglia non si cambiano da qui. Se la elimini, i pezzi tornano tra quelli ancora in conto vendita.</div>`:''}
    <div class="row">
-    <label style="flex:3 1 300px">Articolo venduto (tipo, colore, fantasia, prezzo)<select id="vdArt">${vdOpzArt(f.gadgetId)}</select></label>
-    <label style="max-width:220px">Taglia<select id="vdTg" ${x?'':'disabled'}>${vdOpzTaglia(f.gadgetId,f.taglia)}</select></label>
+    <label style="flex:3 1 300px">Articolo venduto (tipo, colore, fantasia, prezzo)<select id="vdArt" ${f.cvId?'disabled':''}>${vdOpzArt(f.gadgetId)}</select></label>
+    <label style="max-width:220px">Taglia<select id="vdTg" ${x&&!f.cvId?'':'disabled'}>${vdOpzTaglia(f.gadgetId,f.taglia)}</select></label>
     <label style="max-width:110px">Quantità<input type="number" min="1" step="1" id="vdQta" value="${esc(f.qta)}"></label>
    </div>
    <div style="margin-bottom:10px"><label style="margin-bottom:4px">Pagamento</label><div class="yn" id="vdPag">${PAG_VD.map(m=>`<button type="button" data-vdpag="${esc(m)}" class="${f.pagamento===m?'on':''}">${esc(m)}</button>`).join('')}</div></div>
@@ -2853,13 +2985,13 @@ function vVendDir(){
    <div class="row"><label style="max-width:180px">Dal<input type="date" id="vdDal" value="${esc(vdDal)}"></label><label style="max-width:180px">Al<input type="date" id="vdAl" value="${esc(vdAl)}"></label>
     <label style="flex:2 1 240px">Evento<select id="vdEv"><option value="">Tutti</option>${evUsati.map(t=>`<option ${t===vdEv?'selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
    ${l.length?`<p class="muted" style="margin:0 0 6px;font-size:13px">Tocca una riga per modificarla o eliminarla.</p><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Evento</th><th>Articolo</th><th>Taglia</th><th>Qtà</th><th>Pagamento</th><th style="text-align:right">Importo</th><th>Note</th></tr></thead><tbody>
-    ${l.map(v=>`<tr class="click${f.id===v.id?' sel':''}" data-vdedit="${v.id}"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${esc(vdEvTesto(v)||'—')}</td><td>${esc(nomeGadget(gadgetById(v.gadgetId)))}</td><td>${esc(v.taglia||'—')}</td><td>${+v.qta||1}</td><td>${esc(v.pagamento||'—')}</td><td style="text-align:right"><b>${eur(num(v.importo))}</b></td><td>${esc(v.note||'')}</td></tr>`).join('')}
+    ${l.map(v=>`<tr class="click${f.id===v.id?' sel':''}" data-vdedit="${v.id}"><td style="white-space:nowrap">${dataIt(v.data)}</td><td>${esc(vdEvTesto(v)||'—')}</td><td>${esc(nomeGadget(gadgetById(v.gadgetId)))}</td><td>${esc(v.taglia||'—')}</td><td>${+v.qta||1}</td><td>${esc(v.pagamento||'—')}</td><td style="text-align:right"><b>${eur(num(v.importo))}</b></td><td>${v.cvId?'<span class="badge b-info">conto vendita</span> ':''}${esc(v.note||'')}</td></tr>`).join('')}
     <tr><td colspan="4"><b>Totale</b></td><td><b>${pz}</b></td><td></td><td style="text-align:right"><b>${eur(tot)}</b></td><td></td></tr></tbody></table></div>
     <p style="margin:8px 0 0">${Object.entries(perPag).map(([k,v])=>`<span class="badge b-info" style="margin-right:6px">${esc(k)}: ${eur(v)}</span>`).join('')}</p>`:`<div class="empty">${VD().length?'Nessuna vendita con questi filtri.':'Nessuna vendita diretta registrata.'}</div>`}
   </div>`;
 }
 function vdLeggi(){const g=id=>document.getElementById(id);if(!g('vdData'))return;
-  vdF.data=g('vdData').value;vdF.evento=g('vdEvento').value;vdF.gadgetId=g('vdArt').value;vdF.taglia=g('vdTg').disabled?'':g('vdTg').value;
+  vdF.data=g('vdData').value;vdF.evento=g('vdEvento').value;if(!vdF.cvId){vdF.gadgetId=g('vdArt').value;vdF.taglia=g('vdTg').disabled?'':g('vdTg').value}
   vdF.qta=g('vdQta').value;vdF.importo=g('vdImp').value;vdF.note=g('vdNote').value}
 function vdSalva(){
   vdLeggi();const f=vdF;const q=parseInt(f.qta)||0;
@@ -2869,8 +3001,10 @@ function vdSalva(){
   if(!f.pagamento){alert('Scegli come è stato pagato.');return}
   if(f.importo===''){alert('Scrivi l\'importo.');return}
   const prima=f.id?VD().find(v=>v.id===f.id):null;
+  const daCv=prima&&prima.cvId&&CV().find(v=>v.id===prima.cvId);
+  if(daCv){const max=cvFuori(daCv)+(+prima.qta||0);if(q>max){alert(`In conto vendita ci sono solo ${max} pezz${max===1?'o':'i'} di questo articolo: la quantità non può essere più alta.`);return}}
   const disp=disponibili(f.gadgetId,f.taglia)+(prima&&prima.gadgetId===f.gadgetId&&kTg(prima.taglia)===kTg(f.taglia)?(+prima.qta||1):0);
-  if(disp<q&&!confirm(`In inventario risultano ${disp} pezz${disp===1?'o':'i'} di ${nomeGadget(gadgetById(f.gadgetId))}${f.taglia?' tg. '+f.taglia:''}: dopo questa vendita la giacenza andrà sotto zero.\n\nRegistro lo stesso?`))return;
+  if(!daCv&&disp<q&&!confirm(`In inventario risultano ${disp} pezz${disp===1?'o':'i'} di ${nomeGadget(gadgetById(f.gadgetId))}${f.taglia?' tg. '+f.taglia:''}: dopo questa vendita la giacenza andrà sotto zero.\n\nRegistro lo stesso?`))return;
   const ev=E().elenco.find(e=>titoloEvento(e)===f.evento.trim());
   const v={data:f.data,evento:f.evento.trim(),eventoId:ev?ev.id:'',gadgetId:f.gadgetId,taglia:f.taglia,qta:q,pagamento:f.pagamento,importo:num(f.importo),note:f.note.trim()};
   if(prima){Object.assign(prima,v);salva('Vendita modificata')}else{VD().push(Object.assign({id:uid(),creato:new Date().toISOString()},v));salva('Vendita registrata')}
@@ -2892,7 +3026,7 @@ app.addEventListener('click',e=>{if(vista!=='vdirette')return;const t=e.target.c
   if(a==='vd-salva')vdSalva();
   else if(a==='vd-annulla'){vdF=null;render()}
   else if(a==='vd-prezzo'){vdLeggi();vdF.importoMan=false;vdF.importo=vdAuto(vdF);render()}
-  else if(a==='vd-del'){if(confirm('Eliminare questa vendita? I pezzi tornano in inventario.')){G().venditeDir=VD().filter(x=>x.id!==vdF.id);vdF=null;salva('Vendita eliminata');render()}}});
+  else if(a==='vd-del'){if(confirm(vdF.cvId?'Eliminare questa vendita? I pezzi tornano tra quelli ancora in conto vendita.':'Eliminare questa vendita? I pezzi tornano in inventario.')){G().venditeDir=VD().filter(x=>x.id!==vdF.id);vdF=null;salva('Vendita eliminata');render()}}});
 
 
 app.addEventListener('click',e=>{const r=e.target.closest('tr[data-nav2]');if(r&&esciOrdine())go(r.dataset.nav2)});
@@ -2909,7 +3043,7 @@ function movimenti(){const m=[];const add=o=>{if(o.imp)m.push(o)};
     add({tipo:'e',gr:'gadget',sub:'Ordini (gadget)',data:d,imp:totGadget(o),daInc:da*totGadget(o)});
     add({tipo:'e',gr:'gadget',sub:'Spese di spedizione incassate',data:d,imp:totSped(o),daInc:da*totSped(o)});
     if(o.daSpedire)add({tipo:'u',gr:'sped',sub:'Spedizioni pagate da noi',data:d,imp:num(o.spesaEffSped),daPag:0})});
-  (G().venditeDir||[]).forEach(v=>add({tipo:'e',gr:'gadget',sub:'Vendita diretta'+(v.pagamento?' · '+v.pagamento:''),data:v.data||'',imp:num(v.importo),daInc:0}));
+  (G().venditeDir||[]).forEach(v=>add({tipo:'e',gr:'gadget',sub:(v.cvId?'Conto vendita':'Vendita diretta')+(v.pagamento?' · '+v.pagamento:''),data:v.data||'',imp:num(v.importo),daInc:0}));
   (DN().adozioni||[]).forEach(r=>{if(!r.donato||adozInDbox(r))return;const sub=r.metodo||'Pagamento non indicato';
     if(ricorr(r))quoteAdoz(r).forEach(d=>add({tipo:'e',gr:'adozioni',sub,data:d,imp:impD(r),daInc:0}));else add({tipo:'e',gr:'adozioni',sub,data:r.data||'',imp:impD(r),daInc:0})});
   (DN().donorbox||[]).forEach(r=>add({tipo:'e',gr:'donorbox',sub:ePeriodo(r)?'Riepiloghi':'Donazioni singole',data:rifD(r)||'',imp:impD(r),daInc:0}));
