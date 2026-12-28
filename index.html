@@ -2068,7 +2068,7 @@ function postoData(x,W,H,righe,mm,s){const w=.2,h=s*1.3/mm,firme=righe.filter(r=
   const v=prove.map(voto),i=v.findIndex(k=>k<60),k=i>=0?i:v.indexOf(Math.min(...v)),g=[...righe].sort((a,b)=>b.t.length-a.t.length)[0],col=g?coloreScritta(x,Math.round(g.x0*W),Math.round((g.y-g.s*.8)*H),Math.round((g.x1-g.x0)*W),Math.round(g.s*H)):'#1d2b45'; // stesso colore della storia
   return{on:true,x:prove[k][0],y:prove[k][1],w:.4,s,f:'tondo',col}}
 /* colori dei fac simili personali: nome dell'animale e titolo */
-const COL_PERS={nome:'#0b7a34',titolo:'#c4122f'};
+const COL_PERS={nome:'#c4122f',titolo:'#0b7a34'};
 /* cambia colore alle lettere di una riga su sfondo trasparente, senza toccare i disegni vicini di altri colori */
 function ricolora(x,W,H,r,col,righe){const fondo=Math.min(r.y+r.s,...righe.filter(q=>q!==r&&q.y>r.y+r.s*.3&&q.x1>r.x0&&q.x0<r.x1).map(q=>q.y-q.s*.85)); // certi caratteri scendono molto sotto la riga
   const l=Math.max(0,Math.round((r.x0-r.s*.1)*W)),t=Math.max(0,Math.round((r.y-r.s*1.05)*H)),w=Math.min(W-l,Math.round((r.x1-r.x0+r.s*.2)*W)),h=Math.min(H-t,Math.round(fondo*H)-t),im=x.getImageData(l,t,w,h),p=im.data,n=coloreStrato(p),c=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16));if(!n)return;
