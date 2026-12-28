@@ -587,10 +587,10 @@ function render(){
   if(LETTURA)lettUI();
 }
 /* sola lettura: restano attivi solo ricerche, filtri, scelte dei PDF e navigazione */
-const LETT_ID=new Set(['cerca','cercaA','cercaAn','cercaI','cDal','cAl','cCat','vDal','vAl','vPagati','vdDal','vdAl','vdEv','fpForn','fpCosto','fpgForn','fpgSolo','sTipo','sSpecie','sAl','oDal','oAl','oAcq','oGad','fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl','piMov','dnDal','dnAl','dnRep','cercaDn']);
+const LETT_ID=new Set(['cerca','cercaA','cercaAn','cercaI','cDal','cAl','cCat','vDal','vAl','vPagati','vdDal','vdAl','vdEv','fpForn','fpCosto','fpgForn','fpgSolo','sTipo','sSpecie','sAl','oDal','oAl','oAcq','oGad','fAnno','fCodice','fChip','fVita','fProv','fCastr','tDal','tAl','piMov','dnDal','dnAl','dnRep','cercaDn','evDal','evAl']);
 const lettCampoOk=el=>el.type==='search'&&el.id!=='cercaAcq'||LETT_ID.has(el.id)||!!el.closest('#pdfInv,#colAn,#repDon')||'pi' in el.dataset||'pitutti' in el.dataset||'picol' in el.dataset;
-const lettBtnOk=b=>{const d=b.dataset;if(d.adoz)return true;if(d.dact)return /^pdf-/.test(d.dact);if(d.act)return /^pdf-/.test(d.act)||['dbx-login','dbx-controlla','dbx-scollega','esporta','ev-passati','o-azzera','pdf-col-tutte'].includes(d.act);
-  return !!(d.nav2||d.open||d.acqopen||d.animale||d.evento||d.ordmag||d.filtro||d.homefiltro||d.fpgapri!==undefined||d.ftapri||d.fropen||d.fotoapri||d.specie!==undefined||d.copia!==undefined||d.pdfforn!==undefined)};
+const lettBtnOk=b=>{const d=b.dataset;if(d.adoz)return true;if(d.dact)return /^pdf-/.test(d.dact);if(d.act)return /^pdf-/.test(d.act)||['dbx-login','dbx-controlla','dbx-scollega','esporta','ev-passati','ev-dettaglio','o-azzera','pdf-col-tutte'].includes(d.act);
+  return !!(d.nav2||d.evper||d.open||d.acqopen||d.animale||d.evento||d.ordmag||d.filtro||d.homefiltro||d.fpgapri!==undefined||d.ftapri||d.fropen||d.fotoapri||d.specie!==undefined||d.copia!==undefined||d.pdfforn!==undefined)};
 function lettUI(){document.body.classList.add('lettura');
   document.querySelectorAll('#app input,#app select,#app textarea').forEach(el=>{if(!lettCampoOk(el)){el.disabled=true;el.title='Sola lettura'}});
   document.querySelectorAll('#app button').forEach(b=>{if(!lettBtnOk(b)){if(b.closest('.yn'))b.disabled=true;else b.classList.add('lett-no')}})}
@@ -2046,7 +2046,7 @@ el.addEventListener('click',e=>{if(!certVista()||vista==='animale'&&!bozzaA)retu
 /* ====== EVENTI ====== */
 const E=()=>D.eventi;
 let bozzaE=null,evPassati=false;
-function eventoVuoto(kind){return{id:uid(),creato:new Date().toISOString(),kind,data:'',luogo:'',tipo:'',donazione:'',oraInizio:'',oraFine:'',note:'',cucina:kind==='standard'?true:null,menu:'',cuochi:[],partecipanti:[]}}
+function eventoVuoto(kind){return{id:uid(),creato:new Date().toISOString(),kind,data:'',luogo:'',tipo:'',donazione:'',oraInizio:'',oraFine:'',descrizione:'',note:'',cucina:kind==='standard'?true:null,menu:'',cuochi:[],partecipanti:[]}}
 const prenotati=e=>(e.partecipanti||[]).filter(p=>String(p.nome||'').trim()&&!p.disdetta).length;
 const disdetti=e=>(e.partecipanti||[]).filter(p=>String(p.nome||'').trim()&&p.disdetta).length;
 const titoloEvento=e=>(e.kind==='workday'?'Workday':(e.tipo||'Evento'))+(e.data?' del '+dataIt(e.data):'')+(e.luogo?' · '+e.luogo:'');
@@ -2056,14 +2056,35 @@ function vEventi(kind){
   const passati=tutti.filter(e=>e.data&&e.data<t).sort((a,b)=>b.data.localeCompare(a.data));
   const std=kind==='standard';
   const tab=l=>l.length?`<table><thead><tr><th>Data</th>${std?'<th>Tipo</th>':'<th>Orario</th>'}<th>Luogo</th><th>Prenotati</th><th>Disdette</th>${std?'<th style="text-align:right">Donazioni previste</th><th style="text-align:right">Raccolto</th>':''}</tr></thead><tbody>
-   ${l.map(e=>`<tr class="click" data-evento="${e.id}"><td style="white-space:nowrap"><b>${dataIt(e.data)||'—'}</b></td>${std?`<td>${esc(e.tipo)}</td>`:`<td>${esc([e.oraInizio,e.oraFine].filter(Boolean).join(' – '))}</td>`}<td>${esc(e.luogo)}</td><td><b>${prenotati(e)}</b></td><td>${disdetti(e)||'—'}</td>${std?`<td style="text-align:right">${eur(prenotati(e)*num(e.donazione))}</td><td style="text-align:right">${e.raccolto===''||e.raccolto==null?'—':'<b>'+eur(num(e.raccolto))+'</b>'}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun evento.</div>';
+   ${l.map(e=>`<tr class="click" data-evento="${e.id}"><td style="white-space:nowrap"><b>${dataIt(e.data)||'—'}</b></td>${std?`<td>${esc(e.tipo)}</td>`:`<td>${esc([e.oraInizio,e.oraFine].filter(Boolean).join(' – '))}</td>`}<td>${esc(e.luogo)}</td><td><b>${prenotati(e)}</b></td><td>${disdetti(e)||'—'}</td>${std?`<td style="text-align:right">${eur(prenotati(e)*num(e.donazione))}</td><td style="text-align:right">${haIncasso(e)?'<b>'+eur(raccoltoEv(e))+'</b>':'—'}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun evento.</div>';
   return `<div class="bar"><div><h2>${std?'Eventi standard':'Workday'}</h2><p class="lead" style="margin:0">${std?'Visite, pranzi, cene e serate al rifugio.':'Le giornate di lavoro con i volontari.'}</p></div><button class="btn pri" data-act="nuovo-evento" data-kind="${kind}">+ Nuov${std?'o evento':'a workday'}</button></div>
   <div class="tabs"><button data-nav2="eventi" class="${std?'on':''}">Eventi standard</button><button data-nav2="workday" class="${!std?'on':''}">Workday</button></div>
+  ${std?cardRaccolto():''}
   <div class="card"><h3 style="margin-top:0">In programma</h3>${tab(futuri)}</div>
   ${passati.length?`<div class="card"><div class="bar" style="margin:0"><h3 style="margin:0">Passati (${passati.length})</h3><button class="btn sm" data-act="ev-passati">${evPassati?'Nascondi':'Mostra'}</button></div>${evPassati?'<div style="margin-top:10px">'+tab(passati)+'</div>':''}</div>`:''}`;
 }
+/* totale raccolto agli eventi standard nel periodo scelto */
+let evDal=oggi().slice(0,4)+'-01-01',evAl='',evDett=false;
+const evAlE=()=>evAl||oggi();
+function cardRaccolto(){
+  const l=E().elenco.filter(e=>e.kind!=='workday'&&inPerD(e.data,evDal,evAlE())).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  const con=l.filter(haIncasso),senza=l.filter(e=>!haIncasso(e)&&e.data&&e.data<oggi()).length;
+  const tot=con.reduce((t,e)=>t+raccoltoEv(e),0),met=METODI.map(k=>[METODI_NOMI[k],con.reduce((t,e)=>t+num(e[k]),0)]),resto=tot-met.reduce((t,m)=>t+m[1],0);
+  return `<div class="card"><h3 style="margin-top:0">Totale raccolto</h3>
+   <div class="row" style="align-items:flex-end"><label>Dal<input type="date" id="evDal" value="${esc(evDal)}"></label><label>Al<input type="date" id="evAl" value="${esc(evAlE())}"></label>
+    <div style="flex:2 1 300px;margin-bottom:12px">${PRESET_B.map(([k,t])=>`<button class="btn sm" data-evper="${k}" style="margin:0 4px 4px 0">${t}</button>`).join('')}</div></div>
+   <div class="stats" style="margin-bottom:8px"><div class="stat" style="cursor:default"><b id="evTot">${eur(tot)}</b><span>raccolti ${evDal?'dal '+dataIt(evDal):"dall'inizio"} al ${dataIt(evAlE())}</span><div class="muted" style="font-size:12px">${con.length} event${con.length===1?'o':'i'} con incasso</div></div>
+    ${met.filter(m=>m[1]).map(([t,v])=>`<div class="stat" style="cursor:default"><b>${eur(v)}</b><span>${t}</span></div>`).join('')}
+    ${Math.abs(resto)>0.004?`<div class="stat" style="cursor:default"><b>${eur(resto)}</b><span>modalità non indicata</span></div>`:''}</div>
+   ${senza?`<p style="margin:0 0 8px">⚠ ${senza} event${senza===1?'o passato non ha':'i passati non hanno'} ancora l'incasso scritto.</p>`:''}
+   ${con.length?`<button class="btn sm" data-act="ev-dettaglio">${evDett?'Nascondi':'Mostra'} gli eventi contati</button>
+   ${evDett?`<table style="margin-top:10px"><thead><tr><th>Data</th><th>Tipo</th><th>Luogo</th><th style="text-align:right">Raccolto</th></tr></thead><tbody>${con.map(e=>`<tr class="click" data-evento="${e.id}"><td style="white-space:nowrap"><b>${dataIt(e.data)||'—'}</b></td><td>${esc(e.tipo)}</td><td>${esc(e.luogo)}</td><td style="text-align:right"><b>${eur(raccoltoEv(e))}</b></td></tr>`).join('')}</tbody></table>`:''}`:''}
+   <p class="muted" style="font-size:12.5px;margin:8px 0 0">Conta l'incasso scritto nelle schede degli eventi. I gadget registrati in Vendita diretta sono a parte.</p></div>`;
+}
 function vEvento(){
-  if(!bozzaE){const x=param&&E().elenco.find(e=>e.id===param);bozzaE=x?Object.assign(eventoVuoto(x.kind),JSON.parse(JSON.stringify(x))):eventoVuoto(evNuovoKind)}
+  if(!bozzaE){const x=param&&E().elenco.find(e=>e.id===param);bozzaE=x?Object.assign(eventoVuoto(x.kind),JSON.parse(JSON.stringify(x))):eventoVuoto(evNuovoKind);
+    const sm=sommaMetodi(bozzaE);if(!haCifra(bozzaE.raccolto)&&haMetodi(bozzaE))bozzaE.raccolto=sm;
+    evTotMano=num(bozzaE.raccolto)!==0&&num(bozzaE.raccolto)!==sm}
   const e=bozzaE,std=e.kind==='standard',esiste=E().elenco.some(x=>x.id===e.id);
   const pr=prenotati(e),dis=disdetti(e);
   const tipi=E().tipi;
@@ -2083,6 +2104,7 @@ function vEvento(){
     <label>Donazione minima €<input type="number" min="0" step="0.5" data-e="donazione" value="${esc(e.donazione)}"></label>`
     :`<label>Ora inizio<input type="time" data-e="oraInizio" value="${esc(e.oraInizio)}"></label><label>Ora fine<input type="time" data-e="oraFine" value="${esc(e.oraFine)}"></label>`}
    </div>
+   <label>Descrizione<textarea data-e="descrizione">${esc(e.descrizione)}</textarea></label>
    ${std?`<label style="margin-bottom:4px">Note</label><textarea data-e="note" id="eNote">${esc(e.note)}</textarea>
    <div style="margin:6px 0 4px">${E().noteRapide.map((x,i)=>`<button class="btn sm" data-notarapida="${i}">+ ${esc(x)}</button> `).join('')}</div>`:''}
   </div>
@@ -2101,21 +2123,31 @@ function vEvento(){
   </div>
   ${std?`<div class="card"><h3 style="margin-top:0">Incasso effettivo</h3>
    <div class="row">
-    <label>Cifra raccolta in totale €<input type="number" min="0" step="0.01" data-e="raccolto" value="${esc(e.raccolto??'')}"></label>
-    ${[['pos','POS'],['paypal','PayPal'],['bonifico','Bonifico'],['contanti','Contanti']].map(([k,t])=>`<label>${t} €<input type="number" min="0" step="0.01" data-e="${k}" value="${esc(e[k]??'')}"></label>`).join('')}
+    ${METODI.map(k=>`<label>${METODI_NOMI[k]} €<input type="number" min="0" step="0.01" data-e="${k}" value="${esc(e[k]??'')}"></label>`).join('')}
+    <label><b>Totale raccolto €</b><input type="number" min="0" step="0.01" data-e="raccolto" id="eRaccolto" style="font-weight:700" value="${esc(e.raccolto??'')}"></label>
    </div><div id="incassoChk">${incassoChk(e)}</div></div>`:''}
   <div class="sticky">${esiste?`<button class="btn bad" data-act="del-evento" style="margin-right:auto">Elimina</button>`:''}
    <button class="btn" data-act="pdf-evento">PDF partecipanti</button><button class="btn" data-nav2="${std?'eventi':'workday'}">Annulla</button><button class="btn pri" data-act="salva-evento">Salva</button></div>`;
 }
 let evNuovoKind='standard';
-const METODI=['pos','paypal','bonifico','contanti'];
-const sommaMetodi=e=>METODI.reduce((t,k)=>t+num(e[k]),0);
+const METODI=['pos','paypal','bonifico','contanti'],METODI_NOMI={pos:'POS',paypal:'PayPal',bonifico:'Bonifico',contanti:'Contanti'};
+const haCifra=v=>v!==''&&v!=null;
+const sommaMetodi=e=>Math.round(METODI.reduce((t,k)=>t+num(e[k]),0)*100)/100;
+const haMetodi=e=>METODI.some(k=>haCifra(e[k]));
+const haIncasso=e=>haCifra(e.raccolto)||haMetodi(e);
+const raccoltoEv=e=>haCifra(e.raccolto)?num(e.raccolto):sommaMetodi(e);
+/* Il totale segue la somma delle modalità finché non viene scritto a mano: da lì resta quello scritto. Svuotando il campo torna automatico. */
+let evTotMano=false;
+function totaleDaSomma(){const e=bozzaE;evTotMano=false;e.raccolto=haMetodi(e)?sommaMetodi(e):'';const i=document.getElementById('eRaccolto');if(i)i.value=e.raccolto}
 function incassoChk(e){
-  const tot=e.raccolto===''||e.raccolto==null?null:num(e.raccolto),sm=sommaMetodi(e),usati=METODI.some(k=>e[k]!==''&&e[k]!=null);
-  if(tot==null&&!usati)return '<p class="muted" style="margin:0">Compila dopo l\'evento.</p>';
-  let h=`<p style="margin:0">Somma dei metodi di pagamento: <b>${eur(sm)}</b>`;
-  if(tot!=null&&usati){const d=Math.round((tot-sm)*100)/100;h+=d===0?' <span class="badge b-ok">✓ torna con il totale</span>':` <span class="badge b-bad">non torna: ${d>0?'mancano':'ci sono in più'} ${eur(Math.abs(d))}</span>`}
-  if(tot!=null){const prev=prenotati(e)*num(e.donazione);h+=` · previsto ${eur(prev)}, raccolto ${eur(tot)} (${tot-prev>=0?'+':'−'}${eur(Math.abs(tot-prev))})`}
+  const usati=haMetodi(e),sm=sommaMetodi(e);
+  if(!haIncasso(e))return '<p class="muted" style="margin:0">Scrivi le cifre per modalità e il totale si calcola da solo. Se hai solo il totale, scrivi quello.</p>';
+  const tot=raccoltoEv(e),d=Math.round((tot-sm)*100)/100,prev=prenotati(e)*num(e.donazione);
+  let h='<p style="margin:0">';
+  if(!usati)h+='Totale scritto a mano, senza divisione per modalità.';
+  else if(d===0)h+='<span class="badge b-ok">✓ totale uguale alla somma delle modalità</span>';
+  else h+=`<span class="badge b-bad">Il totale scritto a mano non torna con la somma delle modalità (${eur(sm)}): ${d>0?'mancano':'ci sono in più'} ${eur(Math.abs(d))}</span> <button class="btn sm" data-act="ev-usa-somma">Usa la somma</button>`;
+  if(prev)h+=` · previsto ${eur(prev)}, raccolto ${eur(tot)} (${tot-prev>=0?'+':'−'}${eur(Math.abs(tot-prev))})`;
   return h+'</p>';
 }
 function aggiornaContatori(){const e=bozzaE,pr=prenotati(e);const a=document.getElementById('cPren'),b=document.getElementById('cTot');if(a)a.textContent=pr;if(b){b.textContent=eur(pr*num(e.donazione));b.nextElementSibling.textContent='donazioni previste ('+pr+' × '+eur(num(e.donazione))+')'}}
@@ -2126,6 +2158,7 @@ function salvaEvento(){
   const e=bozzaE;if(!e.data){alert('Scrivi la data.');return}
   e.cuochi=e.cuochi.filter(c=>String(c.piatto||'').trim()||String(c.nome||'').trim());
   e.partecipanti=e.partecipanti.filter(p=>String(p.nome||'').trim());
+  if(!haCifra(e.raccolto)&&haMetodi(e))e.raccolto=sommaMetodi(e);
   if(e.donazione!=='')e.donazione=num(e.donazione);['raccolto',...METODI].forEach(k=>{if(e[k]!==''&&e[k]!=null)e[k]=num(e[k])});
   const l=E().elenco,i=l.findIndex(x=>x.id===e.id),rec=JSON.parse(JSON.stringify(e));if(i>=0)l[i]=rec;else l.push(rec);
   const k=e.kind;bozzaE=null;dirty=false;salva('Salvato');go(k==='workday'?'workday':'eventi');
@@ -2134,7 +2167,7 @@ function pdfEvento(){
   const e=bozzaE,std=e.kind==='standard',pr=prenotati(e);
   const att=e.partecipanti.filter(p=>String(p.nome||'').trim()&&!p.disdetta),dis=e.partecipanti.filter(p=>String(p.nome||'').trim()&&p.disdetta);
   let h=`<h1>${esc(std?(e.tipo||'Evento'):'Workday')}</h1><p class="sub">L'Arca di Natalia · ${dataIt(e.data)}${e.luogo?' · '+esc(e.luogo):''}${!std&&(e.oraInizio||e.oraFine)?' · '+esc([e.oraInizio,e.oraFine].filter(Boolean).join(' – ')):''}</p>`;
-  h+=kv([std?['Donazione minima',e.donazione!==''?eur(num(e.donazione)):'']:null,std?['Note',e.note]:null,['Prenotati',String(pr)],std?['Donazioni previste',eur(pr*num(e.donazione))]:null,std&&e.raccolto!==''&&e.raccolto!=null?['Raccolto',eur(num(e.raccolto))+' (POS '+eur(num(e.pos))+', PayPal '+eur(num(e.paypal))+', bonifico '+eur(num(e.bonifico))+', contanti '+eur(num(e.contanti))+')']:null]);
+  h+=kv([std?['Donazione minima',e.donazione!==''?eur(num(e.donazione)):'']:null,['Descrizione',e.descrizione],std?['Note',e.note]:null,['Prenotati',String(pr)],std?['Donazioni previste',eur(pr*num(e.donazione))]:null,std&&haIncasso(e)?['Raccolto',eur(raccoltoEv(e))+(haMetodi(e)?' ('+METODI.filter(k=>num(e[k])).map(k=>METODI_NOMI[k]+' '+eur(num(e[k]))).join(', ')+')':'')]:null]);
   if(std||e.cucina===true){if(e.menu||e.cuochi.length)h+='<h2>Cucina</h2>'+kv([['Menù',e.menu]])+(e.cuochi.length?`<table><thead><tr><th>Piatto</th><th>Chi cucina</th></tr></thead><tbody>${e.cuochi.map(c=>`<tr><td>${esc(c.piatto)}</td><td>${esc(c.nome)}</td></tr>`).join('')}</tbody></table>`:'')}
   h+=`<h2>Partecipanti (${att.length})</h2>`+(att.length?`<table><thead><tr><th style="width:44px">Presente</th><th style="width:30px">#</th><th>Nome e cognome</th><th>Note</th></tr></thead><tbody>${att.map((p,i)=>`<tr><td style="text-align:center"><span style="display:inline-block;width:16px;height:16px;border:1.5px solid #333;border-radius:3px;vertical-align:middle"></span></td><td>${i+1}</td><td>${esc(p.nome)}</td><td>${esc(p.note)}</td></tr>`).join('')}</tbody></table>`:'<p>Nessun partecipante.</p>');
   if(dis.length)h+=`<h2>Disdette (${dis.length})</h2><table><tbody>${dis.map(p=>`<tr><td>${esc(p.nome)}</td><td>${esc(p.note)}</td></tr>`).join('')}</tbody></table>`;
@@ -2217,7 +2250,7 @@ app.addEventListener('input',e=>{
   if(t.id==='cerca'){cerca=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cerca');n.focus();n.setSelectionRange(pos,pos);return}
   if(t.id==='cercaI'){cercaI=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaI');n.focus();n.setSelectionRange(pos,pos);return}
   if(vista==='evento'&&bozzaE){
-    if(t.dataset.e&&t.tagName!=='SELECT'){bozzaE[t.dataset.e]=t.value;if(t.dataset.e==='donazione')aggiornaContatori();if(['raccolto',...METODI,'donazione'].includes(t.dataset.e)){const c=document.getElementById('incassoChk');if(c)c.innerHTML=incassoChk(bozzaE)}}
+    if(t.dataset.e&&t.tagName!=='SELECT'){bozzaE[t.dataset.e]=t.value;if(t.dataset.e==='donazione')aggiornaContatori();if(t.dataset.e==='raccolto')evTotMano=num(t.value)!==0;else if(METODI.includes(t.dataset.e)&&!evTotMano)totaleDaSomma();if(['raccolto',...METODI,'donazione'].includes(t.dataset.e)){const c=document.getElementById('incassoChk');if(c)c.innerHTML=incassoChk(bozzaE)}}
     if(t.dataset.el){const[k,i,f]=t.dataset.el.split(':');bozzaE[k][+i][f]=t.value;if(k==='partecipanti')aggiornaContatori()}
     return}
   if(t.id==='cercaAn'){cercaAn=t.value;const pos=t.selectionStart;render();const n=document.getElementById('cercaAn');n.focus();n.setSelectionRange(pos,pos);return}
@@ -2267,6 +2300,7 @@ app.addEventListener('change',e=>{
     if(t.dataset.e==='tipo'){if(t.value==='__nuovo'){const v=aggiungiAElenco(E().tipi,'Nuovo tipo di evento:');bozzaE.tipo=v||bozzaE.tipo}else bozzaE.tipo=t.value;render();return}
     if(t.dataset.eldis){bozzaE.partecipanti[+t.dataset.eldis].disdetta=t.checked;render();return}
     if(t.dataset.e==='data'){bozzaE.data=t.value;return}
+    if(t.dataset.e==='raccolto'&&t.value===''){totaleDaSomma();document.getElementById('incassoChk').innerHTML=incassoChk(bozzaE);return}
   }
   if(vista==='animale'&&bozzaA&&t.hasAttribute('data-amorto')){bozzaA.morto=t.checked;if(!t.checked){bozzaA.morte='';bozzaA.noteMorte=''}render();return}
   if(vista==='animale'&&bozzaA&&t.dataset.a&&t.tagName==='SELECT'){if(t.value==='__nuova'){const f=t.dataset.a;const v=f==='provenienza'?aggiungiAElenco(A().provenienze,'Nuova provenienza:'):aggiungiAElenco(A().specie,'Quale animale vuoi aggiungere?');bozzaA[f]=v||bozzaA[f]}else setA(t.dataset.a,t.value);render();return}
@@ -2362,7 +2396,7 @@ app.addEventListener('click',e=>{
    'nuovo-ordine':()=>{bozza=null;dirty=false;go('ordine',null)},
    'add-riga':()=>{bozza.righe.push({id:uid(),gadgetId:'',altro:'',taglia:'',qta:1});render()},
    'salva-ordine':salvaOrdine,'link-crea':()=>{const v=document.getElementById('linkIn').value.trim();if(!/dropbox\.com\//.test(v)){alert('Incolla il link copiato da Dropbox (comincia con https://www.dropbox.com/...).');return}
-     const u=DBX_URL+'?vedi='+encodeURIComponent(v);document.getElementById('linkOut').innerHTML=`<div class="warnbar" style="display:block;word-break:break-all"><b>Manda questo link:</b><br>${esc(u)}<br><button class="btn sm pri" data-copia="${esc(u)}" data-copiamsg="Link copiato: incollalo nel messaggio" style="margin-top:6px">Copia link</button></div>`},'co-pick':()=>{cPick=!cPick;render()},'pdf-costi':pdfCosti,'ffl-add':()=>{FF().push({id:uid(),fornitore:fpgForn||'',numero:'',data:oggi(),importo:'',pagataIl:'',come:'',note:''});salva('Fattura aggiunta');render()},'nuovo-ordmag':()=>go('ordmag',null),'add-rigamag':()=>{bozzaM.righe.push({id:uid(),gadgetId:'',taglia:'',qta:1,costo:''});dirty=true;render()},'salva-ordmag':salvaOrdMag,'pdf-ordmag':pdfOrdMag,'annulla-ordmag':()=>{if(esciOrdine())go('magazzino')},'del-ordmag':()=>{if(confirm('Eliminare questo ordine? I pezzi caricati in inventario con questo ordine verranno tolti.')){G().ordiniMag=OM().filter(x=>x.id!==bozzaM.id);G().inventario=G().inventario.filter(v=>v.ordMag!==bozzaM.id);bozzaM=null;dirty=false;salva('Ordine eliminato');go('magazzino')}},'pdf-daordinare':pdfDaOrdinare,'pdf-forn-ordine':()=>pdfComForn(bozza.forn.fornitore||'(fornitore non indicato)',[bozza]),'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
+     const u=DBX_URL+'?vedi='+encodeURIComponent(v);document.getElementById('linkOut').innerHTML=`<div class="warnbar" style="display:block;word-break:break-all"><b>Manda questo link:</b><br>${esc(u)}<br><button class="btn sm pri" data-copia="${esc(u)}" data-copiamsg="Link copiato: incollalo nel messaggio" style="margin-top:6px">Copia link</button></div>`},'co-pick':()=>{cPick=!cPick;render()},'pdf-costi':pdfCosti,'ffl-add':()=>{FF().push({id:uid(),fornitore:fpgForn||'',numero:'',data:oggi(),importo:'',pagataIl:'',come:'',note:''});salva('Fattura aggiunta');render()},'nuovo-ordmag':()=>go('ordmag',null),'add-rigamag':()=>{bozzaM.righe.push({id:uid(),gadgetId:'',taglia:'',qta:1,costo:''});dirty=true;render()},'salva-ordmag':salvaOrdMag,'pdf-ordmag':pdfOrdMag,'annulla-ordmag':()=>{if(esciOrdine())go('magazzino')},'del-ordmag':()=>{if(confirm('Eliminare questo ordine? I pezzi caricati in inventario con questo ordine verranno tolti.')){G().ordiniMag=OM().filter(x=>x.id!==bozzaM.id);G().inventario=G().inventario.filter(v=>v.ordMag!==bozzaM.id);bozzaM=null;dirty=false;salva('Ordine eliminato');go('magazzino')}},'pdf-daordinare':pdfDaOrdinare,'pdf-forn-ordine':()=>pdfComForn(bozza.forn.fornitore||'(fornitore non indicato)',[bozza]),'nuovo-evento':()=>{evNuovoKind=t.dataset.kind||'standard';go('evento',null)},'salva-evento':salvaEvento,'pdf-evento':pdfEvento,'add-partecipante':addPartecipante,'add-cuoco':()=>{bozzaE.cuochi.push({piatto:'',nome:''});dirty=true;render()},'ev-passati':()=>{evPassati=!evPassati;render()},'ev-dettaglio':()=>{evDett=!evDett;render()},'ev-usa-somma':()=>{totaleDaSomma();dirty=true;document.getElementById('incassoChk').innerHTML=incassoChk(bozzaE)},'del-evento':()=>{if(confirm('Eliminare definitivamente questo evento con tutti i partecipanti?')){E().elenco=E().elenco.filter(x=>x.id!==bozzaE.id);const k=bozzaE.kind;bozzaE=null;dirty=false;salva('Eliminato');go(k==='workday'?'workday':'eventi')}},'nuovo-animale':()=>go('animale',null),'salva-animale':salvaAnimale,'pdf-animale':pdfAnimale,'pdf-scadenze':pdfScadenze,'multi-applica':multiApplica,'multi-annulla':()=>{multi=null;render()},'multi-nessuno':()=>{multi.ids.clear();render()},'gruppo-apri':()=>{gruppoAperto=true;render()},'gruppo-chiudi':()=>{gruppoAperto=false;render()},'pdf-animali':()=>{pdfColAperto=!pdfColAperto;render()},'pdf-animali-crea':()=>{const v=[...document.querySelectorAll('#colAn input:checked')].map(i=>i.value);if(!v.length){alert('Scegli almeno una colonna.');return}A().colonnePdf=v;salva();pdfAnimali()},'pdf-col-tutte':()=>{document.querySelectorAll('#colAn input').forEach(i=>i.checked=true)},'pdf-col-annulla':()=>{pdfColAperto=false;render()},'pdf-vaccini':()=>pdfTrattamenti('vaccini'),'pdf-antip':()=>pdfTrattamenti('antiparassitari'),'del-animale':()=>{if(confirm('Eliminare definitivamente la scheda di '+nomeAnimale(bozzaA)+'?')){A().schede=A().schede.filter(x=>x.id!==bozzaA.id);bozzaA=null;dirty=false;fotoPulisci();salva('Scheda eliminata');go('animali')}},'pdf-vendite':pdfVendite,'set-sped':()=>{G().speseSpedDefault=num(document.getElementById('setSped').value);salva('Importo salvato')},'inv-salva':invSalva,'inv-annulla':()=>{invEdit=null;render()},'pdf-inventario':()=>{if(!G().inventario.length){alert('L\'inventario è vuoto.');return}pdfInvAperto=!pdfInvAperto;render()},'pdf-inv-crea':pdfInventario,'pdf-inv-annulla':()=>{pdfInvAperto=false;render()},
    'pdf-completo':()=>pdfOrdine(bozza,true),'pdf-acquisti':()=>pdfOrdine(bozza,false),'pdf-elenco':()=>pdfElenco(listaFiltrata()),
    'del-ordine':()=>{if(confirm('Eliminare definitivamente questo ordine?')){G().ordini=G().ordini.filter(o=>o.id!==bozza.id);bozza=null;dirty=false;salva('Ordine eliminato');go('ordini')}},
    'stacca-acq':()=>{bozza.acqId=null;bozza.acq={nome:'',cognome:'',indirizzo:'',telefono:''};render()},
@@ -2745,8 +2779,8 @@ function movimenti(){const m=[];const add=o=>{if(o.imp)m.push(o)};
   if(TEAM_MENSILE)mesiTeaming().forEach(x=>add({tipo:'e',gr:'teaming',sub:'Teamer attivi (1 € al mese ciascuno)',data:x.m+'-01',imp:x.n,daInc:0}));
   else{const z=TZ();if(z.data)add({tipo:'e',gr:'teaming',sub:'Punto zero',data:z.data,imp:Math.round(num(z.numero)),daInc:0});(DN().teaming||[]).filter(dopoZero).forEach(r=>add({tipo:'e',gr:'teaming',sub:'Nuovi teamer',data:rifD(r)||'',imp:nTeamRiga(r),daInc:0}))}
   /* eventi: incasso effettivo scritto nell'evento (cifra raccolta; se manca, somma dei metodi), diviso per metodo di pagamento */
-  E().elenco.forEach(ev=>{if(ev.kind==='workday')return;const ha=k=>ev[k]!==''&&ev[k]!=null;const sm=sommaMetodi(ev),tot=ha('raccolto')?num(ev.raccolto):sm;if(!tot)return;
-    [['pos','POS'],['paypal','PayPal'],['bonifico','Bonifico'],['contanti','Contanti']].forEach(([k,t])=>add({tipo:'e',gr:'eventi',sub:t,data:ev.data||'',imp:num(ev[k]),daInc:0}));
+  E().elenco.forEach(ev=>{if(ev.kind==='workday')return;const sm=sommaMetodi(ev),tot=raccoltoEv(ev);if(!tot)return;
+    METODI.forEach(k=>add({tipo:'e',gr:'eventi',sub:METODI_NOMI[k],data:ev.data||'',imp:num(ev[k]),daInc:0}));
     if(Math.abs(tot-sm)>0.004)add({tipo:'e',gr:'eventi',sub:'Senza metodo indicato',data:ev.data||'',imp:tot-sm,daInc:0})});
   (DN().altro||[]).forEach(r=>add({tipo:'e',gr:'altro',sub:r.canale||'Canale non indicato',data:rifD(r)||'',imp:impD(r),daInc:0}));
   tutteRigheCosti('').forEach(r=>add({tipo:'u',gr:r.cat||'altro',sub:'',data:r.data||'',imp:importoCosto(r),daPag:daPagCosto(r)}));
@@ -2769,9 +2803,13 @@ function bMesi(){let dal=bDal;if(!dal){const ds=movimenti().map(x=>x.data).filte
   return out}
 const perTxt=()=>(bDal?'dal '+dataIt(bDal):"dall'inizio")+' al '+dataIt(bAlE());
 const PRESET_B=[['mese','Questo mese'],['mesep','Mese scorso'],['anno','Quest\'anno'],['annop','Anno scorso'],['tutto','Dall\'inizio']];
-function bPreset(k){const t=oggi(),y=+t.slice(0,4),m=+t.slice(5,7);const mm=(yy,mo)=>yy+'-'+String(mo).padStart(2,'0');
-  if(k==='mese'){bDal=t.slice(0,7)+'-01';bAl=''}else if(k==='mesep'){const p=m===1?mm(y-1,12):mm(y,m-1);bDal=p+'-01';bAl=fineMese(p)}
-  else if(k==='anno'){bDal=y+'-01-01';bAl=''}else if(k==='annop'){bDal=(y-1)+'-01-01';bAl=(y-1)+'-12-31'}else{bDal='';bAl=''}}
+function periodoPreset(k){const t=oggi(),y=+t.slice(0,4),m=+t.slice(5,7);const mm=(yy,mo)=>yy+'-'+String(mo).padStart(2,'0');
+  if(k==='mese')return{dal:t.slice(0,7)+'-01',al:''};
+  if(k==='mesep'){const p=m===1?mm(y-1,12):mm(y,m-1);return{dal:p+'-01',al:fineMese(p)}}
+  if(k==='anno')return{dal:y+'-01-01',al:''};
+  if(k==='annop')return{dal:(y-1)+'-01-01',al:(y-1)+'-12-31'};
+  return{dal:'',al:''}}
+function bPreset(k){const p=periodoPreset(k);bDal=p.dal;bAl=p.al}
 function bTesta(att,tit,lead,pdf){
   return `<div class="bar"><div><h2>${tit}</h2><p class="lead" style="margin:0">${lead}</p></div><button class="btn" data-bact="${pdf}">PDF</button></div>
   <div class="tabs"><button data-nav2="entrate" class="${att==='entrate'?'on':''}">Entrate</button><button data-nav2="raffronto" class="${att==='raffronto'?'on':''}">Entrate e uscite a confronto</button></div>
@@ -2818,6 +2856,9 @@ app.addEventListener('change',e=>{if(vista!=='entrate'&&vista!=='raffronto')retu
   if(t.id==='bDal'){bDal=t.value;render()}else if(t.id==='bAl'){bAl=!t.value||t.value===oggi()?'':t.value;render()}else if(t.id==='bCassa'){bCassa=t.checked;render()}});
 app.addEventListener('click',e=>{if(vista!=='entrate'&&vista!=='raffronto')return;const t=e.target.closest('[data-bper],[data-bact]');if(!t)return;
   if(t.dataset.bper){bPreset(t.dataset.bper);render();return}if(t.dataset.bact==='pdf-entrate')pdfBil(false);else if(t.dataset.bact==='pdf-raffronto')pdfBil(true)});
+app.addEventListener('change',e=>{if(vista!=='eventi')return;const t=e.target;
+  if(t.id==='evDal'){evDal=t.value;render()}else if(t.id==='evAl'){evAl=!t.value||t.value===oggi()?'':t.value;render()}});
+app.addEventListener('click',e=>{const t=e.target.closest('[data-evper]');if(!t||vista!=='eventi')return;const p=periodoPreset(t.dataset.evper);evDal=p.dal;evAl=p.al;render()});
 
 /* ====== AVVIO ====== */
 (async()=>{
