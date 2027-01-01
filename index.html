@@ -2258,7 +2258,10 @@ async function creaPdf(pagine,titolo,autore){ // pagine: [{jpeg, pdf, n, mw, mh}
     if(p.pdf)try{[o]=await doc.embedPdf(p.pdf,[p.n-1]);await o.embed()}catch(e){o=null} // se il PDF originale non si può copiare uso l'immagine
     if(!o)o=await doc.embedJpg(p.jpeg);
     const[l,t,w,h]=incastra(o.width,o.height,p.mw,p.mh),q={x:pt(l),y:pt(p.mh-t-h),width:pt(w),height:pt(h)};if(o instanceof L.PDFEmbeddedPage)pg.drawPage(o,q);else pg.drawImage(o,q)}
-  const ora=new Date();doc.setTitle(titolo,{showInWindowTitleBar:true});doc.setAuthor(autore);doc.setLanguage('it-IT');doc.setCreationDate(ora);doc.setModificationDate(ora);doc.setProducer('');doc.setCreator('');
+  const ora=new Date();doc.setTitle(titolo,{showInWindowTitleBar:true});
+  /* in stampa: grandezza naturale, senza adattarlo al foglio, e carta A5 se la stampante ce l'ha */
+  {const v=doc.catalog.getOrCreateViewerPreferences();v.setPrintScaling(L.PrintScaling.None);v.setPickTrayByPDFSize(true)}
+  doc.setAuthor(autore);doc.setLanguage('it-IT');doc.setCreationDate(ora);doc.setModificationDate(ora);doc.setProducer('');doc.setCreator('');
   return new Blob([await doc.save()],{type:'application/pdf'});
 }
 async function certPdf(){
