@@ -488,9 +488,11 @@ function dbxCambiaPercorso(){
   const p=v.trim().replace(/\\/g,'/');if(!p.startsWith('/')||!p.toLowerCase().endsWith('.json')){alert('Il percorso deve cominciare con / e finire con .json');return}
   DBX.path=p;DBX.rev=null;dbxCfg();dbxStato='';render();dbxControlla();
 }
+/* dal 02/01/2027 il gestionale in uso e' quello su Google: questo resta solo come riserva */
+const avvisoVecchio=()=>`<div class="warnbar noprint" style="background:#fdecea;border:2px solid #d0453a;color:#7a1712;font-size:16px"><span><b>Questo è il gestionale vecchio, non inserire più dati qui.</b> Dal 02/01/2027 si usa quello su Google: quello che scrivi qui non ci arriva.${LETTURA?'':' Aprilo dai preferiti o dalla schermata Home.'}</span></div>`;
 function dbxAvviso(){
   const lett=LETTURA?`<div class="warnbar noprint" style="background:#e8f0fb;border-color:#b9cdea;color:#1d3f6e">👁 <b>Sola lettura</b>: puoi guardare tutto e creare i PDF, ma non modificare. ${LINK_LETT&&!dbxOn()?(linkStato==='errore'?'<br><b>Non riesco a leggere i dati dal link.</b> Controlla la connessione o chiedi un link nuovo.':linkStato==='ok'?'Dati aggiornati alle '+linkUltimo.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' (si aggiornano da soli).':'Sto caricando i dati…'):dbxOn()?'I dati arrivano dal Dropbox condiviso e si aggiornano da soli.':'Collega il tuo Dropbox per vedere i dati: <button class="btn sm pri" data-act="dbx-login">Collega Dropbox</button>'}${dbxStato==='mancante'?'<br>Non trovo il file dati: controlla che la cartella condivisa "Gestionale Arca di Natalia" sia stata aggiunta al tuo Dropbox.':''}</div>`:'';
-  return lett+dbxAvvisoBase();
+  return avvisoVecchio()+lett+dbxAvvisoBase();
 }
 function dbxAvvisoBase(){
   if(LETTURA)return '';
